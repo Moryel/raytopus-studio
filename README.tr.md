@@ -55,6 +55,7 @@ Geliştirme aşamasında farklı bir yoldan gittim. Yalnızca OpenRGB'nin üstü
 | 55 SteelSeries ürünü: Apex, Aerox, Rival, Sensei, QCK Prism | Işık | Henüz değil |
 | 38 Logitech G ürünü: G502, G203, G403, Pro, G512, G815, G915, G733, G560… | Kabloyla ışık | Henüz değil |
 | 21 HyperX ürünü: Alloy, Pulsefire, QuadCast S, DuoCast | Işık | Henüz değil |
+| 6 SinoWealth klavye: AULA F75, F87 Pro ve F99, Kreo Swarm, LEOBOG Hi75C Pro, Redragon K686 Eisa Pro | Kabloda ışık | Henüz değil |
 | Corsair MM700, MM800 RGB, ST100, Commander Pro, LS100, LT100, 1000D, SPEC OMEGA RGB | Işık | Henüz değil |
 
 Not: Corsair bellekler iCUE üzerinden sürülür ve bu pakette olmayan bir Corsair dosyası ister; bu yüzden kurar kurmaz çalışmaz.

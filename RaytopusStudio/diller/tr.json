@@ -1193,5 +1193,7 @@
   "Are all of its lights on?": "Bütün ışıkları yanıyor mu?",
   "Its lights turn on one after another. How do they move?": "Işıklar teker teker yanıyor. Nasıl ilerliyor?",
   "What color is the device now?": "Cihaz şu an ne renk?",
-  "It does not light up": "Yanmıyor"
+  "It does not light up": "Yanmıyor",
+  "Could not open the keyboard's light channel": "Klavyenin ışık kanalı açılamadı",
+  "The keyboard did not accept the command (it may have been removed)": "Klavye komutu kabul etmedi (çıkarılmış olabilir)"
 }

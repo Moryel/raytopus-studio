@@ -122,7 +122,7 @@ static class CizimTestleri
         var generic = pictures.Where(p => p.Value.ShapeName is not { } n || n.Contains("genel") || n.Contains("tanımsız")).Select(p => p.Key).ToList();
         check(generic.Count == 0, $"resimler: desteklenen {all.Count} ürünün hepsinin kendi çizimi var" + (generic.Count > 0 ? " · eksik: " + string.Join(", ", generic) : ""));
         var drawn = RazerModel.All.Select(m => m.Describe("test")).Concat(SteelSeriesModel.All.Select(m => m.Describe("test"))).Concat(CorsairMatModel.All.Select(m => m.Describe("test")))
-            .Concat(LightingNodeModel.All.Select(m => m.Describe("test", null))).Concat(HyperXModel.All.Select(m => m.Describe("test")))
+            .Concat(LightingNodeModel.All.Select(m => m.Describe("test", null))).Concat(HyperXModel.All.Select(m => m.Describe("test"))).Concat(SinowealthModel.All.Select(m => m.Describe("test")))
             .Concat(LogitechModel.All.Select(m => m.Describe("test", LogitechLights.Read(SahteLogitech.For(m).Link(), m)!))).ToList();
         var broken = drawn.Select(d => Shaped(d)).Where(d => !Tidy(d, d.Type == DeviceType.Microphone ? .3 : .02) || d.RealLeds < d.LedNames.Count(n => n.Length > 0) * .9).Select(d => $"{d.Name} {d.RealLeds}/{d.LedNames.Count(n => n.Length > 0)}").ToList();
         check(broken.Count == 0, $"resimler: {drawn.Count} modelin ışıkları gövdenin içinde görünüyor" + (broken.Count > 0 ? " · " + string.Join(", ", broken) : ""));

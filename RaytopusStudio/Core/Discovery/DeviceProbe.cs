@@ -22,6 +22,7 @@ public static class DeviceProbe
             foreach (var g in paths.GroupBy(HidDevice.AccessOf).OrderBy(g => g.Key, StringComparer.Ordinal))
                 lines.Add($"{g.Key}: {string.Join(", ", g.Select(DeviceReport.InterfaceOf).Distinct().Order(StringComparer.Ordinal))}");
             if (d.Id.StartsWith("1532:", StringComparison.Ordinal)) lines.AddRange(Razer(paths, RazerModel.Find(Convert.ToUInt16(d.Id[5..9], 16))));
+            if (d.Id.Equals(SinowealthModel.Id, StringComparison.OrdinalIgnoreCase)) lines.AddRange(Sinowealth(paths));
         }
         lines.AddRange(LogLines(ReadLog(), d.Id, d.Name, lightName));
         return lines;
@@ -43,6 +44,16 @@ public static class DeviceProbe
             if (HidDevice.Describe(path)?.Feature != RazerHid.ReportSize + 1) continue;
             using var port = HidDevice.OpenFeature(path);
             yield return $"Razer {DeviceReport.InterfaceOf(path)}: {(port == null ? "could not open" : Razer(port, model?.LedId))}";
+        }
+    }
+
+    static IEnumerable<string> Sinowealth(List<string> paths)
+    {
+        foreach (var path in paths.Where(p => SinowealthModel.IsChannel(HidDevice.Describe(p))))
+        {
+            using var port = HidDevice.OpenFeature(path);
+            byte? id = port == null ? null : SinowealthLight.ReadModel(port);
+            yield return "SinoWealth model: " + (id == null ? "no answer" : $"{id:X2}, {SinowealthModel.Find(id.Value)?.Name ?? "not known"}");
         }
     }
 

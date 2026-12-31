@@ -70,8 +70,10 @@ static class MarkaTestleri
         Corsair(Check);
         LogitechTestleri.Run(Check);
         HyperXTestleri.Run(Check);
+        SinowealthTestleri.Run(Check);
 
-        var ids = LightModels.All.Select(m => m.UsbId).ToList();
+        // SinoWealth'te kimlik ortak, modeli klavye söylüyor
+        var ids = LightModels.All.Where(m => m is not SinowealthModel).Select(m => m.UsbId).Append(SinowealthModel.Id).ToList();
         Check(ids.Distinct(StringComparer.OrdinalIgnoreCase).Count() == ids.Count, $"markalar: {ids.Count} modelin USB kimlikleri çakışmıyor");
         Check(LightModels.All.SelectMany(m => m.Detectors).All(OpenRgbEngine.IsOwnName) && ids.All(OpenRgbEngine.IsOwnModel), "markalar: sürülen modeller OpenRGB'ye sorulmuyor");
         Check(OpenRgbEngine.IsOwnName("SteelSeries Rival 300 Black Ops Edition"), "SteelSeries: aynı USB kimliğini paylaşan sürüm de bizim sayılıyor");

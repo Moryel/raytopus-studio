@@ -23,9 +23,14 @@ public sealed class NativeScanner
     readonly Dictionary<string, bool> _iso = new(StringComparer.OrdinalIgnoreCase);
 
     readonly Dictionary<string, LogitechLights> _logitech = new(StringComparer.OrdinalIgnoreCase);
+    readonly Dictionary<string, SinowealthModel> _sinowealth = new(StringComparer.OrdinalIgnoreCase);
     readonly Dictionary<string, int> _silent = new(StringComparer.OrdinalIgnoreCase);
 
-    public void Forget() { lock (_aura) _aura.Clear(); }
+    public void Forget()
+    {
+        lock (_aura) _aura.Clear();
+        LightModels.Forgive(SinowealthModel.Id);
+    }
 
     public NativeScan Scan()
     {
@@ -48,6 +53,7 @@ public sealed class NativeScanner
                     SteelSeriesModel.Vid => SteelSeries(path, pid),
                     LogitechModel.Vid => Logitech(path, pid),
                     0x0951 or 0x03F0 => HyperX(path, vid, pid),
+                    SinowealthModel.Vid => Sinowealth(path, pid),
                     _ => null,
                 };
                 if (c != null) open.Add($"{id.Vid}:{id.Pid}");
@@ -88,6 +94,21 @@ public sealed class NativeScanner
     {
         if (HyperXModel.Find(vid, pid) is not { } m || LightModels.IsRefused(m.UsbId) || Math.Max(0, InterfaceOf(path)) != m.Interface || !m.IsChannel(HidDevice.Describe(path))) return null;
         return new NativeCandidate(path, _ => m.Describe(path), _ => HyperXLight.Open(path, m));
+    }
+
+    NativeCandidate? Sinowealth(string path, ushort pid)
+    {
+        if (pid != SinowealthModel.Pid || LightModels.IsRefused(SinowealthModel.Id) || InterfaceOf(path) != 1 || !SinowealthModel.IsChannel(HidDevice.Describe(path))) return null;
+        if (!_sinowealth.TryGetValue(path, out var m))
+        {
+            using var port = HidDevice.OpenFeature(path) ?? throw new IOException(T("Could not open the keyboard's light channel"));
+            byte? id = SinowealthLight.ReadModel(port);
+            m = id is { } known ? SinowealthModel.Find(known) : null;
+            Log.Info($"Direct USB · {SinowealthModel.Id}", id == null ? "the keyboard did not tell its model" : $"model {id:X2}: {m?.Name ?? "not known, left alone"}");
+            if (m == null) { LightModels.Refuse(SinowealthModel.Id); return null; }
+            _sinowealth[path] = m;
+        }
+        return new NativeCandidate(path, _ => m.Describe(path), _ => SinowealthLight.Open(path, m));
     }
 
     NativeCandidate? Logitech(string path, ushort pid)

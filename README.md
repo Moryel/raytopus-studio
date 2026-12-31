@@ -55,6 +55,7 @@ During development I went a different way. Instead of building only on OpenRGB, 
 | 55 SteelSeries products: Apex, Aerox, Rival, Sensei, QCK Prism | Lighting | Not yet |
 | 38 Logitech G products: G502, G203, G403, Pro, G512, G815, G915, G733, G560… | Lighting over the cable | Not yet |
 | 21 HyperX products: Alloy, Pulsefire, QuadCast S, DuoCast | Lighting | Not yet |
+| 6 SinoWealth keyboards: AULA F75, F87 Pro and F99, Kreo Swarm, LEOBOG Hi75C Pro, Redragon K686 Eisa Pro | Lighting over the cable | Not yet |
 | Corsair MM700, MM800 RGB, ST100, Commander Pro, LS100, LT100, 1000D, SPEC OMEGA RGB | Lighting | Not yet |
 
 The Razer lights were tried with Synapse open and with it closed.

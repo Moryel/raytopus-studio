@@ -1,0 +1,66 @@
+{
+  // tuşun karedeki sırası
+  "groups": {
+    "main": {
+      "Escape": 0, "`": 1, "Tab": 2, "Caps Lock": 3, "Left Shift": 4, "Left Control": 5, "1": 7, "2": 13, "3": 19, "4": 25, "5": 31, "6": 37,
+      "7": 43, "8": 49, "9": 55, "0": 61, "-": 67, "=": 73, "Backspace": 79, "Q": 8, "W": 14, "E": 20, "R": 26, "T": 32,
+      "Y": 38, "U": 44, "I": 50, "O": 56, "P": 62, "[": 68, "]": 74, "A": 9, "S": 15, "D": 21, "F": 27, "G": 33,
+      "H": 39, "J": 45, "K": 51, "L": 57, ";": 63, "'": 69, "Enter": 81, "Z": 10, "X": 16, "C": 22, "V": 28, "B": 34,
+      "N": 40, "M": 46, ",": 52, ".": 58, "/": 64, "Left Windows": 11, "Left Alt": 17, "Space": 35
+    },
+    "functionRow": {
+      "F1": 12, "F2": 18, "F3": 24, "F4": 30, "F5": 36, "F6": 42, "F7": 48, "F8": 54, "F9": 60, "F10": 66, "F11": 72, "F12": 78
+    },
+    "functionRowLow": {
+      "F1": 6, "F2": 12, "F3": 18, "F4": 24, "F5": 30, "F6": 36, "F7": 42, "F8": 48, "F9": 54, "F10": 60, "F11": 66, "F12": 72
+    },
+    "numpad": {
+      "Num Lock": 91, "Number Pad /": 97, "Number Pad *": 103, "Number Pad -": 109, "Number Pad 7": 92, "Number Pad 8": 98, "Number Pad 9": 104, "Number Pad +": 110, "Number Pad 4": 93, "Number Pad 5": 99, "Number Pad 6": 105, "Number Pad 1": 94,
+      "Number Pad 2": 100, "Number Pad 3": 106, "Number Pad Enter": 112, "Number Pad 0": 101, "Number Pad .": 107
+    }
+  },
+  // id: klavyenin kendi söylediği model numarası, 258A:010C birçok markada ortak
+  "models": [
+    {
+      "name": "AULA F75", "id": ["CD"], "groups": ["main", "functionRow"],
+      "leds": {
+        "\\ (ANSI)": 80, "Right Shift": 70, "Right Fn": 53, "Right Control": 59, "Delete": 85, "Page Up": 86, "Page Down": 87, "End": 88, "Up Arrow": 82, "Left Arrow": 77, "Down Arrow": 83, "Right Arrow": 89
+      }
+    },
+    {
+      "name": "AULA F87 Pro", "id": ["0B"], "groups": ["main", "functionRow"],
+      "leds": {
+        "\\ (ANSI)": 80, "Right Shift": 82, "Right Alt": 53, "Right Fn": 59, "Menu": 65, "Right Control": 83, "Print Screen": 84, "Scroll Lock": 90, "Pause/Break": 96, "Insert": 85, "Home": 91, "Page Up": 97,
+        "Delete": 86, "End": 92, "Page Down": 98, "Up Arrow": 94, "Left Arrow": 89, "Down Arrow": 95, "Right Arrow": 101
+      }
+    },
+    {
+      "name": "AULA F99", "id": ["A4"], "groups": ["main", "functionRowLow", "numpad"],
+      "leds": {
+        "\\ (ANSI)": 80, "Right Alt": 53, "Right Fn": 59, "Right Control": 65, "Right Shift": 82, "Up Arrow": 88, "Left Arrow": 83, "Down Arrow": 89, "Right Arrow": 95, "Delete": 78, "Home": 90, "End": 96,
+        "Page Up": 102, "Page Down": 108
+      }
+    },
+    {
+      "name": "Kreo Swarm", "id": ["BE"], "groups": ["main", "functionRow"],
+      "leds": {
+        "\\ (ANSI)": 80, "Right Alt": 53, "Right Fn": 59, "Right Control": 65, "Right Shift": 82, "Up Arrow": 88, "Left Arrow": 83, "Down Arrow": 89, "Right Arrow": 95, "Print Screen": 84, "Delete": 91, "Page Up": 92,
+        "Page Down": 93, "End": 94
+      }
+    },
+    {
+      "name": "LEOBOG Hi75C Pro", "id": ["A3"], "groups": ["main", "functionRow"],
+      "leds": {
+        "\\ (ANSI)": 80, "Right Alt": 53, "Right Fn": 59, "Right Control": 65, "Right Shift": 70, "Delete": 85, "End": 86, "Page Up": 87, "Page Down": 88, "Up Arrow": 82, "Left Arrow": 77, "Down Arrow": 83,
+        "Right Arrow": 89
+      }
+    },
+    {
+      "name": "Redragon K686 Eisa Pro", "id": ["20", "05"], "groups": ["main", "functionRowLow", "numpad"],
+      "leds": {
+        "# (ISO)": 75, "\\ (ISO)": 76, "Right Alt": 53, "Right Fn": 59, "Right Control": 65, "Right Shift": 82, "Up Arrow": 88, "Left Arrow": 83, "Down Arrow": 89, "Right Arrow": 95, "Delete": 78, "Insert": 90,
+        "End": 96, "Page Up": 102, "Page Down": 108
+      }
+    }
+  ]
+}
