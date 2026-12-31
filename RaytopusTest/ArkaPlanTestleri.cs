@@ -232,6 +232,7 @@ static class ArkaPlanTestleri
         Check(Ids(new[] { elite, m65 }, new HashSet<string> { "iCUE", "Razer Synapse" }) == "1532:0211",
             "Arka plan: iCUE açıkken Corsair sorulmuyor; Synapse açıkken Razer sorulur (renkler Chroma'dan gider)");
 
+        Check(!OpenRgbEngine.OffFor(new[] { U("0B05:1845", "ASUS", "ROG Gladius II") }, [], none).Covers("ASUS Aura Motherboard"), "Arka plan: ASUS fare takılıyken anakart algılayıcısı açık kalıyor");
         var off = OpenRgbEngine.OffFor(mine.Append(m65), new[] { gpu }, none);
         Check(off.Covers("Razer Cynosa Chroma") && off.Covers("Corsair Lighting Node Core") && off.Covers("ASUS Aura Motherboard") && off.Covers("Corsair Slipstream Wireless Receiver SW")
               && !off.Covers("Razer Blackwidow Chroma Overwatch") && !off.Covers("Corsair M65") && off.Covers("ASUS ROG Gladius II") && !off.Covers("ASUS ROG Gladius III Wireless 2.4Ghz"), "Arka plan: OpenRGB, Raytopus'un sürdüğü cihazlara dokunmuyor");

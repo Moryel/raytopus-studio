@@ -3,7 +3,7 @@ using RaytopusStudio.Core.Hid;
 
 namespace RaytopusStudio.Core.Native;
 
-public sealed record RogMouseDpi(int Max, int Step, int Min = 100);
+public sealed record RogMouseDpi(int Max, int Step, int Min = 100, bool Xy = false, bool Colors = false, int[]? Rates = null);
 
 // modeller\rog.json; Bright 0: renkler tek pakette gider, değilse her bölge ayrı komutla
 public sealed record RogMouseModel(ushort Pid, string Name, int Interface, string[] LedNames, byte[] Codes, byte Bright, string Detector, bool Tried) : ILightModel

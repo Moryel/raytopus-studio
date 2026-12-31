@@ -29,6 +29,20 @@ public sealed class SteelSeriesSettings(SteelSeriesModel model, IReportPort port
 
     public void Forget() => _sent.Clear();
 
+    // null: cevap yok, kablosuz fare uyuyor ya da kapalı
+    public (int Percent, bool Charging)? Battery()
+    {
+        if (_m.Battery == 0) return null;
+        port.Drain();
+        port.Write([_m.Battery], size);
+        for (int i = 0; i < 10; i++)
+            if (port.Read(size, 50) is { Length: > 1 } r && r[0] == _m.Battery && ((r[1] & 0x7F) - 1) * 5 is >= 0 and <= 100 and var percent)
+                return (percent, (r[1] & 0x80) != 0);
+        return null;
+    }
+
+    public bool Wireless => _m.Battery >= 0xC0;
+
     public IReadOnlyList<DeviceOption> Read()
     {
         string? locked = Taken ? T("SteelSeries GG is open and manages this mouse. Close it to change these settings here.") : null;
@@ -79,7 +93,11 @@ public sealed class SteelSeriesSettings(SteelSeriesModel model, IReportPort port
             default:
                 return T("This device does not support this setting");
         }
-        try { port.Write(command, size); }
+        try
+        {
+            if (Wireless && Battery() == null) return T("The mouse is asleep. Move it and try again.");
+            port.Write(command, size);
+        }
         catch (Exception ex) when (ex is IOException or InvalidOperationException) { return ex.Message; }
         Thread.Sleep(50); // ardışık komutlar arasında istiyor
         _sent[o.Id] = v.ToArray();

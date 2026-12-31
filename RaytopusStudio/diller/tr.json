@@ -1204,5 +1204,9 @@
   " The mouse doesn't report its value, and Raytopus hasn't sent one yet.": " Fare değerini söylemiyor, Raytopus da henüz bir değer göndermedi.",
   "These settings have not been tried on a real one of this model yet. The mouse can't be asked for its values, so Raytopus can't check that it accepted them: you will notice it from the pointer. Nothing is sent until you choose a value.": "Bu ayarlar bu modelin gerçeğinde henüz denenmedi. Fareye değeri sorulamadığı için Raytopus kabul edip etmediğini bilemez, imleçten anlarsın. Sen bir değer seçene kadar hiçbir şey gönderilmez.",
   ". Sent. The mouse can't confirm it, check it with the pointer.": ". Gönderildi. Fare onaylayamıyor, imleçle dene.",
-  "Raytopus doesn't save these settings to the mouse's own memory. It remembers the values you choose and sends them again every time the mouse is connected.": "Raytopus bu ayarları farenin kendi hafızasına kaydetmez. Seçtiğin değerleri saklar ve fare her bağlandığında yeniden gönderir."
+  "Raytopus doesn't save these settings to the mouse's own memory. It remembers the values you choose and sends them again every time the mouse is connected.": "Raytopus bu ayarları farenin kendi hafızasına kaydetmez. Seçtiğin değerleri saklar ve fare her bağlandığında yeniden gönderir.",
+  "Could not open the NZXT controller (another program may have locked it)": "NZXT denetleyicisi açılamadı (başka bir program kilitlemiş olabilir)",
+  "The NZXT controller is not answering": "NZXT denetleyicisi cevap vermiyor",
+  "The NZXT controller reports no lights Raytopus knows": "NZXT denetleyicisi Raytopus'un tanıdığı bir ışık bildirmiyor",
+  "The mouse is asleep. Move it and try again.": "Fare uykuda. Hareket ettirip yeniden dene."
 }

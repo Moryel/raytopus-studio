@@ -408,7 +408,7 @@ public sealed class OpenRgbEngine : IDisposable
         var plugged = usb.ToList();
         var names = OwnNames.Concat(LightModels.All.Where(LightModels.IsOurs).SelectMany(m => m.Detectors)).ToHashSet(StringComparer.Ordinal);
         // aile adı başka modelleri de kapsıyor, yalnızca bizimki takılıysa kapatılır
-        if (plugged.Any(u => u.Vid == $"{AuraLight.Vid:X4}" && IsOwnModel(u.Id))) names.UnionWith(AuraNames);
+        if (plugged.Any(u => AuraLight.Pids.Any(p => u.Id == $"{AuraLight.Vid:X4}:{p:X4}"))) names.UnionWith(AuraNames);
         if (plugged.Any(u => CorsairKeyboardModel.All.Any(m => m.ReceiverUsbId == u.Id))) names.UnionWith(SlipstreamNames);
         var logitech = plugged.Where(u => u.Vid == "046D").ToList();
         if (logitech.Count > 0 && logitech.All(u => IsOwnModel(u.Id))) names.UnionWith(LogitechNames);

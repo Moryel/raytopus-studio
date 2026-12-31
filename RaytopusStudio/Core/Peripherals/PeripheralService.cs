@@ -320,12 +320,15 @@ public sealed class PeripheralService : IDisposable
             s.Forget();
             _restored.Remove(key);
         }
+        var battery = s.Taken ? null : s.Battery();
+        bool asleep = s.Wireless && !s.Taken && battery == null;
+        if (asleep) _restored.Remove(key); // uyanınca ayarları yeniden gönderilsin
         var info = new PeripheralInfo
         {
-            Key = key, Name = u.Product, Source = "SteelSeries", State = T("connected"), Options = Keep(key, s.Read()),
+            Key = key, Name = u.Product, Source = "SteelSeries", State = asleep ? T("asleep or off") : T("connected"), Battery = battery?.Percent, Charging = battery?.Charging, Options = Keep(key, s.Read()),
             Note = m.Tried ? null : T("These settings have not been tried on a real one of this model yet. The mouse can't be asked for its values, so Raytopus can't check that it accepted them: you will notice it from the pointer. Nothing is sent until you choose a value."),
         };
-        if (!s.Taken) Restore(info, s);
+        if (!s.Taken && !asleep) Restore(info, s);
         return info;
     }
 

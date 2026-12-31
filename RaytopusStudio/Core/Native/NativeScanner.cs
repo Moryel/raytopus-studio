@@ -23,6 +23,7 @@ public sealed class NativeScanner
     readonly Dictionary<string, bool> _iso = new(StringComparer.OrdinalIgnoreCase);
 
     readonly Dictionary<string, LogitechLights> _logitech = new(StringComparer.OrdinalIgnoreCase);
+    readonly Dictionary<string, List<(int Channel, string Name, int Leds)>> _nzxt = new(StringComparer.OrdinalIgnoreCase);
     readonly Dictionary<string, SinowealthModel> _sinowealth = new(StringComparer.OrdinalIgnoreCase);
     readonly Dictionary<string, int> _silent = new(StringComparer.OrdinalIgnoreCase);
 
@@ -48,12 +49,13 @@ public sealed class NativeScanner
                 var c = vid switch
                 {
                     0x1532 => Razer(path, pid),
-                    AuraLight.Vid => Aura(path, pid) ?? RogMouse(path, pid),
+                    AuraLight.Vid => Aura(path, pid) ?? RogMouse(path, pid) ?? RogKeyboard(path, pid),
                     LightingNodeModel.Vid => Node(path, pid) ?? Keyboard(path, pid) ?? Mat(path, pid),
                     SteelSeriesModel.Vid => SteelSeries(path, pid),
                     LogitechModel.Vid => Logitech(path, pid),
                     0x0951 or 0x03F0 => HyperX(path, vid, pid),
                     SinowealthModel.Vid => Sinowealth(path, pid),
+                    NzxtModel.Vid => Nzxt(path, pid),
                     _ => null,
                 };
                 if (c != null) open.Add($"{id.Vid}:{id.Pid}");
@@ -94,6 +96,26 @@ public sealed class NativeScanner
     {
         if (HyperXModel.Find(vid, pid) is not { } m || LightModels.IsRefused(m.UsbId) || Math.Max(0, InterfaceOf(path)) != m.Interface || !m.IsChannel(HidDevice.Describe(path))) return null;
         return new NativeCandidate(path, _ => m.Describe(path), _ => HyperXLight.Open(path, m));
+    }
+
+    static NativeCandidate? RogKeyboard(string path, ushort pid)
+    {
+        if (RogKeyboardModel.Find(pid) is not { } m || LightModels.IsRefused(m.UsbId) || Math.Max(0, InterfaceOf(path)) != m.Interface || !RogKeyboardModel.IsChannel(HidDevice.Describe(path))) return null;
+        return new NativeCandidate(path, _ => m.Describe(path), _ => RogKeyboardLight.Open(path, m));
+    }
+
+    NativeCandidate? Nzxt(string path, ushort pid)
+    {
+        if (NzxtModel.Find(pid) is not { } m || LightModels.IsRefused(m.UsbId) || !NzxtModel.IsChannel(HidDevice.Describe(path))) return null;
+        if (!_nzxt.TryGetValue(path, out var parts))
+        {
+            using var port = NzxtLight.Port(path);
+            parts = m.Accessories(NzxtLight.ReadAccessories(port) ?? throw new IOException(T("The NZXT controller is not answering")));
+            if (parts.Count == 0) throw new IOException(T("The NZXT controller reports no lights Raytopus knows"));
+            _nzxt[path] = parts;
+            Log.Info("Direct USB", $"{m.Name}: {string.Join(", ", parts.Select(p => p.Name))}");
+        }
+        return new NativeCandidate(path, _ => m.Describe(path, parts), _ => NzxtLight.Open(path, m, parts));
     }
 
     static NativeCandidate? RogMouse(string path, ushort pid)

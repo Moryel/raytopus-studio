@@ -9,12 +9,21 @@ static class RogTestleri
     static bool Settings(RogMouseModel m)
     {
         var state = new byte[64];
+        byte[] colors = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], before = (byte[])colors.Clone();
         (state[0], state[1], state[4], state[6], state[8], state[10], state[12]) = (0x12, 0x04, 7, 15, 31, 31, 3);
         var port = new SahteRapor
         {
             Answer = b =>
             {
-                if (b[0] == 0x12) return [new byte[64], (byte[])state.Clone()];
+                if (b[0] == 0x12)
+                {
+                    var r = (byte[])state.Clone();
+                    r[2] = b[2];
+                    if (b[2] == 2) for (int i = 0; i < 4; i++) (r[4 + i * 4], r[5 + i * 4], r[6 + i * 4], r[7 + i * 4]) = (state[4 + i * 2], state[5 + i * 2], state[4 + i * 2], state[5 + i * 2]);
+                    if (b[2] == 3) colors.CopyTo(r, 4);
+                    return [new byte[64], r];
+                }
+                if (b[2] < 4 && m.Dpi!.Colors) b.AsSpan(6, 3).CopyTo(colors.AsSpan(b[2] * 3));
                 if (b[2] == 4) state[12] = b[4];
                 else (state[4 + b[2] * 2], state[5 + b[2] * 2]) = (b[4], b[5]);
                 return [(byte[])b.Clone()];
@@ -23,10 +32,10 @@ static class RogTestleri
         var s = new RogMouseSettings(m, port, 64);
         DeviceOption Of(string id) => s.Read().First(o => o.Id == id);
         bool ok = s.Read().Count == 5 && Of("dpi1").First == 8 * m.Dpi!.Step && Of("polling").First == 1000;
-        foreach (var (id, v) in new[] { ("dpi1", m.Dpi!.Max), ("dpi2", 100), ("dpi4", 3200), ("polling", 125), ("polling", 500) })
+        foreach (var (id, v) in new[] { ("dpi1", m.Dpi!.Max), ("dpi2", 100), ("dpi4", 3200), ("polling", 250), ("polling", (m.Dpi.Rates ?? [1000])[^1]) })
             ok &= Of(id).Validate([v]) == null && s.Write(Of(id), [v]) == null && Of(id).First == v;
         ok &= Of("dpi1").Validate([m.Dpi!.Max + m.Dpi.Step]) != null;
-        return ok && port.Sent.All(b => b[0] is 0x12 or 0x51);
+        return ok && colors.SequenceEqual(before) && port.Sent.All(b => b[0] is 0x12 or 0x51);
     }
 
     public static void Run(Action<bool, string> Check)
@@ -62,7 +71,7 @@ static class RogTestleri
 
         var mice = RogMouseModel.All.Where(m => m.Dpi != null).ToList();
         var bad = mice.Where(m => !Settings(m)).Select(m => m.Name).ToList();
-        Check(mice.Count == 14 && bad.Count == 0, $"ASUS fare: {mice.Count} modelde DPI ve yoklama hızı yazılıp geri okunuyor, kaydet komutu yok " + string.Join(", ", bad));
+        Check(mice.Count == 18 && bad.Count == 0, $"ASUS fare: {mice.Count} modelde DPI ve yoklama hızı yazılıp geri okunuyor, kaydet komutu yok " + string.Join(", ", bad));
         var silent = new RogMouseSettings(mice[0], new SahteRapor { Answer = _ => [new byte[] { 0xFF, 0xAA }.Concat(new byte[62]).ToArray()] }, 64);
         var noise = new RogMouseSettings(mice[0], new SahteRapor { Answer = b => [b.Select(_ => (byte)0xEE).ToArray(), [.. b.Take(3), .. Enumerable.Repeat((byte)0xFF, 61)]] }, 64);
         Check(silent.Read().Count == 0 && noise.Read().Count == 0, "ASUS fare: reddeden ya da anlamsız cevap veren farenin ayarı gösterilmiyor");

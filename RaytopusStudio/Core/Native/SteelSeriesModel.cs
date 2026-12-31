@@ -19,7 +19,7 @@ public sealed record SteelSeriesSensor(int[] Values, int[] Codes, int Step)
     public int Code(int dpi) => Codes[Array.IndexOf(Values, dpi)];
 }
 
-public sealed record SteelSeriesCommands(SteelSeriesSensor Sensor, byte[] Dpi, byte[] End, int First, int Bytes, bool Flags, bool Pair, byte[] Polling, int Rate);
+public sealed record SteelSeriesCommands(SteelSeriesSensor Sensor, byte[] Dpi, byte[] End, int First, int Bytes, bool Flags, bool Pair, byte[] Polling, int Rate, byte Battery = 0);
 
 // modeller\steelseries.json; Codes: LED'in komuttaki numarası
 public sealed record SteelSeriesModel(ushort Pid, string Name, DeviceType Type, SteelSeriesFamily Command, int Interface, bool VendorPage,
@@ -79,7 +79,7 @@ public sealed record SteelSeriesModel(ushort Pid, string Name, DeviceType Type, 
 
     sealed record SensorEntry(int Min = 0, int Step = 0, int Max = 0, int First = 0, string? Codes = null, int[]? Values = null);
 
-    sealed record SettingsEntry(string Sensor, string Dpi, string Polling, int First = 0, int Bytes = 1, bool Flags = false, bool Pair = false, string? End = null, int Rate = 1);
+    sealed record SettingsEntry(string Sensor, string Dpi, string Polling, int First = 0, int Bytes = 1, bool Flags = false, bool Pair = false, string? End = null, int Rate = 1, string? Battery = null);
 
     sealed record FamilyEntry(DeviceType Type, int Interface, bool VendorPage = false, Dictionary<string, byte>? Leds = null);
 
@@ -91,7 +91,7 @@ public sealed record SteelSeriesModel(ushort Pid, string Name, DeviceType Type, 
     {
         int[]? codes = s.Codes == null ? null : Bytes(s.Codes).Select(b => (int)b).ToArray();
         var values = s.Values ?? Enumerable.Range(0, codes?.Length ?? (s.Max - s.Min) / s.Step + 1).Select(i => s.Min + i * s.Step).ToArray();
-        return new(new(values, codes ?? values.Select((_, i) => s.First + i).ToArray(), s.Step), Bytes(e.Dpi), Bytes(e.End), e.First, e.Bytes, e.Flags, e.Pair, Bytes(e.Polling), e.Rate);
+        return new(new(values, codes ?? values.Select((_, i) => s.First + i).ToArray(), s.Step), Bytes(e.Dpi), Bytes(e.End), e.First, e.Bytes, e.Flags, e.Pair, Bytes(e.Polling), e.Rate, Bytes(e.Battery).FirstOrDefault());
     }
 
     static SteelSeriesModel[] Load()

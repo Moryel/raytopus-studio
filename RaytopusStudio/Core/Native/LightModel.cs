@@ -16,7 +16,7 @@ public static class LightModels
 {
     public static ILightModel[] All { get; } =
         RazerModel.All.Concat<ILightModel>(SteelSeriesModel.All).Concat(CorsairMatModel.All).Concat(LightingNodeModel.All)
-            .Concat(LogitechModel.All).Concat(HyperXModel.All).Concat(SinowealthModel.All).Concat(RogMouseModel.All).ToArray();
+            .Concat(LogitechModel.All).Concat(HyperXModel.All).Concat(SinowealthModel.All).Concat(RogMouseModel.All).Concat(RogKeyboardModel.All).Concat(NzxtModel.All).ToArray();
 
     // komutu kabul etmedi, bu oturumda OpenRGB'ye kalır
     static readonly ConcurrentDictionary<string, bool> Refused = new(StringComparer.OrdinalIgnoreCase);

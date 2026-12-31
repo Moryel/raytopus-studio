@@ -9,9 +9,12 @@ public sealed class RogMouseSettings(RogMouseModel model, IReportPort port, int 
 {
     public const int Stages = 4;
 
-    static readonly int[] Rates = [125, 250, 500, 1000];
+    // sırası farenin kullandığı numara
+    static readonly int[] AllRates = [125, 250, 500, 1000, 2000, 4000, 8000];
 
     readonly RogMouseDpi _dpi = model.Dpi ?? throw new ArgumentException(model.Name);
+
+    int[] Rates => _dpi.Rates ?? [125, 250, 500, 1000];
 
     public static RogMouseSettings? Open(RogMouseModel m)
     {
@@ -38,10 +41,18 @@ public sealed class RogMouseSettings(RogMouseModel model, IReportPort port, int 
     public IReadOnlyList<DeviceOption> Read()
     {
         if (Ask(0x12, 0x04, 0x00) is not { } r) return [];
+        var stages = r;
+        if (_dpi.Xy)
+        {
+            if (Ask(0x12, 0x04, 0x02) is not { } xy) return [];
+            stages = xy;
+        }
+        int each = _dpi.Xy ? 4 : 2;
+        if (stages.Length < 4 + Stages * each) return [];
         var list = new List<DeviceOption>();
         for (int i = 0; i < Stages; i++)
         {
-            int now = ((r[4 + i * 2] | r[5 + i * 2] << 8) + 1) * _dpi.Step;
+            int now = ((stages[4 + i * each] | stages[5 + i * each] << 8) + 1) * _dpi.Step;
             if (now < _dpi.Min || now > _dpi.Max) return []; // beklenen düzen değil
             list.Add(new DeviceOption
             {
@@ -50,10 +61,10 @@ public sealed class RogMouseSettings(RogMouseModel model, IReportPort port, int 
             });
         }
         int rate = r[12] & 7;
-        if (rate < Rates.Length)
+        if (rate < AllRates.Length && Rates.Contains(AllRates[rate]))
             list.Add(new DeviceOption
             {
-                Id = "polling", Group = T("Polling rate"), Name = T("Polling rate"), Kind = OptionKind.Choice, Value = [Rates[rate]],
+                Id = "polling", Group = T("Polling rate"), Name = T("Polling rate"), Kind = OptionKind.Choice, Value = [AllRates[rate]],
                 Choices = Rates.Select(h => new OptionChoice(h, $"{h} Hz")).ToArray(),
                 Help = T("How many times a second the mouse reports to the PC. A higher value means a smoother pointer and slightly more CPU load."),
             });
@@ -64,9 +75,17 @@ public sealed class RogMouseSettings(RogMouseModel model, IReportPort port, int 
     {
         byte what;
         int code;
-        if (o.Id == "polling") (what, code) = (4, Array.IndexOf(Rates, v[0]));
+        if (o.Id == "polling") (what, code) = (4, Array.IndexOf(AllRates, v[0]));
         else if (o.Id is ['d', 'p', 'i', >= '1' and <= '4']) (what, code) = ((byte)(o.Id[3] - '1'), v[0] / _dpi.Step - 1);
         else return T("This device does not support this setting");
+        if (code < 0) return T("This device does not support this setting");
+        // rengi de aynı komut taşıyor, okunan renk geri gönderilmezse kademenin ışığı söner
+        if (_dpi.Colors && o.Id != "polling")
+        {
+            if (Ask(0x12, 0x04, 0x03) is not { } c || c.Length < 4 + Stages * 3) return T("The device did not answer");
+            int at = 4 + what * 3;
+            return Ask(0x51, 0x31, what, 0, (byte)code, (byte)(code >> 8), c[at], c[at + 1], c[at + 2]) == null ? T("The device did not answer") : null;
+        }
         return Ask(0x51, 0x31, what, 0, (byte)code, (byte)(code >> 8)) == null ? T("The device did not answer") : null;
     }
 

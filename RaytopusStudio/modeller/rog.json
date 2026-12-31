@@ -1,5 +1,5 @@
 {
-  // sıradaki ışığın numarası; bright yazılıysa bölge numarası, yoksa tek pakette giden renklerin sırası; dpi: dört kademesi ve yoklama hızı ayarlanabilen modeller
+  // sıradaki ışığın numarası; bright yazılıysa bölge numarası, yoksa tek pakette giden renklerin sırası; dpi: dört kademesi ve yoklama hızı ayarlanabilen modeller, colors: kademenin rengi de aynı komutta gider
   "leds": {
     "one": {"Logo": 0},
     "two": {"Logo": 0, "Scroll Wheel": 1},
@@ -17,11 +17,11 @@
     {"usb": "0B05:197B", "name": "ASUS ROG Gladius III", "interface": 0, "leds": "three", "bright": 100, "dpi": {"max": 26000, "step": 50}, "detector": "ASUS ROG Gladius III"},
     {"usb": "0B05:1C8D", "name": "ASUS ROG Gladius III Core", "interface": 0, "leds": "two", "bright": 100, "detector": "ASUS ROG Gladius III Core"},
     {"usb": "0B05:197D", "name": "ASUS ROG Gladius III Wireless", "interface": 0, "leds": "three", "bright": 100, "dpi": {"max": 26000, "step": 50}, "detector": "ASUS ROG Gladius III Wireless USB"},
-    {"usb": "0B05:1A70", "name": "ASUS ROG Gladius III Wireless AimPoint", "interface": 0, "leds": "logo", "detector": "ASUS ROG Gladius III Wireless AimPoint USB"},
+    {"usb": "0B05:1A70", "name": "ASUS ROG Gladius III Wireless AimPoint", "interface": 0, "leds": "logo", "dpi": {"max": 36000, "step": 50, "xy": true, "colors": true}, "detector": "ASUS ROG Gladius III Wireless AimPoint USB"},
     {"usb": "0B05:18E3", "name": "ASUS ROG Chakram", "interface": 0, "leds": "three", "bright": 4, "dpi": {"max": 16000, "step": 100}, "detector": "ASUS ROG Chakram (Wired)"},
     {"usb": "0B05:1958", "name": "ASUS ROG Chakram Core", "interface": 0, "leds": "two", "bright": 4, "dpi": {"max": 16000, "step": 100}, "detector": "ASUS ROG Chakram Core"},
-    {"usb": "0B05:1A18", "name": "ASUS ROG Chakram X", "interface": 0, "leds": "chakramX", "detector": "ASUS ROG Chakram X USB"},
-    {"usb": "0B05:1977", "name": "ASUS ROG Spatha X", "interface": 0, "leds": "spathaX", "detector": "Asus ROG Spatha X USB"},
+    {"usb": "0B05:1A18", "name": "ASUS ROG Chakram X", "interface": 0, "leds": "chakramX", "dpi": {"max": 36000, "step": 50, "xy": true, "colors": true, "rates": [250, 500, 1000, 2000, 4000, 8000]}, "detector": "ASUS ROG Chakram X USB"},
+    {"usb": "0B05:1977", "name": "ASUS ROG Spatha X", "interface": 0, "leds": "spathaX", "dpi": {"max": 19000, "step": 50, "colors": true, "rates": [250, 500, 1000]}, "detector": "Asus ROG Spatha X USB"},
     {"usb": "0B05:1846", "name": "ASUS ROG Pugio", "interface": 2, "leds": "three", "bright": 4, "detector": "ASUS ROG Pugio"},
     {"usb": "0B05:1906", "name": "ASUS ROG Pugio II", "interface": 0, "leds": "three", "bright": 4, "dpi": {"max": 16000, "step": 100}, "detector": "ASUS ROG Pugio II (Wired)"},
     {"usb": "0B05:1847", "name": "ASUS ROG Strix Impact", "interface": 2, "leds": "one", "bright": 4, "detector": "ASUS ROG Strix Impact"},
@@ -32,7 +32,7 @@
     {"usb": "0B05:1A88", "name": "ASUS ROG Strix Impact III", "interface": 0, "leds": "impact3", "dpi": {"max": 12000, "step": 50}, "detector": "ASUS ROG Strix Impact III"},
     {"usb": "0B05:195C", "name": "ASUS ROG Keris", "interface": 0, "leds": "two", "bright": 4, "dpi": {"max": 16000, "step": 100}, "detector": "ASUS ROG Keris"},
     {"usb": "0B05:195E", "name": "ASUS ROG Keris Wireless", "interface": 0, "leds": "two", "bright": 4, "dpi": {"max": 16000, "step": 100}, "detector": "ASUS ROG Keris Wireless USB"},
-    {"usb": "0B05:1A66", "name": "ASUS ROG Keris Wireless AimPoint", "interface": 0, "leds": "logo", "detector": "ASUS ROG Keris Wireless AimPoint USB"},
+    {"usb": "0B05:1A66", "name": "ASUS ROG Keris Wireless AimPoint", "interface": 0, "leds": "logo", "dpi": {"max": 36000, "step": 50, "xy": true, "colors": true}, "detector": "ASUS ROG Keris Wireless AimPoint USB"},
     {"usb": "0B05:1910", "name": "ASUS TUF Gaming M3", "interface": 1, "leds": "one", "bright": 4, "dpi": {"max": 7000, "step": 100}, "detector": "ASUS TUF Gaming M3"},
     {"usb": "0B05:1A9B", "name": "ASUS TUF Gaming M3 Gen II", "interface": 2, "leds": "one", "bright": 100, "detector": "ASUS TUF Gaming M3 Gen II"},
     {"usb": "0B05:1898", "name": "ASUS TUF Gaming M5", "interface": 2, "leds": "one", "bright": 4, "detector": "ASUS TUF Gaming M5"}
