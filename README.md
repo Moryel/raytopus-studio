@@ -59,6 +59,8 @@ During development I went a different way. Instead of building only on OpenRGB, 
 | 26 ASUS ROG and TUF mice: Gladius, Chakram, Pugio, Strix Impact, Keris, Spatha X, TUF M3 and M5 | Lighting over the cable. DPI and polling rate on 18 of them | Not yet |
 | 23 ASUS ROG and TUF keyboards: Strix Scope, Scope II, Flare, Flare II, Azoth, Falchion, TUF K3 and K7 | Lighting over the cable | Not yet |
 | NZXT Hue 2, Hue 2 Ambient, Smart Device V2, RGB & Fan Controller, RGB Controller | Lighting of the connected fans and strips | Not yet |
+| Roccat and Turtle Beach: Vulcan 100, 120, TKL, Pro, TKL Pro, II, Pyro, Magma, Magma Mini, Kone Pro, Kone XP, Kone Aimo, Burst Core, Burst Pro, Sense Aimo | Lighting | Not yet |
+| Cooler Master MM530, MM711, MM712, MM720, MM730 | Lighting | Not yet |
 | Corsair MM700, MM800 RGB, ST100, Commander Pro, LS100, LT100, 1000D, SPEC OMEGA RGB | Lighting | Not yet |
 
 The Razer lights were tried with Synapse open and with it closed.

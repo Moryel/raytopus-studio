@@ -56,6 +56,8 @@ public sealed class NativeScanner
                     0x0951 or 0x03F0 => HyperX(path, vid, pid),
                     SinowealthModel.Vid => Sinowealth(path, pid),
                     NzxtModel.Vid => Nzxt(path, pid),
+                    CoolerMasterModel.Vid => CoolerMaster(path, pid),
+                    0x1E7D or 0x10F5 => Roccat(path, vid, pid),
                     _ => null,
                 };
                 if (c != null) open.Add($"{id.Vid}:{id.Pid}");
@@ -116,6 +118,26 @@ public sealed class NativeScanner
             Log.Info("Direct USB", $"{m.Name}: {string.Join(", ", parts.Select(p => p.Name))}");
         }
         return new NativeCandidate(path, _ => m.Describe(path, parts), _ => NzxtLight.Open(path, m, parts));
+    }
+
+    static NativeCandidate? Roccat(string path, ushort vid, ushort pid)
+    {
+        if (RoccatModel.Find(vid, pid) is { } m)
+        {
+            if (LightModels.IsRefused(m.UsbId) || Math.Max(0, InterfaceOf(path)) != m.Interface || !m.IsChannel(HidDevice.Describe(path))) return null;
+            return new NativeCandidate(path, _ => m.Describe(path), _ => new RoccatLight(RoccatLight.Port(path), m));
+        }
+        if (RoccatKeyboardModel.Find(vid, pid) is not { } k || LightModels.IsRefused(k.UsbId) || !k.IsControl(InterfaceOf(path), HidDevice.Describe(path))) return null;
+        // renkler klavyenin ayrı bir kanalından gidiyor; aynı modelden iki tane takılıysa hangisinin olduğu anlaşılmıyor
+        var lights = HidDevice.FindPaths(vid, pid).Where(p => k.IsLights(InterfaceOf(p), HidDevice.Describe(p))).ToList();
+        if (lights.Count != 1) throw new IOException(T("Could not open the keyboard's light channel"));
+        return new NativeCandidate(path, _ => k.Describe(path), _ => RoccatKeyboardLight.Open(path, lights[0], k));
+    }
+
+    static NativeCandidate? CoolerMaster(string path, ushort pid)
+    {
+        if (CoolerMasterModel.Find(pid) is not { } m || LightModels.IsRefused(m.UsbId) || InterfaceOf(path) != m.Interface || !m.IsChannel(HidDevice.Describe(path))) return null;
+        return new NativeCandidate(path, _ => m.Describe(path), _ => CoolerMasterLight.Open(path, m));
     }
 
     static NativeCandidate? RogMouse(string path, ushort pid)

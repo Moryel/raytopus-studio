@@ -59,6 +59,8 @@ Geliştirme aşamasında farklı bir yoldan gittim. Yalnızca OpenRGB'nin üstü
 | 26 ASUS ROG ve TUF fare: Gladius, Chakram, Pugio, Strix Impact, Keris, Spatha X, TUF M3 ve M5 | Kabloda ışık. 18'inde DPI ve yoklama hızı | Henüz değil |
 | 23 ASUS ROG ve TUF klavye: Strix Scope, Scope II, Flare, Flare II, Azoth, Falchion, TUF K3 ve K7 | Kabloda ışık | Henüz değil |
 | NZXT Hue 2, Hue 2 Ambient, Smart Device V2, RGB & Fan Controller, RGB Controller | Takılı fan ve şeritlerin ışığı | Henüz değil |
+| Roccat ve Turtle Beach: Vulcan 100, 120, TKL, Pro, TKL Pro, II, Pyro, Magma, Magma Mini, Kone Pro, Kone XP, Kone Aimo, Burst Core, Burst Pro, Sense Aimo | Işık | Henüz değil |
+| Cooler Master MM530, MM711, MM712, MM720, MM730 | Işık | Henüz değil |
 | Corsair MM700, MM800 RGB, ST100, Commander Pro, LS100, LT100, 1000D, SPEC OMEGA RGB | Işık | Henüz değil |
 
 Not: Corsair bellekler iCUE üzerinden sürülür ve bu pakette olmayan bir Corsair dosyası ister; bu yüzden kurar kurmaz çalışmaz.

@@ -1208,5 +1208,7 @@
   "Could not open the NZXT controller (another program may have locked it)": "NZXT denetleyicisi açılamadı (başka bir program kilitlemiş olabilir)",
   "The NZXT controller is not answering": "NZXT denetleyicisi cevap vermiyor",
   "The NZXT controller reports no lights Raytopus knows": "NZXT denetleyicisi Raytopus'un tanıdığı bir ışık bildirmiyor",
-  "The mouse is asleep. Move it and try again.": "Fare uykuda. Hareket ettirip yeniden dene."
+  "The mouse is asleep. Move it and try again.": "Fare uykuda. Hareket ettirip yeniden dene.",
+  "Could not open the Roccat light channel": "Roccat ışık kanalı açılamadı",
+  "The Roccat device did not accept the command": "Roccat cihazı komutu kabul etmedi"
 }

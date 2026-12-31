@@ -18,6 +18,9 @@ public static class VendorSoftware
         // ışığa yazan yalnızca LightingService, Armoury Crate açık kalabilir
         new("asus", "Armoury Crate", new[] { "LightingService" }),
         new("nzxt", "NZXT CAM", new[] { "NZXT CAM" }),
+        new("roccat", "Roccat Swarm", new[] { "ROCCAT_Swarm", "ROCCAT_Swarm_Monitor", "Turtle Beach Swarm II" }),
+        new("turtle", "Roccat Swarm", new[] { "ROCCAT_Swarm", "ROCCAT_Swarm_Monitor", "Turtle Beach Swarm II" }),
+        new("cooler master", "Cooler Master MasterPlus", new[] { "MasterPlus", "MasterPlusApp", "CoolerMaster.MasterPlus" }),
         new("msi", "MSI Center", new[] { "MSI.CentralServer", "MSI Center", "MysticLight" }),
     };
 

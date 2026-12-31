@@ -1,0 +1,84 @@
+{
+  // ışığın klavyedeki numarası, * ile başlayan tuş değil
+  "keys": {
+    "aimo": {
+      "Escape": [0], "`": [1], "Tab": [2], "Caps Lock": [3], "Left Shift": [4], "Left Control": [5], "1": [6], "\\ (ISO)": [9], "Left Windows": [10], "F1": [11],
+      "2": [12], "Q": [7], "A": [8], "Z": [15], "Left Alt": [16], "F2": [17], "3": [18], "W": [13], "S": [14], "X": [21],
+      "F3": [23], "4": [24], "E": [19], "D": [20], "C": [27], "F4": [28], "5": [29], "R": [25], "F": [26], "V": [32],
+      "6": [33], "T": [30], "G": [31], "B": [36], "Space": [37], "F5": [48], "7": [49], "Y": [34], "H": [35], "N": [52],
+      "F6": [53], "8": [54], "U": [50], "J": [51], "M": [57], "F7": [59], "9": [60], "I": [55], "K": [56], ",": [63],
+      "F8": [65], "0": [66], "O": [61], "L": [62], ".": [69], "Right Alt": [70], "F9": [78], "-": [72], "P": [67], ";": [68],
+      "/": [75], "Right Fn": [76], "F10": [84], "=": [79], "[": [73], "'": [74], "Menu": [83], "F11": [85], "Backspace": [87], "]": [80],
+      "# (ISO)": [96], "Right Shift": [82], "F12": [86], "Enter": [88], "Right Control": [89], "Print Screen": [99], "Insert": [100], "Delete": [101], "Left Arrow": [102], "Scroll Lock": [103],
+      "Home": [104], "End": [105], "Up Arrow": [106], "Down Arrow": [107], "Pause/Break": [108], "Page Up": [109], "Page Down": [110], "Right Arrow": [111], "Num Lock": [113], "Number Pad 7": [114],
+      "Number Pad 4": [115], "Number Pad 1": [116], "Number Pad 0": [117], "Number Pad /": [119], "Number Pad 8": [120], "Number Pad 5": [121], "Number Pad 2": [122], "Number Pad *": [124], "Number Pad 9": [125], "Number Pad 6": [126],
+      "Number Pad 3": [127], "Number Pad .": [128], "Number Pad -": [129], "Number Pad +": [130], "Number Pad Enter": [131], "\\ (ANSI)": [81]
+    },
+    "pyro": {
+      "Escape": [2], "`": [3], "Tab": [4], "Caps Lock": [5], "Left Shift": [0], "Left Control": [1], "1": [8], "\\ (ISO)": [6], "Left Windows": [7], "F1": [13],
+      "2": [14], "Q": [9], "A": [10], "Z": [11], "Left Alt": [12], "F2": [20], "3": [21], "W": [15], "S": [16], "X": [17],
+      "F3": [25], "4": [26], "E": [22], "D": [23], "C": [24], "F4": [30], "5": [31], "R": [27], "F": [28], "V": [29],
+      "6": [36], "T": [32], "G": [33], "B": [34], "Space": [35], "F5": [40], "7": [41], "Y": [37], "H": [38], "N": [39],
+      "F6": [47], "8": [48], "U": [42], "J": [43], "M": [44], "F7": [53], "9": [54], "I": [49], "K": [50], ",": [51],
+      "F8": [59], "0": [60], "O": [55], "L": [56], ".": [57], "Right Alt": [58], "F9": [65], "-": [66], "P": [61], ";": [62],
+      "/": [63], "Right Fn": [64], "F10": [71], "=": [72], "[": [67], "'": [68], "Menu": [70], "F11": [77], "Backspace": [80], "]": [73],
+      "# (ISO)": [74], "Right Shift": [75], "F12": [79], "Enter": [82], "Right Control": [76], "Print Screen": [83], "Insert": [84], "Delete": [85], "Left Arrow": [86], "Scroll Lock": [87],
+      "Home": [88], "End": [89], "Up Arrow": [90], "Down Arrow": [91], "Pause/Break": [92], "Page Up": [93], "Page Down": [94], "Right Arrow": [95], "Num Lock": [97], "Number Pad 7": [98],
+      "Number Pad 4": [99], "Number Pad 1": [100], "Number Pad 0": [101], "Number Pad /": [103], "Number Pad 8": [104], "Number Pad 5": [105], "Number Pad 2": [106], "Number Pad *": [108], "Number Pad 9": [109], "Number Pad 6": [110],
+      "Number Pad 3": [111], "Number Pad .": [112], "Number Pad -": [114], "Number Pad +": [115], "Number Pad Enter": [117], "\\ (ANSI)": [81]
+    },
+    "vulcan2": {
+      "Escape": [2], "`": [3], "Tab": [4], "Caps Lock": [5], "Left Shift": [0], "Left Control": [1], "1": [8], "\\ (ISO)": [6], "Left Windows": [7], "F1": [13],
+      "2": [14], "Q": [9], "A": [10], "Z": [11], "Left Alt": [12], "F2": [20], "3": [21], "W": [15], "S": [16], "X": [17],
+      "F3": [25], "4": [26], "E": [22], "D": [23], "C": [24], "F4": [30], "5": [31], "R": [27], "F": [28], "V": [29],
+      "6": [36], "T": [32], "G": [33], "B": [34], "Space": [35], "F5": [40], "7": [41], "Y": [37], "H": [38], "N": [39],
+      "F6": [47], "8": [48], "U": [42], "J": [43], "M": [44], "F7": [53], "9": [54], "I": [49], "K": [50], ",": [51],
+      "F8": [59], "0": [60], "O": [55], "L": [56], ".": [57], "Right Alt": [58], "F9": [65], "-": [66], "P": [61], ";": [62],
+      "/": [63], "Right Fn": [64], "F10": [71], "=": [72], "[": [67], "'": [68], "Menu": [70], "F11": [77], "Backspace": [80], "]": [73],
+      "# (ISO)": [74], "Right Shift": [75], "F12": [79], "Enter": [82], "Right Control": [76], "Print Screen": [83], "Insert": [84], "Delete": [85], "Left Arrow": [86], "Scroll Lock": [87],
+      "Home": [88], "End": [89], "Up Arrow": [90], "Down Arrow": [91], "Pause/Break": [92], "Page Up": [93], "Page Down": [94], "Right Arrow": [95], "Num Lock": [97], "Number Pad 7": [98],
+      "Number Pad 4": [99], "Number Pad 1": [100], "Number Pad 0": [101], "Number Pad /": [103], "Number Pad 8": [104], "Number Pad 5": [105], "Number Pad 2": [106], "Number Pad *": [108], "Number Pad 9": [109], "Number Pad 6": [110],
+      "Number Pad 3": [111], "Number Pad .": [112], "Number Pad -": [114], "Number Pad +": [115], "Number Pad Enter": [117], "Media Previous": [118], "Media Play Pause": [120], "Media Next": [121]
+    },
+    "tkl": {
+      "Escape": [2], "`": [3], "Tab": [4], "Caps Lock": [5], "Left Shift": [0], "Left Control": [1], "1": [8], "\\ (ISO)": [6], "Left Windows": [7], "F1": [13],
+      "2": [14], "Q": [9], "A": [10], "Z": [11], "Left Alt": [12], "F2": [20], "3": [21], "W": [15], "S": [16], "X": [17],
+      "F3": [25], "4": [26], "E": [22], "D": [23], "C": [24], "F4": [30], "5": [31], "R": [27], "F": [28], "V": [29],
+      "6": [36], "T": [32], "G": [33], "B": [34], "Space": [35], "F5": [40], "7": [41], "Y": [37], "H": [38], "N": [39],
+      "F6": [47], "8": [48], "U": [42], "J": [43], "M": [44], "F7": [53], "9": [54], "I": [49], "K": [50], ",": [51],
+      "F8": [59], "0": [60], "O": [55], "L": [56], ".": [57], "Right Alt": [58], "F9": [65], "-": [66], "P": [61], ";": [62],
+      "/": [63], "Right Fn": [64], "F10": [71], "=": [72], "[": [67], "'": [68], "Menu": [70], "F11": [77], "Backspace": [80], "]": [73],
+      "# (ISO)": [74], "Right Shift": [75], "F12": [79], "Enter": [82], "Right Control": [76], "Media Mute": [92], "Insert": [84], "Delete": [85], "Left Arrow": [86], "Home": [88],
+      "End": [89], "Up Arrow": [90], "Down Arrow": [91], "Page Up": [93], "Page Down": [94], "Right Arrow": [95], "\\ (ANSI)": [81]
+    },
+    "magma": {
+      "*Zone 1": [0], "*Zone 2": [1], "*Zone 3": [2], "*Zone 4": [3], "*Zone 5": [4]
+    }
+  },
+  // length: rengin tamamı, column: aynı rengin yan yana gittiği ışık sayısı
+  "keyboards": [
+    {"usb": "1E7D:307A", "name": "Roccat Vulcan 100 Aimo", "keys": "aimo", "length": 436, "column": 12, "version": 1},
+    {"usb": "1E7D:3098", "name": "Roccat Vulcan 120-Series Aimo", "keys": "aimo", "length": 436, "column": 12, "version": 1},
+    {"usb": "1E7D:2FEE", "name": "Roccat Vulcan TKL", "keys": "tkl", "length": 436, "column": 12, "version": 1},
+    {"usb": "10F5:5023", "name": "Turtle Beach Vulcan II TKL", "keys": "tkl", "length": 436, "column": 12, "version": 1},
+    {"usb": "1E7D:30F7", "name": "Roccat Vulcan Pro", "keys": "pyro", "length": 384, "column": 12, "version": 2},
+    {"usb": "1E7D:311A", "name": "Roccat Vulcan TKL Pro", "keys": "tkl", "length": 384, "column": 12, "version": 2},
+    {"usb": "1E7D:314C", "name": "Roccat Pyro", "keys": "pyro", "length": 378, "column": 1, "version": 2},
+    {"usb": "1E7D:2F4E", "name": "Roccat Vulcan II", "keys": "vulcan2", "length": 396, "column": 1, "version": 2},
+    {"usb": "10F5:501B", "name": "Turtle Beach Vulcan II", "keys": "vulcan2", "length": 396, "column": 1, "version": 2},
+    {"usb": "1E7D:3124", "name": "Roccat Magma", "keys": "magma", "length": 64, "column": 5, "version": 2},
+    {"usb": "1E7D:69A0", "name": "Roccat Magma Mini", "keys": "magma", "length": 64, "column": 5, "version": 2},
+    {"usb": "10F5:5024", "name": "Turtle Beach Magma", "keys": "magma", "length": 64, "column": 5, "version": 2}
+  ],
+  // head: paketin başı, stride: ışık başına bayt, fill: rengin arkasına yazılan
+  "models": [
+    {"usb": "1E7D:2C88", "name": "Roccat Kone Pro", "type": "mouse", "interface": 3, "page": "FF01", "head": "0D 0B", "length": 11, "leds": ["Left Button", "Right Button"]},
+    {"usb": "1E7D:2DE6", "name": "Roccat Burst Core", "type": "mouse", "interface": 3, "page": "FF01", "head": "0D 0B", "length": 11, "leds": ["Scroll Wheel"]},
+    {"usb": "1E7D:2DE1", "name": "Roccat Burst Pro", "type": "mouse", "interface": 3, "page": "FF01", "head": "0D 0B", "length": 11, "leds": ["Scroll Wheel", "Logo"]},
+    {"usb": "1E7D:2C8B", "name": "Roccat Kone XP", "type": "mouse", "interface": 3, "page": "FF01", "head": "0D 7A", "length": 122, "stride": 6, "fill": 3, "leds": ["Left 1", "Left 2", "Left 3", "Left 4", "Left 5", "Left 6", "Left 7", "Left 8", "Left 9", "Right 1", "Right 2", "Right 3", "Right 4", "Right 5", "Right 6", "Right 7", "Right 8", "Right 9", "Scroll Wheel", "DPI Button"]},
+    {"usb": "1E7D:2E27", "name": "Roccat Kone Aimo", "type": "mouse", "interface": 0, "page": "0B", "head": "0D 2E", "length": 46, "stride": 4, "leds": ["Scroll Wheel", "Left 1", "Left 2", "Left 3", "Left 4", "Right 1", "Right 2", "Right 3", "Right 4", "Lower Left", "Lower Right"]},
+    {"usb": "1E7D:2E2C", "name": "Roccat Kone Aimo 16K", "type": "mouse", "interface": 0, "page": "0B", "head": "0D 2E", "length": 46, "stride": 4, "leds": ["Scroll Wheel", "Left 1", "Left 2", "Left 3", "Left 4", "Right 1", "Right 2", "Right 3", "Right 4", "Lower Left", "Lower Right"]},
+    {"usb": "1E7D:343A", "name": "Roccat Sense Aimo Mid", "type": "mousemat", "interface": 0, "page": "FF01", "head": "03", "length": 9, "stride": 4, "fill": 1, "always": true, "leds": ["Left", "Right"]},
+    {"usb": "1E7D:343B", "name": "Roccat Sense Aimo XXL", "type": "mousemat", "interface": 0, "page": "FF01", "head": "03", "length": 9, "stride": 4, "fill": 1, "always": true, "leds": ["Left", "Right"]}
+  ]
+}
