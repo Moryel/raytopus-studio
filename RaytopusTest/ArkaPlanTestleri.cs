@@ -234,7 +234,7 @@ static class ArkaPlanTestleri
 
         var off = OpenRgbEngine.OffFor(mine.Append(m65), new[] { gpu }, none);
         Check(off.Covers("Razer Cynosa Chroma") && off.Covers("Corsair Lighting Node Core") && off.Covers("ASUS Aura Motherboard") && off.Covers("Corsair Slipstream Wireless Receiver SW")
-              && !off.Covers("Razer Blackwidow Chroma Overwatch") && !off.Covers("Corsair M65") && !off.Covers("ASUS ROG Gladius II"), "Arka plan: OpenRGB, Raytopus'un sürdüğü cihazlara dokunmuyor");
+              && !off.Covers("Razer Blackwidow Chroma Overwatch") && !off.Covers("Corsair M65") && off.Covers("ASUS ROG Gladius II") && !off.Covers("ASUS ROG Gladius III Wireless 2.4Ghz"), "Arka plan: OpenRGB, Raytopus'un sürdüğü cihazlara dokunmuyor");
         Check(off.Covers("ENE SMBus DRAM") && off.Covers("Corsair Vengeance RGB DRAM") && off.Covers("MSI-RGB") && !off.Covers("MSI GeForce RTX 4070 Ti Gaming X Trio"),
             "Arka plan: çekirdek sürücüsü isteyen algılayıcılar kapalı, ekran kartınınki açık");
         UsbDeviceInfo bolt = U("046D:C548", "Logitech", "USB Receiver"), lightspeed = U("046D:C547", "Logitech", "USB Receiver");

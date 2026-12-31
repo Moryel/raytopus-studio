@@ -52,10 +52,11 @@ Geliştirme aşamasında farklı bir yoldan gittim. Yalnızca OpenRGB'nin üstü
 | Razer Basilisk V3 | Işık, DPI, yoklama hızı, tekerlek | Evet |
 | Razer Cynosa Chroma, Firefly V2 | Işık | Evet |
 | 91 Razer ürünü daha: BlackWidow, Huntsman, Ornata, DeathAdder, Viper, Naga, Mamba, Goliathus… (tam liste Ayarlar'da) | Işık | Henüz değil |
-| 55 SteelSeries ürünü: Apex, Aerox, Rival, Sensei, QCK Prism | Işık | Henüz değil |
+| 55 SteelSeries ürünü: Apex, Aerox, Rival, Sensei, QCK Prism | Işık. 31 farede kabloyla DPI ve yoklama hızı | Henüz değil |
 | 38 Logitech G ürünü: G502, G203, G403, Pro, G512, G815, G915, G733, G560… | Kabloyla ışık | Henüz değil |
 | 21 HyperX ürünü: Alloy, Pulsefire, QuadCast S, DuoCast | Işık | Henüz değil |
 | 6 SinoWealth klavye: AULA F75, F87 Pro ve F99, Kreo Swarm, LEOBOG Hi75C Pro, Redragon K686 Eisa Pro | Kabloda ışık | Henüz değil |
+| 26 ASUS ROG ve TUF fare: Gladius, Chakram, Pugio, Strix Impact, Keris, Spatha X, TUF M3 ve M5 | Kabloda ışık. 14'ünde DPI ve yoklama hızı | Henüz değil |
 | Corsair MM700, MM800 RGB, ST100, Commander Pro, LS100, LT100, 1000D, SPEC OMEGA RGB | Işık | Henüz değil |
 
 Not: Corsair bellekler iCUE üzerinden sürülür ve bu pakette olmayan bir Corsair dosyası ister; bu yüzden kurar kurmaz çalışmaz.

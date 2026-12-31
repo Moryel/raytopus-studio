@@ -71,6 +71,7 @@ static class MarkaTestleri
         LogitechTestleri.Run(Check);
         HyperXTestleri.Run(Check);
         SinowealthTestleri.Run(Check);
+        RogTestleri.Run(Check);
 
         // SinoWealth'te kimlik ortak, modeli klavye söylüyor
         var ids = LightModels.All.Where(m => m is not SinowealthModel).Select(m => m.UsbId).Append(SinowealthModel.Id).ToList();

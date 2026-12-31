@@ -52,11 +52,14 @@ public sealed record DeviceOption
     // üründeki düğmeyle de değişir, saklanmaz
     public bool Momentary { get; init; }
     public string? Locked { get; init; }
+    // cihaz değerini söylemiyor: Value son gönderilen, Unknown ise henüz gönderilmedi
+    public bool Blind { get; init; }
+    public bool Unknown { get; init; }
     public OptionFix Fix { get; init; }
 
     public int First => Value.Count > 0 ? Value[0] : 0;
 
-    public string Text => Format(Value);
+    public string Text => Unknown ? T("Unknown") : Format(Value);
 
     public string Format(IReadOnlyList<int> v) => Kind switch
     {

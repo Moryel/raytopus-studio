@@ -1195,5 +1195,14 @@
   "What color is the device now?": "Cihaz şu an ne renk?",
   "It does not light up": "Yanmıyor",
   "Could not open the keyboard's light channel": "Klavyenin ışık kanalı açılamadı",
-  "The keyboard did not accept the command (it may have been removed)": "Klavye komutu kabul etmedi (çıkarılmış olabilir)"
+  "The keyboard did not accept the command (it may have been removed)": "Klavye komutu kabul etmedi (çıkarılmış olabilir)",
+  "Could not open the mouse's light channel": "Farenin ışık kanalı açılamadı",
+  "SteelSeries GG is open and manages this mouse. Close it to change these settings here.": "SteelSeries GG açık ve bu fareyi o yönetiyor. Bu ayarları buradan değiştirmek için onu kapat.",
+  "DPI, stage {0}": "DPI, {0}. kademe",
+  "The values the DPI button cycles through.": "DPI düğmesinin sırayla geçtiği değerler.",
+  " The mouse doesn't report its value; this is what Raytopus last sent.": " Fare değerini söylemiyor; görünen, Raytopus'un en son gönderdiği.",
+  " The mouse doesn't report its value, and Raytopus hasn't sent one yet.": " Fare değerini söylemiyor, Raytopus da henüz bir değer göndermedi.",
+  "These settings have not been tried on a real one of this model yet. The mouse can't be asked for its values, so Raytopus can't check that it accepted them: you will notice it from the pointer. Nothing is sent until you choose a value.": "Bu ayarlar bu modelin gerçeğinde henüz denenmedi. Fareye değeri sorulamadığı için Raytopus kabul edip etmediğini bilemez, imleçten anlarsın. Sen bir değer seçene kadar hiçbir şey gönderilmez.",
+  ". Sent. The mouse can't confirm it, check it with the pointer.": ". Gönderildi. Fare onaylayamıyor, imleçle dene.",
+  "Raytopus doesn't save these settings to the mouse's own memory. It remembers the values you choose and sends them again every time the mouse is connected.": "Raytopus bu ayarları farenin kendi hafızasına kaydetmez. Seçtiğin değerleri saklar ve fare her bağlandığında yeniden gönderir."
 }

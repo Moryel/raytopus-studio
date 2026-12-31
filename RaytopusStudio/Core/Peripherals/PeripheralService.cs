@@ -22,7 +22,7 @@ public sealed class PeripheralInfo
 
     public DeviceOption? Option(string id) => Options.FirstOrDefault(o => o.Id == id);
     public int? Dpi => Option("dpi")?.First;
-    public int? PollingRate => Option("polling")?.First;
+    public int? PollingRate => Option("polling") is { Blind: false } o ? o.First : null;
 
     // yuva değil ad: fare başka yuvaya eşlenince ayarları kaybolmasın
     public string SettingsKey => Key.StartsWith("logi|", StringComparison.Ordinal) ? "logi|" + Name : Key;
@@ -50,6 +50,8 @@ public sealed class PeripheralService : IDisposable
     // kanalların kendi kilidi var: uyuyan Logitech'i beklemek farenin DPI'ını geciktirmesin
     readonly AutoResetEvent _wake = new(false);
     readonly Dictionary<string, (RazerHid Channel, RazerSettings Settings)> _razer = new();
+    readonly Dictionary<string, SteelSeriesSettings> _steel = new();
+    readonly Dictionary<string, RogMouseSettings> _rog = new();
     readonly Dictionary<ushort, LogitechHidpp> _logi = new();
     readonly Dictionary<string, LogitechSettings> _logiSettings = new();
     readonly Dictionary<ushort, CorsairReceiver> _corsair = new(); // yalnızca tarayan iş parçacığı kullanır
@@ -58,10 +60,13 @@ public sealed class PeripheralService : IDisposable
     readonly object _publish = new();
     Thread? _thread;
     volatile bool _stop;
+    volatile bool _woke;
     int _writing;
 
     public bool ReadOnly { get; init; }
     public Func<ushort, byte, RazerHid?> OpenRazer { get; init; } = RazerHid.Open;
+    public Func<RogMouseModel, RogMouseSettings?> OpenRog { get; init; } = RogMouseSettings.Open;
+    public Func<SteelSeriesModel, SteelSeriesSettings?> OpenSteelSeries { get; init; } = SteelSeriesSettings.Open;
     public Func<ushort, LogitechHidpp?> OpenLogitech { get; init; } = LogitechHidpp.Open;
     public Func<ushort, CorsairReceiver?> OpenCorsair { get; init; } = CorsairReceiver.Open;
     // klavyenin uyku süresinden (15 dk) uzun olmalı, yoksa sorular uyumasını engelleyebilir
@@ -90,6 +95,13 @@ public sealed class PeripheralService : IDisposable
 
     public void Refresh() => _wake.Set();
 
+    // değerini söylemeyen farenin uykuda unuttuğu anlaşılamaz, yeniden yazılır
+    public void AfterSleep()
+    {
+        _woke = true;
+        Refresh();
+    }
+
     void Loop()
     {
         while (!_stop)
@@ -99,6 +111,8 @@ public sealed class PeripheralService : IDisposable
             if (!_stop) WaitForNews();
         }
         lock (_razer) { foreach (var c in _razer.Values) c.Channel.Dispose(); _razer.Clear(); }
+        lock (_rog) { foreach (var c in _rog.Values) c.Dispose(); _rog.Clear(); }
+        lock (_steel) { foreach (var c in _steel.Values) c.Dispose(); _steel.Clear(); }
         lock (_logi) { foreach (var c in _logi.Values) c.Dispose(); _logi.Clear(); _logiSettings.Clear(); }
         foreach (var c in _corsair.Values) c.Dispose();
         _corsair.Clear();
@@ -139,6 +153,22 @@ public sealed class PeripheralService : IDisposable
             foreach (var k in _razer.Keys.Where(k => !present.Contains(k)).ToList()) { _razer[k].Channel.Dispose(); _razer.Remove(k); }
             foreach (var u in usb.Where(u => u.Vid == "1532" && !_stop))
                 try { if (ReadRazer(u) is { } r) list.Add(r); }
+                catch (Exception ex) { Drop(u, ex); }
+        }
+        bool woke = _woke;
+        _woke = false;
+        lock (_rog)
+        {
+            foreach (var k in _rog.Keys.Where(k => woke || !present.Contains(k)).ToList()) CloseRog(k);
+            foreach (var u in usb.Where(u => u.Vid == "0B05" && !_stop))
+                try { if (ReadRog(u) is { } r) list.Add(r); }
+                catch (Exception ex) { Drop(u, ex); }
+        }
+        lock (_steel)
+        {
+            foreach (var k in _steel.Keys.Where(k => woke || !present.Contains(k)).ToList()) CloseSteelSeries(k);
+            foreach (var u in usb.Where(u => u.Vid == "1038" && !_stop))
+                try { if (ReadSteelSeries(u) is { } s) list.Add(s); }
                 catch (Exception ex) { Drop(u, ex); }
         }
         lock (_logi)
@@ -194,6 +224,8 @@ public sealed class PeripheralService : IDisposable
     {
         Log.Error("Peripheral · " + u.Product, "Could not be read", ex);
         if (_razer.Remove(u.Id, out var r)) r.Channel.Dispose();
+        CloseSteelSeries(u.Id);
+        CloseRog(u.Id);
         ushort pid = Convert.ToUInt16(u.Pid, 16);
         CloseLogitech(pid);
         CloseCorsair(pid);
@@ -235,6 +267,66 @@ public sealed class PeripheralService : IDisposable
                 : T("These settings have not been tried on a real one of this model yet. Raytopus changes nothing by itself, and reads every value back after writing it."),
         };
         return info.Options.Count == 0 && info.Battery == null ? null : info;
+    }
+
+    void CloseRog(string id)
+    {
+        _restored.Remove("rog|" + id);
+        if (_rog.Remove(id, out var s)) s.Dispose();
+    }
+
+    PeripheralInfo? ReadRog(UsbDeviceInfo u)
+    {
+        if (RogMouseModel.Find(Convert.ToUInt16(u.Pid, 16)) is not { Dpi: not null } m) return null;
+        if (Taken(u))
+        {
+            CloseRog(u.Id);
+            return null;
+        }
+        if (!_rog.TryGetValue(u.Id, out var s))
+        {
+            if (OpenRog(m) is not { } opened) return null;
+            _rog[u.Id] = s = opened;
+        }
+        string key = "rog|" + u.Id;
+        var info = new PeripheralInfo
+        {
+            Key = key, Name = m.Name, Source = "ASUS", State = T("connected"), Options = Keep(key, s.Read()),
+            Note = m.Tried ? null : T("These settings have not been tried on a real one of this model yet. Raytopus changes nothing by itself, and reads every value back after writing it."),
+        };
+        if (info.Options.Count == 0) return null;
+        Restore(info, s);
+        return info;
+    }
+
+    void CloseSteelSeries(string id)
+    {
+        _restored.Remove("steel|" + id);
+        if (_steel.Remove(id, out var s)) s.Dispose();
+    }
+
+    PeripheralInfo? ReadSteelSeries(UsbDeviceInfo u)
+    {
+        if (SteelSeriesModel.Find(Convert.ToUInt16(u.Pid, 16)) is not { Settings: not null } m) return null;
+        if (!_steel.TryGetValue(u.Id, out var s))
+        {
+            if (OpenSteelSeries(m) is not { } opened) return null;
+            _steel[u.Id] = s = opened;
+        }
+        string key = "steel|" + u.Id;
+        s.Taken = Taken(u);
+        if (s.Taken)
+        {
+            s.Forget();
+            _restored.Remove(key);
+        }
+        var info = new PeripheralInfo
+        {
+            Key = key, Name = u.Product, Source = "SteelSeries", State = T("connected"), Options = Keep(key, s.Read()),
+            Note = m.Tried ? null : T("These settings have not been tried on a real one of this model yet. The mouse can't be asked for its values, so Raytopus can't check that it accepted them: you will notice it from the pointer. Nothing is sent until you choose a value."),
+        };
+        if (!s.Taken) Restore(info, s);
+        return info;
     }
 
     IEnumerable<PeripheralInfo> ReadLogitech(UsbDeviceInfo u)
@@ -351,7 +443,7 @@ public sealed class PeripheralService : IDisposable
         // serbest kalma hızını yazmak SmartShift'i de açıyor, aç / kapa ondan sonra
         foreach (var (id, value) in want.OrderBy(w => w.Key == "wheel.shift"))
         {
-            if (d.Option(id) is not { } o || o.Value.SequenceEqual(value) || o.Validate(value) != null) continue;
+            if (d.Option(id) is not { } o || !o.Unknown && o.Value.SequenceEqual(value) || o.Validate(value) != null) continue;
             if (source.Write(o, value) == null) written.Add($"{o.Name}: {o.Format(value)}");
         }
         _restored[d.Key] = (times + 1, Environment.TickCount64 + 10_000);
@@ -378,14 +470,20 @@ public sealed class PeripheralService : IDisposable
         Interlocked.Increment(ref _writing);
         try
         {
-            bool razer = key.StartsWith("razer|", StringComparison.Ordinal);
-            lock (razer ? (object)_razer : _logi)
+            bool razer = key.StartsWith("razer|", StringComparison.Ordinal), steel = key.StartsWith("steel|", StringComparison.Ordinal), rog = key.StartsWith("rog|", StringComparison.Ordinal);
+            lock (razer ? _razer : steel ? _steel : rog ? _rog : (object)_logi)
             {
                 ISettingsSource? source = razer
                     ? _razer.TryGetValue(key[6..], out var r) ? r.Settings : null
+                    : steel ? _steel.GetValueOrDefault(key[6..])
+                    : rog ? _rog.GetValueOrDefault(key[4..])
                     : _logiSettings.GetValueOrDefault(key);
                 if (source == null) return T("The device was removed");
-                if (source.Write(o, value) is { } refused) return refused;
+                if (source.Write(o, value) is { } refused)
+                {
+                    if (steel) { CloseSteelSeries(key[6..]); Refresh(); }
+                    return refused;
+                }
                 Publish(d, Keep(key, source.Read()));
             }
             var back = d.Option(id);

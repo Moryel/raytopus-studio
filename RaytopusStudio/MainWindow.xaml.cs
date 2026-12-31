@@ -396,7 +396,7 @@ public partial class MainWindow : Window
                 _manager.Resume(PauseReason.Sleep);
                 _kraken.Reapply();
                 _nvidia.Resume();
-                Peripherals?.Refresh();
+                Peripherals?.AfterSleep();
             });
     }
 

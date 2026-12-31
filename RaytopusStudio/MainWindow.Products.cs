@@ -385,6 +385,7 @@ public partial class MainWindow
             var svc = Peripherals;
             string? error = svc == null ? T("Peripherals are not being read") : await Task.Run(() => svc.Set(per.Key, o.Id, value));
             bool online = svc?.Devices.FirstOrDefault(d => d.Key == per.Key)?.Online ?? per.Online;
+            if (o.Blind) return (error, text + T(". Sent. The mouse can't confirm it, check it with the pointer."));
             return (error, online ? text + T(". Confirmed by reading it back from the device.") : text + T(". Saved, it will be written when the device wakes up."));
         }
         if (p.Cooling is { IsGpu: true } gpu)
@@ -492,6 +493,11 @@ public partial class MainWindow
             notes.Add(T("The mouse forgets these settings when it sleeps. Raytopus remembers the values you change and writes them back when the mouse wakes up."));
             if (_manager.RunningApps.Any(a => a.Contains("Logi", StringComparison.OrdinalIgnoreCase)))
                 notes.Add(T("Logi Options+ is open: it can write its own values too. Manage each setting from only one of them."));
+        }
+        else if (p.Peripheral is { Source: "SteelSeries" or "ASUS" })
+        {
+            if (p.Peripheral.Note is { } untried) notes.Add(untried);
+            notes.Add(T("Raytopus doesn't save these settings to the mouse's own memory. It remembers the values you choose and sends them again every time the mouse is connected."));
         }
         else if (p.Cooling is { IsGpu: true })
             notes.Add(T("The card forgets these settings when the PC restarts. Raytopus remembers them and writes them back if cooling control is on and it has administrator rights. When it closes, it hands the fan back to the card."));

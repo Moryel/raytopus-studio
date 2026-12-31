@@ -10,7 +10,7 @@ public static class About
     public static string Version => Self.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "";
     public static string Copyright => Self.GetCustomAttribute<AssemblyCopyrightAttribute>()?.Copyright ?? "";
 
-    public static readonly string[] Thanks = { "OpenRGB", "openrazer", "ckb-next", "Solaar", "liquidctl", "OpenLinkHub", "LibreHardwareMonitor", "nvapi-rs" };
+    public static readonly string[] Thanks = { "OpenRGB", "openrazer", "ckb-next", "Solaar", "liquidctl", "OpenLinkHub", "LibreHardwareMonitor", "nvapi-rs", "rivalcfg", "G-Helper" };
 
     public const string Site = "https://github.com/Moryel/raytopus-studio";
     public const string Releases = Site + "/releases", Report = Site + "/issues/new?template=problem.yml", NewDevice = Site + "/issues/new?template=device.yml";

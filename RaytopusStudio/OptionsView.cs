@@ -137,7 +137,7 @@ public sealed class OptionsView : UserControl
     async Task<bool> Write(Row row, int[] value)
     {
         var o = row.Option;
-        if (o.Value.SequenceEqual(value)) { Finish(row); return true; }
+        if (!o.Unknown && o.Value.SequenceEqual(value)) { Finish(row); return true; }
         string? error = o.Validate(value);
         string ok = "";
         if (error == null && o.Confirm is { } question && !(value.Length == 1 && value[0] == o.NoConfirm) && !Dialogs.Confirm(Window.GetWindow(this), o.Name + T(": change it?"), $"{o.Format(value)}\n\n{question}", okText: T("Apply")))
@@ -151,7 +151,7 @@ public sealed class OptionsView : UserControl
             Say(row, T("Writing…"), Res("Muted"));
             try { (error, ok) = await _write(o, value); }
             catch (Exception ex) { error = ex.Message; }
-            if (error == null) row.Option = row.Option with { Value = value };
+            if (error == null) row.Option = row.Option with { Value = value, Unknown = false };
         }
         Say(row, error ?? ok, error == null ? Res("Ok") : Res("Err"));
         Finish(row);
@@ -301,14 +301,14 @@ public sealed class OptionsView : UserControl
             var b = new Button { Content = c.Text, Tag = c.Value, Height = 34, Padding = new Thickness(4, 0, 4, 0), Margin = new Thickness(0, 0, 4, 4) };
             b.Click += (_, _) =>
             {
-                if (row.Editing || row.Option.First == c.Value) return;
+                if (row.Editing || !row.Option.Unknown && row.Option.First == c.Value) return;
                 Paint(c.Value);
                 _ = Write(row, new[] { c.Value });
             };
             buttons.Children.Add(b);
         }
         panel.Children.Add(buttons);
-        row.Show = x => Paint(x.First);
+        row.Show = x => Paint(x.Unknown ? int.MinValue : x.First);
         return panel;
     }
 
@@ -362,7 +362,7 @@ public sealed class OptionsView : UserControl
         void Dirty(bool on)
         {
             row.Editing = on;
-            apply.IsEnabled = on;
+            apply.IsEnabled = on || row.Option.Unknown;
             cancel.Visibility = on ? Visibility.Visible : Visibility.Hidden;
         }
         apply.Click += async (_, _) =>

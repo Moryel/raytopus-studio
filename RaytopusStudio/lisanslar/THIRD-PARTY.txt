@@ -84,6 +84,8 @@ Solaar                GPL 2    https://github.com/pwr-Solaar/Solaar
 liquidctl             GPL 3    https://github.com/liquidctl/liquidctl
 OpenLinkHub           GPL 3    https://github.com/jurkovic-nikola/OpenLinkHub
 LibreHardwareMonitor  MPL 2.0  https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
+rivalcfg              WTFPL    https://github.com/flozz/rivalcfg
+G-Helper              GPL 3    https://github.com/seerge/g-helper
 nvapi-rs              MIT      https://github.com/arcnmx/nvapi-rs
 
 

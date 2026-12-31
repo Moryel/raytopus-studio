@@ -48,7 +48,7 @@ public sealed class NativeScanner
                 var c = vid switch
                 {
                     0x1532 => Razer(path, pid),
-                    AuraLight.Vid => Aura(path, pid),
+                    AuraLight.Vid => Aura(path, pid) ?? RogMouse(path, pid),
                     LightingNodeModel.Vid => Node(path, pid) ?? Keyboard(path, pid) ?? Mat(path, pid),
                     SteelSeriesModel.Vid => SteelSeries(path, pid),
                     LogitechModel.Vid => Logitech(path, pid),
@@ -94,6 +94,12 @@ public sealed class NativeScanner
     {
         if (HyperXModel.Find(vid, pid) is not { } m || LightModels.IsRefused(m.UsbId) || Math.Max(0, InterfaceOf(path)) != m.Interface || !m.IsChannel(HidDevice.Describe(path))) return null;
         return new NativeCandidate(path, _ => m.Describe(path), _ => HyperXLight.Open(path, m));
+    }
+
+    static NativeCandidate? RogMouse(string path, ushort pid)
+    {
+        if (RogMouseModel.Find(pid) is not { } m || LightModels.IsRefused(m.UsbId) || Math.Max(0, InterfaceOf(path)) != m.Interface || !RogMouseModel.IsChannel(HidDevice.Describe(path))) return null;
+        return new NativeCandidate(path, _ => m.Describe(path), _ => RogMouseLight.Open(path, m));
     }
 
     NativeCandidate? Sinowealth(string path, ushort pid)
@@ -161,7 +167,7 @@ public sealed class NativeScanner
         return new NativeCandidate(path, _ => m.Describe(path, iso), d => CorsairKeyboardLight.Open(path, d));
     }
 
-    static int InterfaceOf(string path)
+    public static int InterfaceOf(string path)
     {
         int i = path.IndexOf("&mi_", StringComparison.OrdinalIgnoreCase);
         return i >= 0 && i + 6 <= path.Length && int.TryParse(path.AsSpan(i + 4, 2), System.Globalization.NumberStyles.HexNumber, null, out int n) ? n : -1;

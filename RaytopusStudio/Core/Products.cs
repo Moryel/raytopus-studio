@@ -59,7 +59,7 @@ public static class Products
             list.Add(new Product
             {
                 Key = d.Key, Name = d.Name, Type = d.Type, Light = d, Id = d.UsbId ?? part?.Id, IsKraken = kraken,
-                Peripheral = s.Peripherals.FirstOrDefault(p => p.Key == d.Key || d.UsbId != null && p.Key == "razer|" + d.UsbId),
+                Peripheral = s.Peripherals.FirstOrDefault(p => p.Key == d.Key || d.UsbId != null && (p.Key == "razer|" + d.UsbId || p.Key == "steel|" + d.UsbId || p.Key == "rog|" + d.UsbId)),
                 Cooling = d.Type switch
                 {
                     DeviceType.Gpu => Take(cooling, c => c.IsGpu && SameGpu(c.Name, d.Name)),

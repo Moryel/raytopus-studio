@@ -13,6 +13,7 @@ static class AyarTestleri
         Razer(Check);
         Logitech(Check);
         await Service(Check);
+        await SteelSeriesAyarTestleri.Run(Check);
         await Trial(Check);
         Gpu(Check);
         Kraken(Check);
