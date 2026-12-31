@@ -271,10 +271,10 @@
                         </DockPanel>
                         <Border Height="1" Background="{StaticResource Line}"/>
                         <DockPanel Margin="0,10">
-                            <Button DockPanel.Dock="Right" Content="{l:T 'Device report'}" VerticalAlignment="Center" Margin="24,0,0,0" Click="DeviceReport_Click"/>
+                            <Button DockPanel.Dock="Right" Content="{l:T 'Test and report'}" VerticalAlignment="Center" Margin="24,0,0,0" Click="DeviceReport_Click"/>
                             <StackPanel>
-                                <TextBlock Text="{l:T 'Is your device missing?'}"/>
-                                <TextBlock Text="{l:T 'Copies the technical details of a device you choose, so support for it can be added. You see the text first and share it on GitHub yourself.'}" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                <TextBlock Text="{l:T 'Is your device missing or not lighting up?'}"/>
+                                <TextBlock Text="{l:T 'Tests a device you choose and writes down its technical details, so support for it can be added or fixed. You see the text first and share it on GitHub yourself.'}" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                         </DockPanel>
                         <Border Height="1" Background="{StaticResource Line}"/>

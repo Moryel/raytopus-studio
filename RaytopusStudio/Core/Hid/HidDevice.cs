@@ -281,6 +281,39 @@ public sealed class HidDevice : IReportPort
         return TryGetCaps(h, out int i, out int o, out int f, out ushort up, out ushort u) ? new Collection(path, up, u, i, o, f) : null;
     }
 
+    public static string AccessOf(string path)
+    {
+        using var h = CreateFileW(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, IntPtr.Zero, OPEN_EXISTING, 0, IntPtr.Zero);
+        return !h.IsInvalid ? "Opens" : Marshal.GetLastWin32Error() switch
+        {
+            ERROR_SHARING_VIOLATION => "Locked by another program",
+            ERROR_ACCESS_DENIED => "Kept by Windows",
+            var error => $"Does not open (Win32 {error})",
+        };
+    }
+
+    // cihazın tanımında geçen özellik raporlarının numaraları
+    public static IReadOnlyList<byte> FeatureIds(string path)
+    {
+        using var h = CreateFileW(path, 0, FILE_SHARE_READ | FILE_SHARE_WRITE, IntPtr.Zero, OPEN_EXISTING, 0, IntPtr.Zero);
+        if (h.IsInvalid || !HidD_GetPreparsedData(h, out IntPtr pre)) return [];
+        try
+        {
+            if (HidP_GetCaps(pre, out var caps) != HIDP_STATUS_SUCCESS) return [];
+            if (caps.FeatureReportByteLength == 0) return [];
+            var ids = new SortedSet<byte>();
+            ushort values = caps.NumberFeatureValueCaps, buttons = caps.NumberFeatureButtonCaps;
+            var buf = new byte[Math.Max(values, buttons) * CapsSize];
+            if (values > 0 && HidP_GetValueCaps(FeatureReport, buf, ref values, pre) == HIDP_STATUS_SUCCESS) Add(values);
+            if (buttons > 0 && HidP_GetButtonCaps(FeatureReport, buf, ref buttons, pre) == HIDP_STATUS_SUCCESS) Add(buttons);
+            // numarasını bildirmeyen cihazda tek rapor var
+            return ids.Count > 0 ? ids.ToArray() : [0];
+
+            void Add(int count) { for (int i = 0; i < count; i++) ids.Add(buf[i * CapsSize + 2]); }
+        }
+        finally { HidD_FreePreparsedData(pre); }
+    }
+
     // özellik raporları paylaşımlı, üretici programıyla çakışmaz
     public static FeatureChannel? OpenFeature(string path)
     {
@@ -343,7 +376,7 @@ public sealed class HidDevice : IReportPort
     const uint GENERIC_READ = 0x80000000, GENERIC_WRITE = 0x40000000;
     const uint FILE_SHARE_READ = 1, FILE_SHARE_WRITE = 2, OPEN_EXISTING = 3, FILE_FLAG_OVERLAPPED = 0x40000000;
     const int HIDP_STATUS_SUCCESS = 0x00110000, CR_BUFFER_SMALL = 0x1A;
-    const int ERROR_SHARING_VIOLATION = 32, ERROR_OPERATION_ABORTED = 995, ERROR_IO_PENDING = 997;
+    const int ERROR_ACCESS_DENIED = 5, ERROR_SHARING_VIOLATION = 32, ERROR_OPERATION_ABORTED = 995, ERROR_IO_PENDING = 997;
 
     [StructLayout(LayoutKind.Sequential)]
     struct HIDP_CAPS
@@ -378,6 +411,15 @@ public sealed class HidDevice : IReportPort
 
     [DllImport("hid.dll")]
     static extern int HidP_GetCaps(IntPtr preparsed, out HIDP_CAPS caps);
+
+    // HIDP_VALUE_CAPS ve HIDP_BUTTON_CAPS aynı boyda, rapor numarası 2. baytta
+    const int CapsSize = 72, FeatureReport = 2;
+
+    [DllImport("hid.dll")]
+    static extern int HidP_GetValueCaps(int type, [Out] byte[] caps, ref ushort count, IntPtr preparsed);
+
+    [DllImport("hid.dll")]
+    static extern int HidP_GetButtonCaps(int type, [Out] byte[] caps, ref ushort count, IntPtr preparsed);
 
     [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
     static extern int CM_Get_Device_Interface_List_SizeW(out uint len, ref Guid cls, string? deviceId, uint flags);

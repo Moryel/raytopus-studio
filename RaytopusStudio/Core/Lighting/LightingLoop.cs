@@ -57,6 +57,9 @@ public sealed class LightingLoop : IDisposable
     volatile IReadOnlyDictionary<string, int[]>? _highlight;
     volatile Tuple<LoopDevice, double>? _identify;
     volatile Tuple<string, Rgb?, double>? _held;
+    volatile int _heldLed;
+    // sırayla yanarken o an yanan, 1'den başlar
+    public int HeldLed => _heldLed;
     double _fps, _lastTick;
     long _errors;
 
@@ -239,7 +242,10 @@ public sealed class LightingLoop : IDisposable
         Array.Fill(frame, held.Item2 ?? Rgb.Black);
         if (held.Item2 != null) return true;
         var order = Enumerable.Range(0, frame.Length).Where(d.Device.HasLed).ToArray();
-        if (order.Length > 0) frame[order[(int)((t - held.Item3) / Math.Min(IdentifyStep, 15.0 / order.Length)) % order.Length]] = new Rgb(255, 255, 255);
+        if (order.Length == 0) return true;
+        int at = (int)((t - held.Item3) / Math.Min(IdentifyStep, 15.0 / order.Length)) % order.Length;
+        frame[order[at]] = new Rgb(255, 255, 255);
+        _heldLed = at + 1;
         return true;
     }
 

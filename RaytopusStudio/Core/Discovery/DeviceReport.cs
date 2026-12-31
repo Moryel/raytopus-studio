@@ -13,7 +13,7 @@ public sealed record ReportedDevice(string Name, string Id, DeviceType? Kind = n
 }
 
 // null: sorulmadı ya da cevaplanmadı; cevaplar İngilizce saklanır
-public sealed record ReportAnswers(string? Light = null, string? Control = null, string? Build = null, string? Test = null)
+public sealed record ReportAnswers(string? Light = null, string? Control = null, string? Build = null, string? Test = null, IReadOnlyList<string>? Probe = null, string? Colors = null)
 {
     public static readonly string[] Lights = ["Yes", "No", "Not sure"], YesNo = ["Yes", "No"], Controls = ["Its maker's software", "OpenRGB", "Another program", "Nothing"];
 }
@@ -21,7 +21,7 @@ public sealed record ReportAnswers(string? Light = null, string? Control = null,
 // kullanıcının GitHub'a yapıştırdığı metin, arayüzün dili ne olursa olsun İngilizce
 public static class DeviceReport
 {
-    const int MaxName = 80, MaxChannels = 40;
+    const int MaxName = 80, MaxChannels = 40, MaxLink = 2000;
 
     // yalnızca okur, seri numarası alınmaz
     public static List<ReportedDevice> Scan(IReadOnlyList<CoverageEntry> coverage, IReadOnlyList<RgbDevice>? lights = null)
@@ -78,15 +78,29 @@ public static class DeviceReport
             else Line($"{"Interface",-14}{"Usage",-11}{"In",5}{"Out",5}{"Feature",9}");
             foreach (var c in d.Channels) Line($"{c.Interface,-14}{c.UsagePage,-4:X4}:{c.Usage,-6:X4}{c.Input,5}{c.Output,5}{c.Feature,9}");
         }
+        var a = answers ?? new();
+        if (a.Probe is { Count: > 0 })
+        {
+            Line($"");
+            foreach (var line in a.Probe) Line($"{line}");
+        }
         Line($"```");
         Line($"");
         Line($"- Exact model: ");
-        var a = answers ?? new();
         if (a.Test != null) Line($"- Light test: {a.Test}");
+        if (a.Colors != null) Line($"- Color comparison: {a.Colors}");
         if (a.Light != null) Line($"- Has lights: {a.Light}");
         if (!d.Controlled || a.Control != null) Line($"- Its lights are controlled today by: {a.Control}");
         if (!d.Controlled) Line($"- Number of LEDs or zones: ");
         Line($"- Can you test a build: {a.Build}");
         return s.ToString();
+    }
+
+    // Windows uzun adresi açmıyor; sığmayan rapor elle yapıştırılır
+    public static (string Url, bool Filled) Link(ReportedDevice d, string text)
+    {
+        static string Escape(string s) => Uri.EscapeDataString(s).Replace("%20", "+");
+        string page = $"{About.NewDevice}&title={Escape(d.Name)}", filled = $"{page}&report={Escape(text)}";
+        return filled.Length <= MaxLink ? (filled, true) : (page, false);
     }
 }

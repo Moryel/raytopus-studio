@@ -60,6 +60,19 @@ if (args.Length > 0 && args[0] == "kraken-raw")
     return 0;
 }
 
+if (args.Length > 0 && args[0] == "rapor")
+{
+    // yalnızca okur
+    foreach (var d in DeviceReport.Scan([]).Where(d => args.Length < 2 || d.Id.StartsWith(args[1], StringComparison.OrdinalIgnoreCase)))
+    {
+        Console.WriteLine(DeviceReport.Text(d, RaytopusStudio.Core.About.Version, Environment.OSVersion.Version, new(Probe: DeviceProbe.Run(d))));
+        if (d.Kind == RaytopusStudio.Core.DeviceType.Gpu) continue;
+        var read = DeviceProbe.ReadReports(d);
+        Console.WriteLine($"okunan özellik raporu: {string.Join(", ", read.Select(r => $"{r.Key} ({r.Value.Length})"))} · {DeviceProbe.Compare(read, read, read)}\n");
+    }
+    return 0;
+}
+
 if (args.Length > 0 && args[0] == "hid")
 {
     // yalnızca okur

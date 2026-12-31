@@ -61,11 +61,93 @@ static class GuvenlikTestleri
         string card = DeviceReport.Text(new("MSI GeForce RTX 4070 Ti", "10DE:2782:1462:5132", DeviceType.Gpu), "1.0.4", new Version(10, 0));
         Check(card.Contains("PCI 10DE:2782:1462:5132\n") && !card.Contains("Interface"), "Cihaz raporu: ekran kartında PCI kimliği var, USB bölümü yok");
 
+        Probe(Check, mouse);
+
         var real = DeviceReport.Scan(Array.Empty<CoverageEntry>());
         string all = string.Concat(real.Select(d => DeviceReport.Text(d, "1.0.4", new Version(10, 0))));
         var serials = UsbScanner.Scan(everything: true).Select(u => u.InstanceId.Split('\\')[^1]).Where(s => s.Length >= 5 && !s.Contains('&')).ToList();
         Check(!serials.Any(s => all.Contains(s, StringComparison.OrdinalIgnoreCase)) && !all.Contains(Environment.UserName, StringComparison.OrdinalIgnoreCase) && !all.Contains(Environment.MachineName, StringComparison.OrdinalIgnoreCase),
             $"Cihaz raporu: bu bilgisayardaki {real.Count} cihazın raporunda seri numarası ({serials.Count} cihazda var), kullanıcı ve bilgisayar adı geçmiyor");
+    }
+
+    static void Probe(Action<bool, string> Check, ReportedDevice mouse)
+    {
+        var t = new LightTest(22);
+        var steps = new List<LightStep>();
+        foreach (var a in new[] { "Red", "bozuk", "Blue", "Green", "All", "In order" }) { steps.Add(t.Step); t.Answer(a); }
+        Check(t.Done && steps.SequenceEqual([LightStep.Red, LightStep.Green, LightStep.Green, LightStep.Blue, LightStep.White, LightStep.OneByOne])
+              && t.Summary() == "22 LEDs · red ok, green looked blue, blue looked green · lit together: all · one by one: in order", "Işık denemesi: cevaplar sırayla rapora yazılıyor, listede olmayan cevap alınmıyor");
+        var dark = new LightTest(4);
+        foreach (var _ in Enumerable.Range(0, 3)) dark.Answer("No light");
+        var single = new LightTest(1);
+        foreach (var a in new[] { "Red", "Green", "Blue", "All" }) single.Answer(a);
+        Check(dark.Done && dark.Summary() == "4 LEDs · red no light, green no light, blue no light" && single.Done && single.Summary().StartsWith("1 LED · red ok"), "Işık denemesi: hiç yanmayan cihazda ve tek LED'de kısa sürüyor");
+
+        var version = new Version(10, 0);
+        var viper = new ReportedDevice("Razer Viper", "1532:0078", DeviceType.Mouse, Control: "direct USB");
+        string driven = DeviceReport.Text(viper, "1.0.5", version, new(Build: "Yes", Test: t.Summary())), plain = DeviceReport.Text(viper with { Control = null }, "1.0.5", version, new("Yes", "OpenRGB", "No"));
+        Check(driven.Contains("- Light test: 22 LEDs") && driven.Contains("- Can you test a build: Yes\n") && !driven.Contains("Number of LEDs") && plain.Contains("- Has lights: Yes\n") && plain.Contains("controlled today by: OpenRGB\n") && plain.Contains("Number of LEDs or zones: \n"),
+            "Cihaz raporu: cevaplar ve ışık denemesi yazıyor, sürülen cihaza gereksiz satır konmuyor");
+
+        var last = new LightTest(22);
+        foreach (var a in new[] { "Red", "Green", "Blue", "Some stay dark", "In order" }) last.Answer(a);
+        bool asked = last is { Done: false, Step: LightStep.Last };
+        last.Answer("Last one is on", 900);
+        Check(asked && last.Done && last.Summary() == "22 LEDs · red ok, green ok, blue ok · lit together: some stay dark · one by one: in order · last one lit: around LED 22", "Işık denemesi: bir kısmı yanmıyorsa son yanan LED de soruluyor, sayı LED sayısını geçmiyor");
+
+        static Dictionary<string, byte[]> Read(params byte[] b) => new() { ["MI_00 report 07"] = b, ["MI_00 report 08"] = [8, 1, 2, 3] };
+        string color = DeviceProbe.Compare(Read(7, 0x41, 0, 255, 0, 0, 255, 0), Read(7, 0x42, 255, 0, 0, 255, 0, 0), Read(7, 0x43, 0, 0, 255, 0, 0, 255));
+        Check(color == "MI_00 report 07 (8 bytes): GRB at byte 2, 5, 2 in all", "Renk karşılaştırması: rengin yeri, sırası ve kaç kez geçtiği bulunuyor");
+        var serial = Read([7, .. "SN4711"u8]);
+        Check(DeviceProbe.Compare(serial, Read(new byte[7]), Read(new byte[7])) == "no color found, 1 of 2 reports changed" && DeviceProbe.Compare(new Dictionary<string, byte[]>(), serial, serial) == "the device gives no readable reports",
+            "Renk karşılaştırması: okunan değerler rapora yazılmıyor");
+        var rnd = new Random(5);
+        bool calm = true;
+        for (int i = 0; i < 300; i++)
+        {
+            Dictionary<string, byte[]> Junk() { var b = new byte[rnd.Next(0, 70)]; rnd.NextBytes(b); return Read(b); }
+            try { calm &= DeviceProbe.Compare(Junk(), Junk(), Junk()).Length < 2000; } catch (Exception) { calm = false; }
+        }
+        Check(calm, "Renk karşılaştırması: bozuk ve kısa cevaplar programı düşürmüyor");
+
+        string[] log = [
+            "19:46:47.640 STATE [USB] Razer 1532:0099, Razer 1532:022A",
+            @"19:46:48.100 STATE [Direct USB · 1532:0099] could not open: \\?\hid#vid_1532#SERI123 `x`",
+            "19:46:48.200 ERROR [Kraken] something else",
+            "19:46:48.300 STATE [Peripheral · Razer Basilisk V3] connected",
+            "    at RaytopusStudio 1532:0099",
+        ];
+        var lines = DeviceProbe.LogLines(log, mouse.Id, mouse.Name, null).ToList();
+        Check(lines.SequenceEqual(["19:46:48 [Direct USB · 1532:0099] could not open: (path) 'x'", "19:46:48 [Peripheral · Razer Basilisk V3] connected"]), "Cihaz testi: günlükten yalnızca o cihazın satırları alınıyor, USB yolu çıkarılıyor");
+        Check(DeviceProbe.Programs(new HashSet<string> { "RazerAppEngine", "OpenRGB", "ozel-program" }) == "OpenRGB, Razer Synapse" && DeviceProbe.Programs(new HashSet<string>()) == "none", "Cihaz testi: açık programlardan yalnızca ışık programları yazılıyor");
+
+        var asker = new Asker();
+        string razer = DeviceProbe.Razer(asker, 5);
+        Check(razer == "answers to 3F · extended light 05 notsupported · standard light 05 ok, brightness 200" && asker.Seen.All(c => (c & 0x80) != 0), "Cihaz testi: Razer'a yalnızca okuma komutu gidiyor (" + razer + ")");
+
+        string text = DeviceReport.Text(mouse, "1.0.5", new Version(10, 0), new(Probe: ["Other programs open: none"], Colors: color));
+        var (url, filled) = DeviceReport.Link(mouse, text);
+        Check(filled && url.Length <= 2000 && Uri.UnescapeDataString(url.Replace('+', ' ')).EndsWith("&report=" + text) && DeviceReport.Link(mouse, text + new string('x', 3000)) is (var page, false) && !page.Contains("report="),
+            "Cihaz raporu: kısa rapor GitHub formuna dolu gidiyor, uzunu yapıştırılıyor");
+    }
+
+    sealed class Asker : IFeaturePort
+    {
+        byte[] _asked = new byte[91];
+        public readonly List<byte> Seen = new();
+        public string Path => "sahte-razer";
+        public int Length => 91;
+        public bool Set(byte[] buf) { _asked = (byte[])buf.Clone(); Seen.Add(buf[8]); return true; }
+        public byte[]? Get(byte reportId)
+        {
+            var r = (byte[])_asked.Clone();
+            bool known = r[2] == 0x3F && r[7] != 0x0F;
+            r[1] = (byte)(known ? RazerHid.Status.Ok : RazerHid.Status.NotSupported);
+            if (known) r[11] = 200;
+            r[89] = RazerHid.Crc(r.AsSpan(1, RazerHid.ReportSize));
+            return r;
+        }
+        public void Dispose() { }
     }
 
     static void Libraries(Action<bool, string> Check)

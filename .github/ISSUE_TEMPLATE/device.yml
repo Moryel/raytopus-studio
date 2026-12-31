@@ -1,0 +1,21 @@
+name: Report a device
+description: Cihaz bildir
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a device that is missing or not lighting up. Reports are public. Türkçe de yazabilirsin.
+
+        In Raytopus: Settings › About › Test and report.
+  - type: textarea
+    id: report
+    attributes:
+      label: Report
+      description: Raytopus fills this in. If it is empty, the report is already copied, paste it here.
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: Exact model name, what you see on the device

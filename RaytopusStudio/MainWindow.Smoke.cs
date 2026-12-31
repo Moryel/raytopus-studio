@@ -128,11 +128,20 @@ public partial class MainWindow
     string? CheckReport()
     {
         string text = "";
-        var body = ReportBody(new Core.Discovery.ReportedDevice[] { new("Sample mouse", "1532:0099", DeviceType.Mouse), new("Sample card", "10DE:2782:1462:5132", DeviceType.Gpu) }, t => text = t, d => d.Kind == DeviceType.Mouse ? _views.FirstOrDefault(v => v.Device.RealLeds > 1)?.Loop : null);
+        int reads = 0;
+        var body = ReportBody(new Core.Discovery.ReportedDevice[] { new("Sample mouse", "1532:0099", DeviceType.Mouse), new("Sample headset", "1532:0FFF", DeviceType.Headset) { Channels = [new("MI_00", 1, 2, 9, 0, 4)] } }, (_, t) => text = t, new(d => d.Kind == DeviceType.Mouse ? _views.FirstOrDefault(v => v.Device.RealLeds > 1)?.Loop : null, _ => ["Other programs open: none"], _ => new() { ["MI_00 report 07"] = [7, reads == 0 ? (byte)255 : (byte)0, reads == 1 ? (byte)255 : (byte)0, reads++ == 2 ? (byte)255 : (byte)0] }));
         if (!text.Contains("1532:0099")) return "The device report did not open with the first device selected";
         void Press(string label) => Buttons(body).First(b => Equals(b.Content, label)).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
-        foreach (var label in new[] { T("Test its lights"), T("Red"), T("Blue"), T("Blue"), T("All of them"), T("In order"), T("Yes") }) Press(label);
-        return text.Contains("red ok, green looked blue, blue ok · lit together: all · one by one: in order\n") && text.Contains("- Can you test a build: Yes\n") ? null : "The light test did not reach the device report";
+        void Start(string label, string next) { Press(label); WaitFor(() => Buttons(body).Any(b => Equals(b.Content, next))); }
+        Start(T("Test this device"), T("Red"));
+        foreach (var label in new[] { T("Red"), T("Blue"), T("Blue"), T("All of them"), T("In order"), T("Yes") }) Press(label);
+        if (!text.Contains("red ok, green looked blue, blue ok · lit together: all · one by one: in order\n") || !text.Contains("Other programs open: none\n") || !text.Contains("- Can you test a build: Yes\n")) return "The light test did not reach the device report";
+        Buttons(body).First(b => Equals(b.ToolTip, "Sample headset")).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        Press(T("Find where its color is kept"));
+        Start(T("It is red now"), T("It is green now"));
+        Start(T("It is green now"), T("It is blue now"));
+        Start(T("It is blue now"), T("Test this device"));
+        return text.Contains("- Color comparison: MI_00 report 07 (4 bytes): RGB at byte 1, 1 in all\n") ? null : "The color comparison did not reach the device report";
     }
 
     static IEnumerable<Button> Buttons(DependencyObject root) =>

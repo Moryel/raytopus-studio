@@ -61,7 +61,7 @@ Not: Corsair bellekler iCUE üzerinden sürülür ve bu pakette olmayan bir Cors
 
 Razer ve Logitech'in öteki modelleri, ASUS anakartlar ve NVIDIA kartlar da bildirdikleri ayarlarla tanınır. Bilgisayarında [OpenRGB](https://openrgb.org) kuruluysa Raytopus onun tanıdığı cihazları da kullanabilir. OpenRGB ayrı bir programdır, pakette yoktur.
 
-Cihazın listede yoksa Ayarlar › Hakkında › Cihaz raporu'nu aç, kısa soruları cevapla, metni [bu tartışmaya](https://github.com/Moryel/raytopus-studio/discussions/1) yapıştır. Bir şey doğru çalışmıyorsa lütfen [bildir](https://github.com/Moryel/raytopus-studio/issues/new?template=problem.yml).
+Cihazın listede yoksa ya da listede olduğu hâlde yanmıyorsa Ayarlar › Hakkında › Test et ve raporla'yı aç. Cihazı test eder, önce senin okuyacağın bir rapor yazar ve GitHub formunu açar. Bir şey doğru çalışmıyorsa lütfen [bildir](https://github.com/Moryel/raytopus-studio/issues/new?template=problem.yml).
 
 ## Kurulum
 

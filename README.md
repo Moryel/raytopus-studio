@@ -63,7 +63,7 @@ Note: Corsair memory is controlled through iCUE and needs a Corsair file that is
 
 Other Razer and Logitech models, ASUS motherboards and NVIDIA cards are recognized too, with whatever settings they report. If you have [OpenRGB](https://openrgb.org) installed, Raytopus can also use the devices it knows. OpenRGB is a separate program and is not included.
 
-If your device is missing, open Settings › About › Device report, answer the short questions and paste the text into [this discussion](https://github.com/Moryel/raytopus-studio/discussions/1). If something does not work right, please [report it](https://github.com/Moryel/raytopus-studio/issues/new?template=problem.yml).
+If your device is missing or is listed but stays dark, open Settings › About › Test and report. It tests the device, writes a report you can read first and opens the GitHub form for you. If something does not work right, please [report it](https://github.com/Moryel/raytopus-studio/issues/new?template=problem.yml).
 
 ## Installing
 
