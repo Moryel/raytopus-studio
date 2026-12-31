@@ -93,6 +93,9 @@ public abstract class Effect
     public virtual bool SupportsPlayback => false;
     public virtual bool NeedsKeys => false;
     public virtual bool IsStill => false;
+    // karanlığı alttaki katmanı örtmez; en parlak hâli tam örter, 0: her yeri örter
+    public virtual double Peak(EffectSettings s) => 0;
+    public virtual bool ShowsBelow => false;
     public virtual bool NeedsAudio => false;
     public virtual bool NeedsScreen => false;
     public virtual bool NeedsScreenGrid => false;
@@ -127,6 +130,8 @@ public abstract class Effect
     };
 
     public static Effect ById(string? id) => All.FirstOrDefault(e => e.Id == id) ?? All[0];
+
+    protected static double Max(Rgb c) => Math.Max(c.R, Math.Max(c.G, c.B));
 
     protected static double Frac(double v) => v - Math.Floor(v);
 
@@ -198,6 +203,8 @@ sealed class GradientEffect : Effect
 sealed class BreathingEffect : Effect
 {
     public override string Id => "breathing";
+    public override bool ShowsBelow => true;
+    public override double Peak(EffectSettings s) => s.Random ? 255 : s.TwoColors ? Math.Max(Max(s.Color1), Max(s.Color2)) : Max(s.Color1);
     public override string Name => T("Breathing");
     public override string Description => T("Slowly fades in and out");
     public override string Glyph => "∿";
@@ -296,6 +303,7 @@ sealed class RippleEffect : Effect
 sealed class ReactiveEffect : Effect
 {
     public override string Id => "reactive";
+    public override bool ShowsBelow => true;
     public override string Name => T("Reactive");
     public override string Description => T("The key you press lights up, then fades");
     public override string Glyph => "▣";
@@ -314,6 +322,7 @@ sealed class ReactiveEffect : Effect
 sealed class KeyRippleEffect : Effect
 {
     public override string Id => "key-ripple";
+    public override bool ShowsBelow => true;
     public override string Name => T("Key Ripple");
     public override string Description => T("A ripple that spreads across the desk from the key you press");
     public override string Glyph => "◉";
@@ -342,6 +351,8 @@ sealed class KeyRippleEffect : Effect
 sealed class ScannerEffect : Effect
 {
     public override string Id => "scanner";
+    public override bool ShowsBelow => true;
+    public override double Peak(EffectSettings s) => s.Random ? 255 : Max(s.Color1);
     public override string Name => T("Scanner");
     public override string Description => T("A bar of light moving back and forth");
     public override string Glyph => "⇆";
@@ -360,6 +371,8 @@ sealed class ScannerEffect : Effect
 sealed class StarlightEffect : Effect
 {
     public override string Id => "starlight";
+    public override bool ShowsBelow => true;
+    public override double Peak(EffectSettings s) => s.Random ? 255 : Max(s.Color1);
     public override string Name => T("Starlight");
     public override string Description => T("LEDs twinkle at random");
     public override string Glyph => "✦";
@@ -383,6 +396,8 @@ sealed class StarlightEffect : Effect
 sealed class RainEffect : Effect
 {
     public override string Id => "rain";
+    public override bool ShowsBelow => true;
+    public override double Peak(EffectSettings s) => s.Random ? 255 : Max(s.Color1);
     public override string Name => T("Rain");
     public override string Description => T("Drops falling from above");
     public override string Glyph => "┊";
@@ -405,6 +420,8 @@ sealed class RainEffect : Effect
 sealed class FireEffect : Effect
 {
     public override string Id => "fire";
+    public override bool ShowsBelow => true;
+    public override double Peak(EffectSettings s) => s.Lut != null ? s.Lut.Max(Max) : 255;
     public override string Name => T("Fire");
     public override string Description => T("Flames flickering upward");
     public override string Glyph => "▲";
@@ -442,6 +459,8 @@ sealed class PlasmaEffect : Effect
 sealed class AuroraEffect : Effect
 {
     public override string Id => "aurora";
+    public override bool ShowsBelow => true;
+    public override double Peak(EffectSettings s) => Math.Max(Max(s.Color1), Max(s.Color2));
     public override string Name => T("Aurora");
     public override string Description => T("Curtains of light drifting between two colors");
     public override string Glyph => "▒";
@@ -458,6 +477,7 @@ sealed class AuroraEffect : Effect
 sealed class AudioMeterEffect : Effect
 {
     public override string Id => "audio-meter";
+    public override bool ShowsBelow => true;
     public override string Name => T("Audio Meter");
     public override string Description => T("LEDs rise with the sound level of your PC");
     public override string Glyph => "▂";

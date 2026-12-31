@@ -544,8 +544,7 @@ public partial class MainWindow
         {
             var l = NewLayer(fx);
             l.Targets = _sel.ToList();
-            Profile.Layers.Add(l);
-            _layerIdx = Profile.Layers.Count - 1;
+            _layerIdx = Profile.Add(l);
         }
         _stopIdx = 0;
         _colorSlot = 1;

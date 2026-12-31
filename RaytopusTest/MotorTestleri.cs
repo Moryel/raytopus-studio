@@ -56,6 +56,54 @@ static class MotorTestleri
         eng.Render(1, surfs);
         Check(sa.Frame[0] == new Rgb(128, 128, 128), "genel parlaklık %50");
 
+        // seste ve tuşta efekt ancak girdi varken görünür
+        LightLayer Fresh(string id) => id == "starlight" ? new() { EffectId = id, Color1 = "#FFFFFF", Color2 = "#000000", Blend = BlendMode.Add } : id == "reactive" ? new() { EffectId = id, Color1 = "#FFFFFF" } : id == "breathing" ? new() { EffectId = id, Color1 = "#FF3000" } : new() { EffectId = id };
+        var wide = Surf("k", 0, Enumerable.Range(0, 60).Select(i => i * 16.0).ToArray());
+        for (int i = 0; i < 60; i++) wide.Ys[i] = i * 37 % 100;
+        wide = new LedSurface { Key = "k", Ordinal = 0, Xs = wide.Xs, Ys = wide.Ys, Frame = new Rgb[60], KeyMap = Enumerable.Range(0, 60).ToDictionary(i => i + 1, i => i) };
+        var one = new List<LedSurface> { wide };
+        List<Rgb> Play(params LightLayer[] layers)
+        {
+            var p = new LightingProfile();
+            foreach (var l in layers) p.Add(l);
+            var e = new LightingEngine { AudioLevel = .3, ScreenAverage = (_, _, _, _) => new Rgb(90, 160, 40), ScreenGrid = g => { Array.Fill(g, 120f); return true; } };
+            e.Load(p, 0, false);
+            var all = new List<Rgb>();
+            for (int f = 0; f < 60; f++)
+            {
+                e.OnKey(f * 7 % 60 + 1, f * .1, one);
+                e.Render(f * .1 + .05, one);
+                all.AddRange(wide.Frame);
+            }
+            return all;
+        }
+        var ids = Effect.All.Where(e => e.Id != PaintEffect.EffectId).ToList();
+        var alone = ids.ToDictionary(e => e.Id, e => Play(Fresh(e.Id)));
+        var hiddenPairs = new List<string>();
+        int pairs = 0;
+        foreach (var a in ids)
+            foreach (var b in ids)
+            {
+                if (a == b || (!a.ShowsBelow && !b.ShowsBelow)) continue;
+                pairs++;
+                var both = Play(Fresh(a.Id), Fresh(b.Id));
+                double Share(List<Rgb> x) => both.Zip(x).Count(p => Math.Abs(p.First.R - p.Second.R) + Math.Abs(p.First.G - p.Second.G) + Math.Abs(p.First.B - p.Second.B) > 24) / (double)both.Count;
+                if (Share(alone[a.Id]) < .02 || Share(alone[b.Id]) < .02) hiddenPairs.Add($"{a.Id}+{b.Id}");
+            }
+        Check(hiddenPairs.Count == 0, $"üst üste: {pairs} efekt çiftinde ikisi de görünüyor, hangi sırayla eklenirse eklensin " + string.Join(", ", hiddenPairs));
+
+        var plain = ids.Where(e => e.Peak(LightingEngine.BuildSettings(Fresh(e.Id), e)) > 0).ToList();
+        var same = plain.All(e => alone[e.Id].Select((c, n) => (c, n)).All(x =>
+        {
+            int led = x.n % 60, f = x.n / 60;
+            double w = wide.Xs.Max(), h = wide.Ys.Max();
+            return e.Id == "starlight" || x.c == e.Compute(f * .1 + .05, wide.Xs[led] / w, wide.Ys[led] / h, led, LightingEngine.BuildSettings(Fresh(e.Id), e));
+        }));
+        Check(plain.Count == 6 && same, "üst üste: tek başına duran efektin görünümü değişmedi");
+        eng.Load(new LightingProfile { Layers = { new LightLayer { EffectId = "static", Color1 = "#FF0000" }, new LightLayer { EffectId = "static", Color1 = "#000000" } } }, 0, false);
+        eng.Render(1, surfs);
+        Check(sa.Frame.All(c => c == Rgb.Black), "üst üste: siyah düz renk altını hâlâ kapatıyor");
+
         eng.Load(new LightingProfile { Layers = { new LightLayer { EffectId = "static", Color1 = "#FF0000" } } }, 0, false);
         eng.Load(new LightingProfile { Layers = { new LightLayer { EffectId = "static", Color1 = "#0000FF" } } }, 10, crossfade: true);
         eng.Render(10 + LightingEngine.FadeSeconds / 2, surfs);

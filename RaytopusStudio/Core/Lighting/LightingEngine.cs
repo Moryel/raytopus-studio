@@ -43,6 +43,7 @@ public sealed class LightingEngine
         public required Runtime Run;
         public required double Opacity;
         public required BlendMode Blend;
+        public required double Peak;
         public required HashSet<string>? Devices;
         public required Dictionary<string, HashSet<int>>? Leds;
         public required Dictionary<string, Dictionary<int, Rgb>>? Paint;
@@ -121,10 +122,11 @@ public sealed class LightingEngine
             Layers = p.Layers.Where(l => l.Enabled && (!solo || l.Solo) && l.Opacity > 0 && (l.Group == null || !hidden.Contains(l.Group))).Select(l =>
             {
                 var fx = Effect.ById(l.EffectId);
+                var settings = BuildSettings(l, fx);
                 return new CompiledLayer
                 {
                     Start = l.Start, End = l.End, Count = l.Count, StartKeys = l.StartKeys.ToHashSet(), EndKeys = l.EndKeys.ToHashSet(),
-                    Effect = fx, Settings = BuildSettings(l, fx), Run = _runtime.GetOrCreateValue(l),
+                    Effect = fx, Settings = settings, Peak = l.Blend == BlendMode.Normal ? fx.Peak(settings) : 0, Run = _runtime.GetOrCreateValue(l),
                     Opacity = Math.Clamp(l.Opacity, 0, 1), Blend = l.Blend,
                     Devices = l.Targets.Count > 0 ? l.Targets.Where(t => !LightLayer.TryParseLedKey(t, out _, out _)).ToHashSet() : null,
                     Leds = CompileLeds(l.Targets),
@@ -348,7 +350,8 @@ public sealed class LightingEngine
                 fx.LastHit = s.LastHit != null ? s.LastHit[i] : -1e9;
                 fx.Alpha = 1;
                 var col = layer.Effect.Compute(fx, layer.Settings);
-                if (fx.Alpha > 0) frame[i] = Blend(frame[i], col, layer.Blend, layer.Opacity * fx.Alpha);
+                if (layer.Peak > 0) frame[i] = Rgb.Lerp(frame[i], Over(frame[i], col, layer.Peak), layer.Opacity);
+                else if (fx.Alpha > 0) frame[i] = Blend(frame[i], col, layer.Blend, layer.Opacity * fx.Alpha);
             }
         }
         if (c.Brightness < 1)
@@ -378,6 +381,13 @@ public sealed class LightingEngine
         layer.MinY = minY;
         layer.W = Math.Max(1, maxX - minX);
         layer.H = Math.Max(1, maxY - minY);
+    }
+
+    // siyahın üstünde renk aynen kalır
+    static Rgb Over(Rgb below, Rgb c, double peak)
+    {
+        double left = 1 - Math.Min(1, Math.Max(c.R, Math.Max(c.G, c.B)) / peak);
+        return new Rgb(Sat(c.R + (int)(below.R * left)), Sat(c.G + (int)(below.G * left)), Sat(c.B + (int)(below.B * left)));
     }
 
     public static Rgb Blend(Rgb a, Rgb b, BlendMode mode, double opacity)

@@ -52,6 +52,9 @@ public sealed class LightLayer
     public Dictionary<string, string> Paint { get; set; } = new();
 
     [JsonIgnore]
+    public bool ShowsBelow => Effect.ById(EffectId).ShowsBelow || Blend is BlendMode.Add or BlendMode.Lighten or BlendMode.Screen;
+
+    [JsonIgnore]
     public bool IsPaint => EffectId == PaintEffect.EffectId;
 
     public LightLayer Clone()
@@ -134,6 +137,16 @@ public sealed class LightingProfile
         Cut(LinkedApps);
         Brightness = double.IsFinite(Brightness) ? Math.Clamp(Brightness, 0, 1) : 1;
         foreach (var l in Layers) l.Normalize();
+    }
+
+    // her yeri örten efekt, üstteki yağmur ya da yıldızların altına girer
+    public int Add(LightLayer layer)
+    {
+        int at = Layers.Count;
+        if (!layer.ShowsBelow && !layer.IsPaint)
+            while (at > 0 && Layers[at - 1] is { ShowsBelow: true, Group: null }) at--;
+        Layers.Insert(at, layer);
+        return at;
     }
 
     public LightingProfile Clone(string? name = null) => new()
