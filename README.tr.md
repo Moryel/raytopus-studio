@@ -63,6 +63,33 @@ Akıllı Uygulama Denetimi açıksa Windows imzasız programı tamamen engeller.
 
 Fan, pompa ve ekran kartı sınırları sen açana kadar kapalıdır. Kapalıyken kararı eskisi gibi bilgisayar verir, Raytopus yalnızca izler. Bu bölüm yeni ve **gerçek fan ve pompada henüz denenmedi**. Açarsan sıcaklıkları izle.
 
+## Teşekkürler
+
+Raytopus bu projeler olmasa ortaya çıkmazdı.
+
+**Öğrendiklerim:** açık kaynak kodları, cihazların hangi komutları anladığını gösteriyor. Raytopus'un kendi kodu ayrıca yazıldı.
+
+| Proje | Neye yardım etti | Lisans |
+|---|---|---|
+| [OpenRGB](https://gitlab.com/CalcProgrammer1/OpenRGB) | Birçok markanın ışık protokolü; Raytopus onunla birlikte de çalışabiliyor | GPL 2 |
+| [openrazer](https://github.com/openrazer/openrazer) | Razer cihazları | GPL 2 |
+| [ckb-next](https://github.com/ckb-next/ckb-next) | Corsair klavyeler | GPL 2 |
+| [OpenLinkHub](https://github.com/jurkovic-nikola/OpenLinkHub) | Corsair K65 Plus Wireless | GPL 3 |
+| [Solaar](https://github.com/pwr-Solaar/Solaar) | Logitech cihazları | GPL 2 |
+| [liquidctl](https://github.com/liquidctl/liquidctl) | NZXT Kraken soğutucular | GPL 3 |
+
+**Programda kullanılanlar:** bazı sabitler ve veri yapıları, lisanslarına uyularak bu projelerden alındı.
+
+| Proje | Kullanılan | Lisans |
+|---|---|---|
+| [CChromaEditor](https://github.com/razerofficial/CChromaEditor) | Razer Chroma sabitleri | MIT |
+| [cue-sdk-python](https://github.com/CorsairOfficial/cue-sdk-python) | Corsair iCUE tanımları | MIT |
+| [NVAPI](https://github.com/NVIDIA/nvapi) | NVIDIA ekran kartı tanımları | MIT |
+| [nvapi-rs](https://github.com/arcnmx/nvapi-rs) | Güç ve sıcaklık sınırı tanımları | MIT |
+| [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) | Ekran kartı fanı tanımları | MPL 2.0 |
+
+Program, pakette gelen Microsoft [.NET](https://github.com/dotnet) üstünde çalışır; kurulumu [Inno Setup](https://jrsoftware.org/isinfo.php) ile hazırlandı. Lisans metinlerinin tamamı programla birlikte `lisanslar` klasörüne kurulur.
+
 ## Koşullar
 
 © 2026 Yüksel Özge. Kendi bilgisayarlarında ücretsiz kullanabilirsin; bkz. [KOSULLAR.txt](KOSULLAR.txt). Kaynak kodu yayınlanmadı.

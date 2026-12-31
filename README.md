@@ -63,6 +63,33 @@ Close other lighting programs, or let Raytopus pause for them: two programs writ
 
 Fan, pump and graphics card limits are off until you turn them on. While off, your PC decides as before and Raytopus only watches. This part is new and **has not been tried on real fans and pumps yet**. If you turn it on, keep an eye on the temperatures.
 
+## Thanks
+
+Raytopus would not exist without these projects.
+
+**Learned from:** their open source code shows which commands the devices understand. Raytopus's own code was written separately.
+
+| Project | What it helped with | License |
+|---|---|---|
+| [OpenRGB](https://gitlab.com/CalcProgrammer1/OpenRGB) | Lighting protocols of several brands; Raytopus can also work together with it | GPL 2 |
+| [openrazer](https://github.com/openrazer/openrazer) | Razer devices | GPL 2 |
+| [ckb-next](https://github.com/ckb-next/ckb-next) | Corsair keyboards | GPL 2 |
+| [OpenLinkHub](https://github.com/jurkovic-nikola/OpenLinkHub) | Corsair K65 Plus Wireless | GPL 3 |
+| [Solaar](https://github.com/pwr-Solaar/Solaar) | Logitech devices | GPL 2 |
+| [liquidctl](https://github.com/liquidctl/liquidctl) | NZXT Kraken coolers | GPL 3 |
+
+**Used in the program:** some constants and data layouts come from these projects, under their licenses.
+
+| Project | What is used | License |
+|---|---|---|
+| [CChromaEditor](https://github.com/razerofficial/CChromaEditor) | Razer Chroma constants | MIT |
+| [cue-sdk-python](https://github.com/CorsairOfficial/cue-sdk-python) | Corsair iCUE definitions | MIT |
+| [NVAPI](https://github.com/NVIDIA/nvapi) | NVIDIA graphics card definitions | MIT |
+| [nvapi-rs](https://github.com/arcnmx/nvapi-rs) | Power and temperature limit definitions | MIT |
+| [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) | Graphics card fan definitions | MPL 2.0 |
+
+The program runs on Microsoft [.NET](https://github.com/dotnet), which is included, and the setup is made with [Inno Setup](https://jrsoftware.org/isinfo.php). The full license texts are installed with the program, in the `lisanslar` folder.
+
 ## Terms
 
 © 2026 Yüksel Özge. Free to use on your own computers; see [TERMS.txt](TERMS.txt). The source code is not published.
