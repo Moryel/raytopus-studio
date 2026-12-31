@@ -9,7 +9,9 @@ Farklı markaların RGB ışığını, fanlarını ve ayarlarını tek yerden y�
 > [!WARNING]
 > Bu erken bir sürüm, şimdiye kadar tek bir bilgisayarda denendi. **Soğutma denetimini şimdilik açma:** fan, pompa ve ekran kartı sınırlarını değiştirmek gerçek donanımda denenmedi. Başlangıçta kapalı gelir, kapalıyken Raytopus yalnızca izler.
 
-![Stüdyo](images/studio.png)
+![Stüdyo'da cihazların üstünden akan efektler](images/demo.gif)
+
+*Örnek kipte, örnek cihazlarla kaydedildi.*
 
 ## Neler yapıyor
 
