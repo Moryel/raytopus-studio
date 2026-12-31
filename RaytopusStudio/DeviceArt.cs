@@ -1,0 +1,349 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Media;
+using RaytopusStudio.Core;
+using RaytopusStudio.Core.Input;
+using RaytopusStudio.Core.Maps;
+using RaytopusStudio.Imza;
+
+namespace RaytopusStudio;
+
+public sealed class ArtGeometry
+{
+    // 19,05 mm
+    public const double Cell = 16;
+
+    readonly Geometry?[] _shapes, _capShapes;
+
+    public RgbDevice Device { get; }
+    public double Width => Device.Width * Cell;
+    public double Height => Device.Height * Cell;
+    public Geometry?[] Leds { get; }
+    public Geometry?[] Caps { get; }
+    public Rect[] Bounds { get; }
+    public IReadOnlyList<(Geometry Shape, PartStyle Style)> Parts { get; }
+
+    public ArtGeometry(RgbDevice d)
+    {
+        Device = d;
+        int n = d.ColorCount;
+        _shapes = new Geometry?[n];
+        _capShapes = new Geometry?[n];
+        Leds = new Geometry?[n];
+        Caps = new Geometry?[n];
+        Bounds = new Rect[n];
+        for (int i = 0; i < n; i++)
+        {
+            _shapes[i] = Build(d.LedShapes[i]);
+            if (d.LedShapes[i].IsKey && _shapes[i] is { } key) _capShapes[i] = Inset(key, d.LedShapes[i], CapInset);
+            Move(i);
+        }
+        Parts = d.Outline.Select(o => (Build(o), o.Style)).ToList();
+    }
+
+    static Geometry? Build(LedShape s)
+    {
+        switch (s.Form)
+        {
+            case LedForm.Rect: return new RectangleGeometry(new Rect(-s.W / 2, -s.H / 2, s.W, s.H), s.Radius, s.Radius);
+            case LedForm.Ellipse: return new EllipseGeometry(new Point(0, 0), s.W / 2, s.H / 2);
+            case LedForm.Path: return Geometry.Parse(s.Path!);
+            case LedForm.Stroke:
+                var pen = new Pen(Brushes.Black, s.W) { LineJoin = PenLineJoin.Round };
+                return Geometry.Parse(s.Path!).GetWidenedPathGeometry(pen, .004, ToleranceType.Absolute);
+            default: return null;
+        }
+    }
+
+    const double CapInset = .068;
+
+    static Geometry Inset(Geometry g, LedShape s, double by) => s.Form == LedForm.Rect
+        ? new RectangleGeometry(new Rect(-s.W / 2 + by, -s.H / 2 + by, s.W - 2 * by, s.H - 2 * by), Math.Max(.03, s.Radius - by / 2), Math.Max(.03, s.Radius - by / 2))
+        : Geometry.Combine(g, g.GetWidenedPathGeometry(new Pen(Brushes.Black, 2 * by) { LineJoin = PenLineJoin.Round }, .002, ToleranceType.Absolute), GeometryCombineMode.Exclude, null, .002, ToleranceType.Absolute);
+
+    static Geometry Build(OutlinePart o)
+    {
+        Geometry g = o.Kind switch
+        {
+            OutlineKind.Path => Geometry.Parse(o.Path!).Clone(),
+            OutlineKind.Circle => new EllipseGeometry(new Rect(o.X, o.Y, o.W, o.H)),
+            _ => new RectangleGeometry(new Rect(o.X, o.Y, o.W, o.H), o.Radius, o.Radius),
+        };
+        g.Transform = new ScaleTransform(Cell, Cell);
+        g.Freeze();
+        return g;
+    }
+
+    public void Move(int i)
+    {
+        var (x, y) = Device.LocalPoints[i];
+        Geometry? Placed(Geometry? shape)
+        {
+            if (shape == null) return null;
+            var g = shape.Clone();
+            g.Transform = new MatrixTransform(Cell, 0, 0, Cell, x * Cell, y * Cell);
+            g.Freeze();
+            return g;
+        }
+        Leds[i] = Placed(_shapes[i]);
+        Caps[i] = Placed(_capShapes[i]);
+        Bounds[i] = Leds[i]?.Bounds ?? Rect.Empty;
+    }
+
+    // LED yoksa -1
+    public int HitLed(Point p, double slack)
+    {
+        int near = -1;
+        double best = double.MaxValue;
+        Pen? edge = null;
+        for (int i = 0; i < Leds.Length; i++)
+        {
+            if (Leds[i] is not { } g) continue;
+            var b = Bounds[i];
+            b.Inflate(slack, slack);
+            if (!b.Contains(p)) continue;
+            if (g.FillContains(p)) return i;
+            if (!g.StrokeContains(edge ??= new Pen(Brushes.Black, slack * 2), p)) continue;
+            double d = (new Point(Device.LocalPoints[i].X * Cell, Device.LocalPoints[i].Y * Cell) - p).LengthSquared;
+            if (d < best) { best = d; near = i; }
+        }
+        return near;
+    }
+
+    public IEnumerable<int> LedsIn(Rect area)
+    {
+        var box = new RectangleGeometry(area);
+        for (int i = 0; i < Leds.Length; i++)
+            if (Leds[i] is { } g && Bounds[i].IntersectsWith(area) && (area.Contains(Bounds[i]) || g.FillContainsWithDetail(box) is not (IntersectionDetail.Empty or IntersectionDetail.NotCalculated)))
+                yield return i;
+    }
+
+    public bool HitBody(Point p) => Parts.Any(x => x.Style != PartStyle.Detail && x.Shape.FillContains(p));
+}
+
+public enum LedMark : byte { None, Target, Selected }
+
+public sealed class DeviceArt : FrameworkElement
+{
+    readonly ArtGeometry _geo;
+    readonly SolidColorBrush[] _brushes;
+    readonly VisualCollection _layers;
+    readonly DrawingVisual _body = new(), _light = new(), _caps = new(), _marks = new(), _hoverMark = new();
+    DrawingVisual? _screen;
+    string _screenText = "";
+    readonly double _line;
+    LedMark[] _marked;
+    bool _whole;
+    int _hover = -1;
+    readonly ProductImages? _images;
+
+    public DeviceArt(ArtGeometry geometry, SolidColorBrush[] brushes, double fit = 0)
+    {
+        _geo = geometry;
+        _line = fit > geometry.Height ? geometry.Height / fit : 1;
+        _brushes = brushes;
+        _marked = new LedMark[brushes.Length];
+        _layers = new VisualCollection(this) { _body, _light, _marks, _hoverMark };
+        _images = ProductImages.For(geometry);
+        if (_images != null) RenderOptions.SetBitmapScalingMode(_light, BitmapScalingMode.HighQuality);
+        Zoom = 1;
+        DrawBody();
+        DrawLight();
+    }
+
+    protected override int VisualChildrenCount => _layers.Count;
+    protected override Visual GetVisualChild(int index) => _layers[index];
+    protected override Size MeasureOverride(Size available) => new(_geo.Width, _geo.Height);
+
+    static Brush Shade(byte r1, byte g1, byte b1, byte r2, byte g2, byte b2)
+    {
+        var b = new LinearGradientBrush(Color.FromRgb(r1, g1, b1), Color.FromRgb(r2, g2, b2), 90);
+        b.Freeze();
+        return b;
+    }
+
+    static Pen Line(byte r, byte g, byte b, double width)
+    {
+        var p = new Pen(ImzaColors.Brush(Color.FromRgb(r, g, b)), width) { LineJoin = PenLineJoin.Round };
+        p.Freeze();
+        return p;
+    }
+
+    static readonly (Brush? Fill, Pen Edge)[] Styles =
+    {
+        (Shade(0x2D, 0x2F, 0x35, 0x22, 0x24, 0x28), Line(0x4B, 0x4F, 0x59, 1.1)),  // Body
+        (Shade(0x35, 0x38, 0x3F, 0x2A, 0x2C, 0x32), Line(0x45, 0x49, 0x53, .8)),   // Panel
+        (Shade(0x15, 0x16, 0x19, 0x18, 0x19, 0x1C), Line(0x33, 0x36, 0x3D, .8)),   // Recess
+        (Shade(0x43, 0x47, 0x50, 0x33, 0x36, 0x3D), Line(0x5A, 0x5F, 0x6B, .8)),   // Metal
+        (null, Line(0x44, 0x48, 0x52, .9)),                                        // Detail
+        (Shade(0x0B, 0x0C, 0x0E, 0x10, 0x11, 0x14), Line(0x2C, 0x2F, 0x36, .8)),   // Screen
+    };
+
+    void DrawBody()
+    {
+        using var dc = _body.RenderOpen();
+        foreach (var (shape, style) in _images?.Drawn ?? _geo.Parts)
+        {
+            var (fill, edge) = Styles[(int)style];
+            if (_line < 1)
+            {
+                edge = new Pen(edge.Brush, edge.Thickness * _line) { LineJoin = PenLineJoin.Round };
+                edge.Freeze();
+            }
+            dc.DrawGeometry(fill, edge, shape);
+        }
+    }
+
+    public string ScreenText
+    {
+        get => _screenText;
+        set
+        {
+            if (value == _screenText) return;
+            _screenText = value;
+            if (_geo.Parts.LastOrDefault(p => p.Style == PartStyle.Screen).Shape is not { } screen) return;
+            if (_screen == null) _layers.Insert(_images == null ? 1 : 2, _screen = new DrawingVisual());
+            var b = screen.Bounds;
+            using var dc = _screen.RenderOpen();
+            if (value.Length == 0) return;
+            double size = Math.Min(b.Width, b.Height) * .42;
+            var text = new FormattedText(value, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, CapFace, size, CapText, 1);
+            if (text.Width > b.Width * .8) text.SetFontSize(size * b.Width * .8 / text.Width);
+            dc.DrawText(text, new Point(b.X + (b.Width - text.Width) / 2, b.Y + (b.Height - text.Height) / 2));
+        }
+    }
+
+    static readonly Brush CapFill = ImzaColors.Brush(Color.FromArgb(0x80, 0x22, 0x24, 0x29));
+    static readonly Brush CapText = ImzaColors.Brush(Color.FromArgb(0xE6, 0xF2, 0xF3, 0xF5));
+    static readonly Typeface CapFace = new(new FontFamily("Segoe UI Variable Text, Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
+
+    static readonly Dictionary<string, Geometry> Signs = new()
+    {
+        [KeyLegends.Up] = Sign("M0,3 V-3 M-2.4,-.6 L0,-3 L2.4,-.6"),
+        [KeyLegends.Down] = Sign("M0,-3 V3 M-2.4,.6 L0,3 L2.4,.6"),
+        [KeyLegends.Left] = Sign("M3,0 H-3 M-.6,-2.4 L-3,0 L-.6,2.4"),
+        [KeyLegends.Right] = Sign("M-3,0 H3 M.6,-2.4 L3,0 L.6,2.4"),
+        [KeyLegends.Back] = Sign("M5,0 H-5 M-2.6,-2.4 L-5,0 L-2.6,2.4"),
+        [KeyLegends.Enter] = Sign("M3.4,-3 V1 H-3.4 M-1,-1.4 L-3.4,1 L-1,3.4"),
+        [KeyLegends.Menu] = Sign("M-2.6,-2.4 H2.6 M-2.6,0 H2.6 M-2.6,2.4 H2.6"),
+    };
+
+    static Geometry Sign(string d) { var g = Geometry.Parse(d); g.Freeze(); return g; }
+
+    void DrawLight()
+    {
+        using (var dc = _light.RenderOpen())
+        {
+            _images?.Draw(dc, _brushes);
+            foreach (int i in _images?.DrawnLeds ?? Enumerable.Range(0, _brushes.Length))
+            {
+                if (_geo.Leds[i] is not { } g) continue;
+                dc.DrawGeometry(_brushes[i], null, g);
+                if (_geo.Caps[i] is { } cap) dc.DrawGeometry(CapFill, null, cap);
+            }
+        }
+        if (_images == null) DrawCaps();
+    }
+
+    void DrawCaps()
+    {
+        using var dc = _caps.RenderOpen();
+        var d = _geo.Device;
+        var sign = new Pen(CapText, .95) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
+        for (int i = 0; i < _brushes.Length && i < d.LedNames.Length; i++)
+        {
+            if (_geo.Leds[i] == null || !d.LedShapes[i].IsKey || d.LedNames[i].Length == 0) continue;
+            string cap = KeyLegends.Cap(d.LedNames[i]);
+            if (cap.Length == 0) continue;
+            double x = d.LocalPoints[i].X * ArtGeometry.Cell, y = d.LocalPoints[i].Y * ArtGeometry.Cell;
+            if (d.LedShapes[i].Form == LedForm.Path) x += ArtGeometry.Cell / 8; // ters L Enter
+            if (Signs.TryGetValue(cap, out var g))
+            {
+                dc.PushTransform(new TranslateTransform(x, y));
+                dc.DrawGeometry(null, sign, g);
+                dc.Pop();
+                continue;
+            }
+            double room = d.LedShapes[i].W * ArtGeometry.Cell - 3, size = cap.Length == 1 ? 7.2 : 5.4;
+            var text = new FormattedText(cap, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, CapFace, size, CapText, 1);
+            if (text.Width > room) { size *= room / text.Width; text.SetFontSize(size); }
+            dc.DrawText(text, new Point(x - text.Width / 2, y - text.Height / 2));
+        }
+    }
+
+    public bool ShowCaps
+    {
+        get => _layers.Contains(_caps);
+        set
+        {
+            if (value == ShowCaps || _images != null) return;
+            if (value) _layers.Insert(_layers.IndexOf(_light) + 1, _caps); else _layers.Remove(_caps);
+        }
+    }
+
+    public void LedMoved(int i)
+    {
+        _geo.Move(i);
+        _images?.Moved(i);
+        DrawLight();
+        DrawMarks();
+    }
+
+    Pen _selectedPen = null!, _targetPen = null!, _hoverPen = null!, _framePen = null!;
+    double _zoom;
+    bool _framed;
+
+    public double Zoom
+    {
+        get => _zoom;
+        set
+        {
+            if (value == _zoom || value <= 0) return;
+            _zoom = value;
+            _selectedPen = Line(0xF2, 0xF3, 0xF5, 2 / value);
+            _targetPen = Line(0x4C, 0x9B, 0xE8, 1.4 / value);
+            _hoverPen = Line(0xC9, 0xCC, 0xD3, 1.4 / value);
+            _framePen = Line(0x4C, 0x9B, 0xE8, 1.4 / value);
+            DrawMarks();
+        }
+    }
+
+    public bool Framed { get => _framed; set { if (_framed == value) return; _framed = value; DrawMarks(); } }
+
+    public void Mark(LedMark[] marks, bool whole)
+    {
+        if (whole == _whole && marks.AsSpan().SequenceEqual(_marked)) return;
+        (_marked, _whole) = (marks, whole);
+        DrawMarks();
+    }
+
+    void DrawMarks()
+    {
+        using (var dc = _marks.RenderOpen())
+        {
+            if (_framed)
+            {
+                double gap = 6 / _zoom;
+                dc.DrawRoundedRectangle(null, _framePen, new Rect(-gap, -gap, _geo.Width + 2 * gap, _geo.Height + 2 * gap), gap, gap);
+            }
+            if (_whole)
+            {
+                var style = _geo.Parts.Any(p => p.Style == PartStyle.Body) ? PartStyle.Body : PartStyle.Metal;
+                foreach (var p in _geo.Parts) if (p.Style == style) dc.DrawGeometry(null, _targetPen, p.Shape);
+            }
+            foreach (var kind in new[] { LedMark.Target, LedMark.Selected })
+                for (int i = 0; i < _marked.Length; i++)
+                    if (_marked[i] == kind && _geo.Leds[i] is { } g) dc.DrawGeometry(null, kind == LedMark.Selected ? _selectedPen : _targetPen, g);
+        }
+        DrawHover();
+    }
+
+    // -1: yok
+    public int Hover { get => _hover; set { if (_hover == value) return; _hover = value; DrawHover(); } }
+
+    void DrawHover()
+    {
+        using var dc = _hoverMark.RenderOpen();
+        if (_hover >= 0 && _hover < _marked.Length && _marked[_hover] != LedMark.Selected && _geo.Leds[_hover] is { } g) dc.DrawGeometry(null, _hoverPen, g);
+    }
+}

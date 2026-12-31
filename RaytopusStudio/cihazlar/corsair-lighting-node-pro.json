@@ -1,0 +1,19 @@
+{
+  // 55 x 31 mm, Corsair'in denetleyici sayfasından
+  "name": "Corsair Lighting Node Pro",
+  "type": "ledStrip",
+  "match": { "usb": ["1B1C:0C0B"] },
+  "widthMm": 55,
+  "heightMm": 31,
+  "outline": [
+    { "kind": "rect", "x": 0, "y": 0, "w": 55, "h": 31, "r": 3 },
+    { "kind": "rect", "x": 2.5, "y": 2.5, "w": 50, "h": 26, "r": 2, "style": "panel" },
+    { "kind": "rect", "x": 48.4, "y": 5.5, "w": 6.6, "h": 8, "r": 0.8, "style": "recess" },
+    { "kind": "path", "d": "M50.4,7.3 h3 M50.4,9.5 h3 M50.4,11.7 h3", "style": "detail" },
+    { "kind": "rect", "x": 48.4, "y": 17.5, "w": 6.6, "h": 8, "r": 0.8, "style": "recess" },
+    { "kind": "path", "d": "M50.4,19.3 h3 M50.4,21.5 h3 M50.4,23.7 h3", "style": "detail" },
+    { "kind": "rect", "x": 0, "y": 6, "w": 5.4, "h": 7.4, "r": 0.8, "style": "metal" },
+    { "kind": "rect", "x": 0, "y": 17.6, "w": 5.4, "h": 8, "r": 0.8, "style": "recess" },
+    { "kind": "rect", "x": 15, "y": 9, "w": 24, "h": 13, "r": 2, "style": "detail" }
+  ]
+}

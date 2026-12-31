@@ -1,0 +1,19 @@
+{
+  // kapak 81,9 mm, ekran 60 mm; NZXT'nin teknik sayfasından
+  "name": "NZXT Kraken 2023 Elite",
+  "type": "cooler",
+  "match": { "usb": ["1E71:300C"] },
+  "widthMm": 97.2,
+  "heightMm": 81.9,
+  "outline": [
+    { "kind": "rect", "x": 70.43, "y": 26.45, "w": 26.77, "h": 12, "r": 3, "style": "metal" },
+    { "kind": "path", "d": "M91.7,26.45 V38.45 M94.2,26.45 V38.45", "style": "detail" },
+    { "kind": "rect", "x": 70.43, "y": 43.45, "w": 26.77, "h": 12, "r": 3, "style": "metal" },
+    { "kind": "path", "d": "M91.7,43.45 V55.45 M94.2,43.45 V55.45", "style": "detail" },
+    { "kind": "circle", "x": 0, "y": 0, "w": 81.9 },
+    { "kind": "circle", "x": 1.75, "y": 1.75, "w": 78.4, "style": "metal" },
+    { "kind": "circle", "x": 3.95, "y": 3.95, "w": 74, "style": "panel" },
+    { "kind": "circle", "x": 8.2, "y": 8.2, "w": 65.5, "style": "recess" },
+    { "kind": "circle", "x": 10.95, "y": 10.95, "w": 60, "style": "screen" }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  // ses düğmesinin ışığı yok
+  "name": "Corsair K65 Plus Wireless",
+  "type": "keyboard",
+  "match": { "usb": ["1B1C:2B07", "1B1C:2B11"], "name": "K65 PLUS" },
+  "widthMm": 320,
+  "heightMm": 136,
+  "keyboard": { "x": 5.2, "y": 7 },
+  "outline": [
+    { "kind": "rect", "x": 0, "y": 0, "w": 320, "h": 136, "r": 9 },
+    { "kind": "path", "d": "M7,3.5 H289 V29.5 H313 A3.5,3.5 0 0 1 316.5,33 V128 A3.5,3.5 0 0 1 313,131.5 H7 A3.5,3.5 0 0 1 3.5,128 V7 A3.5,3.5 0 0 1 7,3.5 Z", "style": "recess" },
+    { "kind": "circle", "x": 294.2, "y": 6, "w": 21, "h": 21, "style": "recess" },
+    { "kind": "circle", "x": 296.2, "y": 8, "w": 17, "h": 17, "style": "metal" },
+    { "kind": "circle", "x": 299.7, "y": 11.5, "w": 10, "h": 10, "style": "detail" }
+  ]
+}

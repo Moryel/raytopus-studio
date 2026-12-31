@@ -1,0 +1,18 @@
+{
+  // kapak 74,7 mm, ekran 1,54 inç; NZXT'nin teknik sayfasından
+  "name": "NZXT Kraken 2023",
+  "type": "cooler",
+  "match": { "usb": ["1E71:300E"] },
+  "widthMm": 90,
+  "heightMm": 74.7,
+  "outline": [
+    { "kind": "rect", "x": 64.24, "y": 22.85, "w": 25.76, "h": 12, "r": 3, "style": "metal" },
+    { "kind": "path", "d": "M84.5,22.85 V34.85 M87,22.85 V34.85", "style": "detail" },
+    { "kind": "rect", "x": 64.24, "y": 39.85, "w": 25.76, "h": 12, "r": 3, "style": "metal" },
+    { "kind": "path", "d": "M84.5,39.85 V51.85 M87,39.85 V51.85", "style": "detail" },
+    { "kind": "circle", "x": 0, "y": 0, "w": 74.7 },
+    { "kind": "circle", "x": 2.25, "y": 2.25, "w": 70.2, "style": "panel" },
+    { "kind": "circle", "x": 6.85, "y": 6.85, "w": 61, "style": "recess" },
+    { "kind": "rect", "x": 23.52, "y": 23.52, "w": 27.66, "h": 27.66, "r": 1.4, "style": "screen" }
+  ]
+}

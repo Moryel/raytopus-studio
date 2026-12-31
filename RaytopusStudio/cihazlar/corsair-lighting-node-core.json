@@ -1,0 +1,27 @@
+{
+  // 72 x 45 mm, Corsair'in denetleyici sayfasından; yalnızca fan takılı değilken görünür
+  "name": "Corsair Lighting Node Core",
+  "type": "ledStrip",
+  "match": { "usb": ["1B1C:0C1A"] },
+  "widthMm": 72,
+  "heightMm": 45,
+  "outline": [
+    { "kind": "rect", "x": 0, "y": 0, "w": 72, "h": 45, "r": 3 },
+    { "kind": "rect", "x": 3, "y": 3, "w": 66, "h": 39, "r": 2, "style": "panel" },
+    { "kind": "rect", "x": 12.5, "y": 0, "w": 11, "h": 7.6, "r": 1, "style": "recess" },
+    { "kind": "path", "d": "M14.7,1.6 v3 M16.9,1.6 v3 M19.1,1.6 v3 M21.3,1.6 v3", "style": "detail" },
+    { "kind": "rect", "x": 30.5, "y": 0, "w": 11, "h": 7.6, "r": 1, "style": "recess" },
+    { "kind": "path", "d": "M32.7,1.6 v3 M34.9,1.6 v3 M37.1,1.6 v3 M39.3,1.6 v3", "style": "detail" },
+    { "kind": "rect", "x": 48.5, "y": 0, "w": 11, "h": 7.6, "r": 1, "style": "recess" },
+    { "kind": "path", "d": "M50.7,1.6 v3 M52.9,1.6 v3 M55.1,1.6 v3 M57.3,1.6 v3", "style": "detail" },
+    { "kind": "rect", "x": 12.5, "y": 37.4, "w": 11, "h": 7.6, "r": 1, "style": "recess" },
+    { "kind": "path", "d": "M14.7,40.4 v3 M16.9,40.4 v3 M19.1,40.4 v3 M21.3,40.4 v3", "style": "detail" },
+    { "kind": "rect", "x": 30.5, "y": 37.4, "w": 11, "h": 7.6, "r": 1, "style": "recess" },
+    { "kind": "path", "d": "M32.7,40.4 v3 M34.9,40.4 v3 M37.1,40.4 v3 M39.3,40.4 v3", "style": "detail" },
+    { "kind": "rect", "x": 48.5, "y": 37.4, "w": 11, "h": 7.6, "r": 1, "style": "recess" },
+    { "kind": "path", "d": "M50.7,40.4 v3 M52.9,40.4 v3 M55.1,40.4 v3 M57.3,40.4 v3", "style": "detail" },
+    { "kind": "rect", "x": 0, "y": 11.5, "w": 5, "h": 8, "r": 0.8, "style": "metal" },
+    { "kind": "rect", "x": 0, "y": 25.5, "w": 5, "h": 8, "r": 0.8, "style": "recess" },
+    { "kind": "rect", "x": 22, "y": 15.5, "w": 28, "h": 14, "r": 2, "style": "detail" }
+  ]
+}

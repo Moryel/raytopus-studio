@@ -1,0 +1,95 @@
+﻿Raytopus Studio · cihaz tanım dosyaları
+=====================================
+
+Bu klasördeki ve %USERPROFILE%\.raytopus\cihazlar klasöründeki her .json dosyası bir cihaz modelini tanımlar: LED'ler
+üründe nerede duruyor, ışıyan yüzeyleri nasıl, ürün nasıl görünüyor. Eşleşen cihaz takılınca genel çizimin yerine bu
+kullanılır. Kullanıcı klasöründeki dosyalar önce gelir. Okunamayan dosya atlanır, ötekiler çalışmaya devam eder. README.txt bu metnin İngilizcesidir.
+
+En kolay yol: Raytopus'ta cihazı seç, LED aracıyla konumları düzelt, "Düzeni tanım dosyası olarak kaydet"e bas.
+
+Bütün ölçüler milimetredir; sol üst köşe 0,0. Dosyaya // ile yorum yazılabilir.
+Çizimleri ürünü ölçerek kendin yap: üreticinin resmini, logosunu ya da program dosyalarını kopyalama.
+
+Örnek:
+
+{
+  "name": "Örnek fare",
+  "match": { "usb": ["1532:0099"], "name": "Basilisk V3", "ledCount": 11 },
+  "widthMm": 75,
+  "heightMm": 130,
+  "leds": [
+    { "x": 42, "y": 104, "kind": "circle", "w": 15 },
+    { "x": 43, "y": 35, "d": "M38,25 V45 M48,25 V45", "width": 2 }
+  ],
+  "strips": [
+    { "leds": [2, 3, 4, 5, 6, 7, 8, 9, 10], "d": "M13,31 V92 C16,112 60,112 68,92 V31", "width": 3, "gap": 1.2 }
+  ],
+  "outline": [
+    { "kind": "rect", "x": 0, "y": 0, "w": 75, "h": 130, "r": 30 },
+    { "kind": "rect", "x": 39, "y": 23, "w": 8, "h": 24, "r": 3, "style": "metal" }
+  ]
+}
+
+
+Hangi cihaz (match)
+-------------------
+  usb        "VID:PID" listesi.
+  name       cihaz adında geçen metin. usb ile birlikte verilirse ikisi de tutmalı.
+  pci        ekran kartları için "VID:DID:SVID:SDID" listesi. Kimliği tutan kartta ada bakılmaz.
+  ledCount   0 değilse LED sayısı da tutmalı.
+
+Ürünün türü (type): keyboard, mouse, mousemat, headset, motherboard, gpu, dram, cooler ya da ledStrip. Işığı sürülemeyen ürünün
+sayfası ve kartı buna göre kurulur.
+
+
+LED'lerin yeri (birlikte de kullanılabilir)
+-------------------------------------------
+  Işığı olmayan üründe hiçbiri yazılmaz: dosya yalnızca çizimdir, outline yeter. Bkz. logitech-mx-master-4.json.
+
+  leds         cihazın LED sırasıyla. Yalnızca yeri biliniyorsa [x, y]; ışıyan yüzeyi de biliniyorsa:
+                 { "x": 42, "y": 104, "kind": "circle", "w": 15 }            daire (çap w)
+                 { "x": 20, "y": 30, "kind": "rect", "w": 13, "h": 7, "r": 2 }   dikdörtgen (köşe r)
+                 { "d": "M10,10 L30,20 L10,30 Z" }                            içi dolu yol
+                 { "d": "M10,10 H60", "width": 3 }                            3 mm kalınlığında çizgi
+               x, y LED'in merkezidir; yol verilince boş bırakılabilir. "key": true klavye tuşu gibi çizer.
+  ledsByName   LED adıyla: { "Logo": [40, 60], "Key: A": { "x": 40, "y": 60, "w": 18 } }. Sırası değişebilen cihazlar için.
+  strips       ışık şeridi: LED'ler d yolu boyunca, yolun başından sırayla dizilir.
+                 width  ışığın kalınlığı
+                 gap    LED'ler arasındaki aralık
+                 leds   LED numaraları (0'dan başlar) ya da zone: bölge adı; ikisi de yoksa bütün LED'ler
+               LED'lerin yeri leds ile de verilmişse yol yalnızca ışığın şeklini belirler.
+  keyboard     klavye: { "x": 14, "y": 17 }. Tuşların yeri ve boyu LED adlarından ("Key: A") bulunur; x, y tuş alanının sol
+               üst köşesidir. Uyan hazır plan kullanılır (tam boy, %80, %75, %60; Avrupa ya da ABD düzeni). Farklı bir
+               klavye için satırlar yazılabilir, birim burada tuş genişliğidir (1 = 19,05 mm):
+                 "rows": [ { "x": 0, "y": 1.25, "keys": ["Tab:1.5", "Q", "W", 0.25, "Enter:iso"] } ]
+                 "Ad:2" iki birim geniş, "Ad:1:2" iki satır yüksek, "Enter:iso" ters L Enter, sayı boşluk,
+                 "Fn|Menu" bu yerdeki tuşun adı ikisinden biri demektir.
+
+  Tanımda yeri olmayan LED'ler cihazın altına bir sıra halinde çizilir. Anakart gibi cihazların ARGB kanallarına takılan
+  şerit ve fanları Raytopus kendisi ekler, tanıma yazılmaz.
+
+
+Ürünün çizimi (outline), alttan üste
+------------------------------------
+  kind    "rect" (x, y, w, h, köşe r), "circle" (x, y, w), "path" (d) ya da "fan" (x, y, çap w; kanatlarıyla ışıksız fan)
+  style   "body" gövde (yazılmazsa), "panel" kapak ya da düğme, "recess" çukur, "metal" metal parça, "detail" ince çizgi,
+          "screen" ekran (Kraken'de sıvı sıcaklığı bunun ortasına yazılır)
+
+  Yol (d) SVG yol yazımıdır: M, L, H, V, C, A, Z. Büyük harf mutlak, küçük harf bir önceki noktaya göre.
+
+
+Eş parçalı ürün (repeat)
+------------------------
+  Bellek modülleri gibi: dosya tek parçayı önden anlatır, leds ya da strips o parçanın LED'lerini verir. "repeat": [9, 15] her
+  parçayı bir öncekinin arkasına, 9 mm sağa ve 15 mm yukarı kaydırarak çizer; parça sayısını Raytopus bilir. Bu çizim yalnızca kartlarda
+  ve ürün sayfasında görünür, stüdyoda modüller kasadaki duruşlarıyla durur. Bkz. corsair-vengeance-rgb-rt.json.
+
+
+Razer Chroma sırası (chromaSlots)
+---------------------------------
+  Synapse açıkken Razer cihazları Chroma üzerinden sürülür. Oradaki sıra cihazın LED sırasından farklıysa her yuvaya düşen LED
+  numarası yazılır (-1: boş). Bkz. razer-firefly-v2.json.
+
+Sınırlar
+--------
+  Dosya en çok 4 MB; en çok 4096 LED, 512 tuş, 256 şerit. Ölçüler en çok 10.000 mm, bir yol en çok 100.000 harf.

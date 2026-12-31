@@ -1,0 +1,18 @@
+{
+  // bütün ışıklar tek LED
+  "name": "MSI RTX 4070 Ti Gaming X Trio",
+  "type": "gpu",
+  "match": { "pci": ["10DE:2782:1462:5132"], "name": "4070 Ti Gaming X Trio" },
+  "widthMm": 337,
+  "heightMm": 140,
+  "leds": [
+    { "x": 168.5, "y": 70, "d": "M209,13 L216,26 M218.5,13 L225.5,26 M228,13 L235,26 M102,114 L109,127 M111.5,114 L118.5,127 M121,114 L128,127", "width": 4.4 }
+  ],
+  "outline": [
+    { "kind": "rect", "x": 0, "y": 6, "w": 7, "h": 128, "r": 1, "style": "metal" },
+    { "kind": "path", "d": "M5,12 L15,2 H196 L204,8 H246 L254,2 H325 L335,12 V128 L325,138 H142 L134,132 H94 L86,138 H15 L5,128 Z" },
+    { "kind": "fan", "x": 14, "y": 23, "w": 94 },
+    { "kind": "fan", "x": 121.5, "y": 23, "w": 94 },
+    { "kind": "fan", "x": 229, "y": 23, "w": 94 }
+  ]
+}

@@ -18,7 +18,7 @@ Farklı markaların RGB ışığını, fanlarını ve ayarlarını tek yerden y�
 - **İzleme:** ekran kartı ve sıvı sıcaklığı, pompa ve fan hızı.
 - **Soğutma denetimi:** başlangıçta kapalı, aşağıya bak.
 
-Ücretsiz. Hesap istemez, reklam göstermez, hiçbir yere bir şey göndermez. Çekirdek sürücüsü kurmaz, yani hile korumalarının takılacağı türden bir sürücüsü yok.
+Ücretsiz ve açık kaynak. Hesap istemez, reklam göstermez, hiçbir yere bir şey göndermez. Çekirdek sürücüsü kurmaz, yani hile korumalarının takılacağı türden bir sürücüsü yok.
 
 ## MoodSync'ten Raytopus'a
 
@@ -70,7 +70,7 @@ Fan, pompa ve ekran kartı sınırları sen açana kadar kapalıdır. Kapalıyke
 
 Raytopus bu projeler olmasa ortaya çıkmazdı.
 
-**Öğrendiklerim:** açık kaynak kodları, cihazların hangi komutları anladığını gösteriyor. Raytopus'un kendi kodu ayrıca yazıldı.
+**Öğrendiklerim:** açık kaynak kodları, cihazların hangi komutları anladığını gösteriyor. Onlardan kod kopyalanmadı.
 
 | Proje | Neye yardım etti | Lisans |
 |---|---|---|
@@ -93,8 +93,26 @@ Raytopus bu projeler olmasa ortaya çıkmazdı.
 
 Program, pakette gelen Microsoft [.NET](https://github.com/dotnet) üstünde çalışır; kurulumu [Inno Setup](https://jrsoftware.org/isinfo.php) ile hazırlandı. Lisans metinlerinin tamamı programla birlikte `lisanslar` klasörüne kurulur.
 
-## Koşullar
+## Derleme
 
-© 2026 Yüksel Özge. Kendi bilgisayarlarında ücretsiz kullanabilirsin; bkz. [KOSULLAR.txt](KOSULLAR.txt). Kaynak kodu yayınlanmadı.
+Windows ve [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0) gerekir. İndirilecek NuGet paketi yok.
+
+```powershell
+dotnet build RaytopusTest
+.\RaytopusTest\bin\Debug\RaytopusTest.exe
+.\RaytopusStudio\bin\Debug\RaytopusStudio.exe
+```
+
+İkinci satır testleri çalıştırır, yanına bir şey yazma. Öteki kipler gerçek cihazlarla konuşur, bazıları cihaza yazar; kullanmadan önce kodunu oku.
+
+`kurulum\paketle.ps1` kurulum dosyasını hazırlar, Inno Setup 6 ister. Corsair'in iCUE kitaplığı bu depoda yok; o olmadan iCUE desteği dışında her şey çalışır. Kullanmak için Corsair'in [SDK](https://github.com/CorsairOfficial/cue-sdk)'sındaki `iCUESDK.x64_2019.dll` dosyasını `RaytopusStudio\sdk` içine koy.
+
+## Lisans
+
+© 2026 Yüksel Özge. Raytopus Studio, [GNU Genel Kamu Lisansı](LICENSE)'nın 3. ya da (istersen) sonraki bir sürümüyle dağıtılan özgür yazılımdır. Hiçbir garantisi yoktur.
+
+GPL'nin 7. maddesine göre ek izin: Raytopus Studio'yu Microsoft .NET, Corsair iCUE SDK, Razer Chroma SDK ve NVIDIA NVAPI ile birleştirip sonucu paylaşabilirsin; bu kitaplıkların GPL altında olmaması buna engel değildir.
+
+`NvidiaFanTypes.cs` Mozilla Public License 2.0 altındadır. Öteki bölümlerin bildirimleri [THIRD-PARTY.txt](RaytopusStudio/lisanslar/THIRD-PARTY.txt) içinde.
 
 Ürün ve marka adları sahiplerinindir, yalnızca uyumluluğu göstermek için geçer. Raytopus Studio'nun onlarla bağlantısı yoktur.

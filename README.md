@@ -18,7 +18,7 @@ One Windows app for the RGB lighting, fans and settings of parts from different 
 - **Monitoring:** graphics card and liquid temperature, pump and fan speed.
 - **Cooling control:** off by default, see below.
 
-It is free, needs no account, shows no ads and sends nothing anywhere. It installs no kernel driver, so there is nothing of that kind for anti-cheat software to object to.
+It is free and open source, needs no account, shows no ads and sends nothing anywhere. It installs no kernel driver, so there is nothing of that kind for anti-cheat software to object to.
 
 ## From MoodSync to Raytopus
 
@@ -70,7 +70,7 @@ Fan, pump and graphics card limits are off until you turn them on. While off, yo
 
 Raytopus would not exist without these projects.
 
-**Learned from:** their open source code shows which commands the devices understand. Raytopus's own code was written separately.
+**Learned from:** their open source code shows which commands the devices understand. No code was copied from them.
 
 | Project | What it helped with | License |
 |---|---|---|
@@ -93,8 +93,28 @@ Raytopus would not exist without these projects.
 
 The program runs on Microsoft [.NET](https://github.com/dotnet), which is included, and the setup is made with [Inno Setup](https://jrsoftware.org/isinfo.php). The full license texts are installed with the program, in the `lisanslar` folder.
 
-## Terms
+## Building
 
-© 2026 Yüksel Özge. Free to use on your own computers; see [TERMS.txt](TERMS.txt). The source code is not published.
+You need Windows and the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0). There are no NuGet packages to fetch.
+
+```powershell
+dotnet build RaytopusTest
+.\RaytopusTest\bin\Debug\RaytopusTest.exe
+.\RaytopusStudio\bin\Debug\RaytopusStudio.exe
+```
+
+The second line runs the tests without arguments. Its other modes talk to real devices, some of them write to them, so read the code before you use one.
+
+`kurulum\paketle.ps1` builds the setup file and needs Inno Setup 6. Corsair's iCUE library is not in this repository; without it everything except iCUE support works. To use it, put `iCUESDK.x64_2019.dll` from Corsair's [SDK](https://github.com/CorsairOfficial/cue-sdk) in `RaytopusStudio\sdk`.
+
+Code comments and test names are in Turkish.
+
+## License
+
+© 2026 Yüksel Özge. Raytopus Studio is free software under the [GNU General Public License](LICENSE), version 3 or (at your option) any later version. It comes without any warranty.
+
+Additional permission under section 7 of the GPL: you may combine Raytopus Studio with the Microsoft .NET runtime, the Corsair iCUE SDK, the Razer Chroma SDK and NVIDIA's NVAPI, and share the result, even though those libraries are not under the GPL.
+
+`NvidiaFanTypes.cs` is under the Mozilla Public License 2.0. Notices for the other parts are in [THIRD-PARTY.txt](RaytopusStudio/lisanslar/THIRD-PARTY.txt).
 
 Product and brand names belong to their owners and are used only to show compatibility. Raytopus Studio is not affiliated with them.

@@ -1,0 +1,110 @@
+using System.IO;
+using RaytopusStudio.Core.Diagnostics;
+using RaytopusStudio.Core.Discovery;
+using RaytopusStudio.Core.Hid;
+
+namespace RaytopusStudio.Core.Native;
+
+// Describe: kanal adı ve LED sayısı verilir, cihaz döner
+public sealed record NativeCandidate(string Path, Func<IReadOnlyDictionary<string, int>?, RgbDevice> Describe, Func<RgbDevice, LightDriver> Open);
+
+// Failed: USB kimliği, neden
+public sealed record NativeScan(IReadOnlyList<NativeCandidate> Found, IReadOnlyDictionary<string, string> Failed)
+{
+    public static readonly NativeScan Empty = new(Array.Empty<NativeCandidate>(), new Dictionary<string, string>());
+}
+
+// cihazlara soru sorar, arka planda çağrılmalı
+public sealed class NativeScanner
+{
+    readonly Dictionary<string, AuraConfig> _aura = new(StringComparer.OrdinalIgnoreCase);
+    // hiç unutulmaz, sürülen klavyeye yeniden sormak cevapları karıştırabiliyor
+    readonly Dictionary<string, bool> _iso = new(StringComparer.OrdinalIgnoreCase);
+
+    public void Forget() { lock (_aura) _aura.Clear(); }
+
+    public NativeScan Scan()
+    {
+        var list = new List<NativeCandidate>();
+        var failed = new Dictionary<string, string>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var path in HidDevice.AllPaths().OrderBy(p => p, StringComparer.OrdinalIgnoreCase))
+        {
+            if (UsbScanner.ParseVidPid(path) is not { } id) continue;
+            ushort vid = Convert.ToUInt16(id.Vid, 16), pid = Convert.ToUInt16(id.Pid, 16);
+            try
+            {
+                var c = vid switch
+                {
+                    0x1532 => Razer(path, pid),
+                    AuraLight.Vid => Aura(path, pid),
+                    LightingNodeModel.Vid => Node(path, pid) ?? Keyboard(path, pid),
+                    _ => null,
+                };
+                if (c != null && seen.Add(PhysicalId(path))) list.Add(c);
+            }
+            catch (Exception ex)
+            {
+                failed[$"{id.Vid}:{id.Pid}"] = ex.Message;
+                Log.State($"Direct USB · {id.Vid}:{id.Pid}", "could not open: " + ex.Message);
+            }
+        }
+        return new NativeScan(list, failed);
+    }
+
+    static NativeCandidate? Razer(string path, ushort pid)
+    {
+        if (RazerModel.Find(pid) is not { } m || InterfaceOf(path) != m.Interface) return null;
+        if (HidDevice.Describe(path)?.Feature != Peripherals.RazerHid.ReportSize + 1) return null;
+        return new NativeCandidate(path, _ => m.Describe(path), _ => RazerLight.Open(path, m));
+    }
+
+    NativeCandidate? Aura(string path, ushort pid)
+    {
+        if (!AuraLight.Pids.Contains(pid) || HidDevice.Describe(path) is not { UsagePage: 0xFF72, Input: 65, Output: 65 }) return null;
+        AuraConfig? cfg;
+        lock (_aura) _aura.TryGetValue(path, out cfg);
+        if (cfg == null)
+        {
+            using var port = HidDevice.OpenPath(path) ?? throw new IOException(T("Could not open the Aura controller (another program may have locked it)"));
+            cfg = AuraLight.ReadConfig(port) ?? throw new IOException(T("The Aura controller did not report its configuration"));
+            lock (_aura) _aura[path] = cfg;
+            Log.Info("Direct USB", $"Aura {cfg.Firmware}: {cfg.Onboard} onboard LEDs (12V headers {cfg.Headers}), ARGB headers {cfg.ArgbMax.Length} (at most {string.Join("/", cfg.ArgbMax)})");
+        }
+        return new NativeCandidate(path, sizes => AuraLight.Describe(path, cfg, sizes), d => AuraLight.Open(path, cfg, d));
+    }
+
+    static NativeCandidate? Node(string path, ushort pid)
+    {
+        if (LightingNodeModel.Find(pid) is not { } m || HidDevice.Describe(path) is not { Input: 17, Output: 65 }) return null;
+        return new NativeCandidate(path, sizes => m.Describe(path, sizes), d => LightingNodeLight.Open(path, d));
+    }
+
+    NativeCandidate? Keyboard(string path, ushort pid)
+    {
+        if (CorsairKeyboardModel.Find(pid) is not { } m || !CorsairKeyboardModel.IsCommandChannel(HidDevice.Describe(path))) return null;
+        if (!_iso.TryGetValue(path, out bool iso))
+        {
+            using var link = new CorsairLink(HidDevice.OpenPath(path) ?? throw new IOException(T("Could not open the keyboard's command channel (another program may have locked it)")));
+            _iso[path] = iso = m.IsIso(link);
+            Log.Info("Direct USB", $"{m.Name}: {(iso ? "European (ISO)" : "American (ANSI)")} layout");
+        }
+        return new NativeCandidate(path, _ => m.Describe(path, iso), d => CorsairKeyboardLight.Open(path, d));
+    }
+
+    static int InterfaceOf(string path)
+    {
+        int i = path.IndexOf("&mi_", StringComparison.OrdinalIgnoreCase);
+        return i >= 0 && i + 6 <= path.Length && int.TryParse(path.AsSpan(i + 4, 2), System.Globalization.NumberStyles.HexNumber, null, out int n) ? n : -1;
+    }
+
+    // "hid#vid_1532&pid_0099&mi_03&col01#9&1a2b&0&0000" -> VID/PID + arayüz + "9&1a2b&0"
+    public static string PhysicalId(string path)
+    {
+        var parts = path.Split('#');
+        if (parts.Length < 3) return path;
+        string id = System.Text.RegularExpressions.Regex.Replace(parts[1], "&col[0-9a-f]{2}", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+        int cut = parts[2].LastIndexOf('&');
+        return id + "#" + (cut > 0 ? parts[2][..cut] : parts[2]);
+    }
+}

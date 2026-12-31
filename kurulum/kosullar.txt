@@ -1,8 +1,8 @@
-﻿Raytopus Studio · Kullanım koşulları
-© 2026 Yüksel Özge. Tüm hakları saklıdır.
+﻿Raytopus Studio · Lisans ve notlar
+© 2026 Yüksel Özge
 
-1. Kullanım
-Raytopus Studio'yu kendi bilgisayarlarınıza kurup kullanabilirsiniz. Yazılı izin olmadan satamaz, kiralayamaz, değiştirip dağıtamazsınız.
+1. Lisans
+Raytopus Studio, GNU Genel Kamu Lisansı'nın 3. ya da (isterseniz) sonraki bir sürümüyle dağıtılan özgür yazılımdır. Bu lisansa uyarak kullanabilir, inceleyebilir, değiştirebilir ve paylaşabilirsiniz. Lisans metni programın kurulduğu yerdeki "lisanslar" klasöründe, kaynak kodu https://github.com/Moryel/raytopus-studio adresindedir. Aşağıdaki notlar o lisansın verdiği hakları kısıtlamaz.
 
 2. Soğutma denetimi
 Fan ve pompa hızı ile ekran kartının güç ve sıcaklık sınırı denetimi başlangıçta kapalıdır; yalnızca siz açarsanız çalışır. Düşük hızlar bilgisayarı ısıtabilir. Açarsanız, seçtiğiniz hızların donanımınıza uygun olup olmadığına siz karar verirsiniz.
@@ -11,7 +11,7 @@ Fan ve pompa hızı ile ekran kartının güç ve sıcaklık sınırı denetimi 
 Program olduğu gibi sunulur. Yasanın izin verdiği ölçüde, kullanımından doğan zararlar için sorumluluk kabul edilmez. Yasanın size tanıdığı, sözleşmeyle kaldırılamayan haklar saklıdır.
 
 4. Pakette bulunan başka yazılımlar
-Program, Microsoft'un .NET çalışma ortamıyla birlikte kurulur. Bu koşulları kabul ederek onun lisansını da kabul edersiniz. Lisans metinleri, programın kurulduğu yerdeki "lisanslar" klasöründedir. Bu yazılımlar kendi lisanslarına bağlıdır; bu koşullar o lisansların size verdiği hakları kısıtlamaz.
+Program, Microsoft'un .NET çalışma ortamıyla birlikte kurulur. Lisans metinleri, programın kurulduğu yerdeki "lisanslar" klasöründedir. Bu yazılımlar kendi lisanslarına bağlıdır.
 
 5. Markalar
 ASUS, Corsair, Logitech, MSI, NVIDIA, NZXT, Razer ve programda geçen öteki adlar sahiplerinin markalarıdır; yalnızca uyumlu ürünleri belirtmek için kullanılır. Raytopus Studio bu firmaların ürünü değildir; onlarla bağlantısı ve onlardan alınmış bir onayı yoktur.

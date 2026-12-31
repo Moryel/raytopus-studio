@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows10.0.22621.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <Nullable>enable</Nullable>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- günlük kullanılan kopya da Debug -->
+    <Optimize>true</Optimize>
+    <UseWPF>true</UseWPF>
+    <!-- NotifyIcon -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- fan bekçisi arayüzü yüklemesin diye App.xaml'in ürettiği giriş kullanılmıyor -->
+    <StartupObject>RaytopusStudio.Program</StartupObject>
+    <!-- ortam değişkeniyle yönetici izinli programa kod yüklenmesin -->
+    <StartupHookSupport>false</StartupHookSupport>
+    <GenerateRuntimeConfigDevFile>false</GenerateRuntimeConfigDevFile>
+    <ApplicationIcon>raytopus.ico</ApplicationIcon>
+    <Version>1.0.3</Version>
+    <Product>Raytopus Studio</Product>
+    <AssemblyTitle>Raytopus Studio</AssemblyTitle>
+    <Company>Yüksel Özge</Company>
+    <Copyright>© 2026 Yüksel Özge</Copyright>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <!-- derlenen dosyalarda bu bilgisayarın yolu kalmasın -->
+    <PathMap>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(BaseIntermediateOutputPath)'))=RaytopusStudio\obj\,$(MSBuildProjectDirectory)=RaytopusStudio</PathMap>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Using Include="RaytopusStudio.Core.Language" Static="True" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Corsair iCUE SDK v4.0.84, github.com/CorsairOfficial/cue-sdk -->
+    <None Include="sdk\iCUESDK.x64_2019.dll" Condition="Exists('sdk\iCUESDK.x64_2019.dll')" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="diller\*.json" LogicalName="diller.%(Filename).json" />
+    <None Include="cihazlar\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="urunler\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="lisanslar\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\LICENSE" Link="lisanslar\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Core\Cooling\NvidiaFanTypes.cs" Link="lisanslar\NvidiaFanTypes.cs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

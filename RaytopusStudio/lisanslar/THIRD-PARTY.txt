@@ -1,0 +1,90 @@
+﻿Raytopus Studio · third-party software and licenses
+
+
+INCLUDED
+
+.NET runtime and Windows desktop components ("net" folder)
+© Microsoft Corporation and contributors
+Most files are under the MIT license, some under the Microsoft .NET Library license.
+Texts: dotnet-LICENSE.txt, dotnet-ThirdPartyNotices.txt
+
+Windows SDK projection for .NET (Microsoft.Windows.SDK.NET.dll, WinRT.Runtime.dll)
+© Microsoft Corporation
+From the Microsoft.Windows.SDK.NET.Ref package, unmodified. Terms: https://aka.ms/WinSDKLicenseURL
+
+Razer CChromaEditor
+https://github.com/razerofficial/CChromaEditor
+The constants in the part that talks to Razer Chroma come from this project's RzChromaSDKTypes.h file. MIT License, text below.
+Copyright (c) 2019-2024 Razer, Inc.
+
+NVIDIA NVAPI
+https://github.com/NVIDIA/nvapi
+Some of the function identifiers and structure layouts in the part that talks to the graphics card come from this project. MIT License, text below.
+Copyright (c) 2019-2026 NVIDIA CORPORATION & AFFILIATES
+
+nvapi-rs
+https://github.com/arcnmx/nvapi-rs
+The identifiers and structure layouts of the graphics card's power and temperature limits come from this project. MIT License, text below.
+Copyright (c) 2017 arcnmx
+
+Corsair cue-sdk-python
+https://github.com/CorsairOfficial/cue-sdk-python
+The constants and structure layouts in the part that talks to iCUE are the ones published in this project. MIT License, text below. Corsair's library itself is not included, see further down.
+Copyright (c) 2020 Corsair Memory, Inc.
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+LibreHardwareMonitor
+https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
+The structure layouts used to read and set the graphics card's fans come from this project, with changes. They are in one file, NvidiaFanTypes.cs, under the Mozilla Public License 2.0: https://mozilla.org/MPL/2.0/
+The source of that file is next to this text. The rest of Raytopus Studio is under the GNU General Public License, version 3 or later.
+
+The installer was built with Inno Setup
+© 1997-2026 Jordan Russell, portions © 2000-2026 Martijn Laan
+https://jrsoftware.org
+
+
+NOT INCLUDED
+
+OpenRGB
+https://openrgb.org
+Raytopus Studio works with OpenRGB. OpenRGB is a separate program (GPL version 2) and is not shipped with Raytopus Studio.
+
+Corsair iCUE SDK
+https://github.com/CorsairOfficial/cue-sdk
+Raytopus Studio can use this library if you have it. It belongs to Corsair and is not shipped with Raytopus Studio.
+
+
+THANKS
+
+The open source code of these projects taught us which commands devices understand:
+
+OpenRGB               GPL 2    https://gitlab.com/CalcProgrammer1/OpenRGB
+openrazer             GPL 2    https://github.com/openrazer/openrazer
+ckb-next              GPL 2    https://github.com/ckb-next/ckb-next
+Solaar                GPL 2    https://github.com/pwr-Solaar/Solaar
+liquidctl             GPL 3    https://github.com/liquidctl/liquidctl
+OpenLinkHub           GPL 3    https://github.com/jurkovic-nikola/OpenLinkHub
+LibreHardwareMonitor  MPL 2.0  https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
+nvapi-rs              MIT      https://github.com/arcnmx/nvapi-rs
+
+
+Product and brand names belong to their owners and are used only to identify compatible products. Raytopus Studio is not affiliated with these companies or projects.

@@ -1,0 +1,23 @@
+{
+  // Razer dış ölçüyü vermiyor: kulak açıklığı 62 x 42 mm, gerisi oranla
+  "name": "Razer Barracuda Pro",
+  "type": "headset",
+  "match": { "name": "Barracuda Pro" },
+  "widthMm": 190,
+  "heightMm": 204,
+  "outline": [
+    { "kind": "path", "d": "M29,112 C20,40 50,0 95,0 C140,0 170,40 161,112 L145,108 C152,48 129,15 95,15 C61,15 38,48 45,108 Z" },
+    { "kind": "path", "d": "M52,29 C64,18.4 79,14 95,14 C111,14 126,18.4 138,29 L133.4,36.4 C122,27.4 109,23.2 95,23.2 C81,23.2 68,27.4 56.6,36.4 Z", "style": "panel" },
+    { "kind": "path", "d": "M28.4,61 L42.6,64.4 M161.6,61 L147.4,64.4", "style": "detail" },
+    { "kind": "path", "d": "M1,150 V138 C1,112 18,95 41,95 C64,95 81,112 81,138 V150 Z", "style": "metal" },
+    { "kind": "rect", "x": 1.4, "y": 100, "w": 79.2, "h": 104, "r": 39, "style": "recess" },
+    { "kind": "rect", "x": 4, "y": 101, "w": 74, "h": 100, "r": 36.5 },
+    { "kind": "rect", "x": 17, "y": 121, "w": 48, "h": 66, "r": 22, "style": "panel" },
+    { "kind": "rect", "x": 36, "y": 108.6, "w": 10, "h": 3.4, "r": 1.7, "style": "recess" },
+    { "kind": "path", "d": "M109,150 V138 C109,112 126,95 149,95 C172,95 189,112 189,138 V150 Z", "style": "metal" },
+    { "kind": "rect", "x": 109.4, "y": 100, "w": 79.2, "h": 104, "r": 39, "style": "recess" },
+    { "kind": "rect", "x": 112, "y": 101, "w": 74, "h": 100, "r": 36.5 },
+    { "kind": "rect", "x": 125, "y": 121, "w": 48, "h": 66, "r": 22, "style": "panel" },
+    { "kind": "rect", "x": 144, "y": 108.6, "w": 10, "h": 3.4, "r": 1.7, "style": "recess" }
+  ]
+}

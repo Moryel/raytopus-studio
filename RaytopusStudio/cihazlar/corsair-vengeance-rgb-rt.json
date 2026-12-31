@@ -1,0 +1,21 @@
+{
+  // tek modül, önden: 138,3 x 44,8 mm, Corsair'in ölçü tablosundan
+  "name": "Corsair Vengeance RGB RT",
+  "type": "dram",
+  "match": { "name": "Vengeance RGB RT" },
+  "repeat": [9, 15],
+  "widthMm": 138.3,
+  "heightMm": 44.8,
+  "strips": [
+    { "leds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "d": "M3.1,15 V10.4 L10.4,3.1 H127.9 L135.2,10.4 V15", "width": 3.4, "gap": 1.2 }
+  ],
+  "outline": [
+    { "kind": "path", "d": "M2.5,34 H135.8 V44.8 H73.4 V41.4 H71 V44.8 H2.5 Z", "style": "recess" },
+    { "kind": "rect", "x": 5, "y": 41, "w": 64.4, "h": 3.4, "r": 0.4, "style": "metal" },
+    { "kind": "rect", "x": 75, "y": 41, "w": 58.3, "h": 3.4, "r": 0.4, "style": "metal" },
+    { "kind": "path", "d": "M0.8,9.6 L9.6,0.8 H128.7 L137.5,9.6 V35 L132.8,39.4 H5.5 L0.8,35 Z" },
+    { "kind": "path", "d": "M5,17 L27,37 M133.3,17 L111.3,37 M5,27 L16,37 M133.3,27 L122.3,37 M13,14.6 L38,37 M125.3,14.6 L100.3,37 M22,12.6 L49,36.8 M116.3,12.6 L89.3,36.8 M24,14.5 L5,31.5 M114.3,14.5 L133.3,31.5 M33,22.6 L17,37 M105.3,22.6 L121.3,37 M42,30.6 L35,37 M96.3,30.6 L103.3,37", "style": "detail" },
+    { "kind": "path", "d": "M15.5,7.4 H122.8 L87,37 H51.3 Z", "style": "panel" },
+    { "kind": "path", "d": "M49.4,12 H88.9 L85,20 H53.3 Z", "style": "recess" }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  // kapak 93,5 mm, ekran 69 mm; NZXT'nin teknik sayfasından. Halkanın ışığı henüz sürülemiyor
+  "name": "NZXT Kraken 2024 Elite RGB",
+  "type": "cooler",
+  "match": { "usb": ["1E71:3012"] },
+  "widthMm": 108.8,
+  "heightMm": 93.5,
+  "outline": [
+    { "kind": "rect", "x": 80.41, "y": 32.25, "w": 28.39, "h": 12, "r": 3, "style": "metal" },
+    { "kind": "path", "d": "M103.3,32.25 V44.25 M105.8,32.25 V44.25", "style": "detail" },
+    { "kind": "rect", "x": 80.41, "y": 49.25, "w": 28.39, "h": 12, "r": 3, "style": "metal" },
+    { "kind": "path", "d": "M103.3,49.25 V61.25 M105.8,49.25 V61.25", "style": "detail" },
+    { "kind": "circle", "x": 0, "y": 0, "w": 93.5 },
+    { "kind": "circle", "x": 3.5, "y": 3.5, "w": 86.5, "style": "recess" },
+    { "kind": "circle", "x": 4.25, "y": 4.25, "w": 85, "style": "metal" },
+    { "kind": "circle", "x": 8.5, "y": 8.5, "w": 76.5, "style": "panel" },
+    { "kind": "circle", "x": 10, "y": 10, "w": 73.5, "style": "recess" },
+    { "kind": "circle", "x": 12.25, "y": 12.25, "w": 69, "style": "screen" }
+  ]
+}

@@ -1,8 +1,8 @@
-﻿Raytopus Studio · Terms of use
-© 2026 Yüksel Özge. All rights reserved.
+﻿Raytopus Studio · License and notes
+© 2026 Yüksel Özge
 
-1. Use
-You may install and use Raytopus Studio on your own computers. You may not sell it, rent it, or modify and redistribute it without written permission.
+1. License
+Raytopus Studio is free software under the GNU General Public License, version 3 or (at your option) any later version. You may use, study, change and share it under that license. The license text is in the "lisanslar" folder where the program is installed; the source code is at https://github.com/Moryel/raytopus-studio. The notes below do not restrict the rights that license gives you.
 
 2. Cooling control
 Control of fan and pump speed and of the graphics card's power and temperature limits is off by default; it works only if you turn it on. Low speeds can make the computer hotter. If you turn it on, it is up to you to decide whether the speeds you choose suit your hardware.
@@ -11,7 +11,7 @@ Control of fan and pump speed and of the graphics card's power and temperature l
 The program is provided as is. To the extent permitted by law, no liability is accepted for damage arising from its use. Rights that the law gives you and that cannot be waived by contract are unaffected.
 
 4. Other software in the package
-The program is installed together with Microsoft's .NET runtime. By accepting these terms you also accept its license. The license texts are in the "lisanslar" folder where the program is installed. That software is covered by its own licenses; these terms do not limit the rights those licenses give you.
+The program is installed together with Microsoft's .NET runtime. The license texts are in the "lisanslar" folder where the program is installed. That software is covered by its own licenses.
 
 5. Trademarks
 ASUS, Corsair, Logitech, MSI, NVIDIA, NZXT, Razer and the other names that appear in the program are trademarks of their owners; they are used only to identify compatible products. Raytopus Studio is not a product of these companies, is not affiliated with them and is not endorsed by them.
