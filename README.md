@@ -6,6 +6,8 @@ One Windows app for the RGB lighting, fans and settings of parts from different 
 
 [Download](https://github.com/Moryel/raytopus-studio/releases/latest) · [Türkçe](README.tr.md)
 
+💬 [Join the community on Discord](https://discord.gg/fpPaKMakrS)
+
 > [!WARNING]
 > This is an early version, tried on one PC so far. **Leave cooling control off for now:** changing fan, pump and graphics card limits has not been tried on real hardware. It is off by default, and while it is off Raytopus only watches.
 
