@@ -1,0 +1,70 @@
+<img src="images/logo.png" alt="Raytopus Studio" width="96">
+
+# Raytopus Studio
+
+One Windows app for the RGB lighting, fans and settings of parts from different brands. Your devices sit on one canvas the way they sit on your desk, and effects flow across all of them.
+
+[Download](https://github.com/Moryel/raytopus-studio/releases/latest) · [Türkçe](README.tr.md)
+
+![Studio](images/studio.png)
+
+## What it does
+
+- **Lighting:** layers, 20 effects, screen mirroring, audio and key reactions, per-key painting.
+- **Mouse and keyboard settings:** DPI and stages, polling rate, wheel, battery, depending on the model.
+- **Monitoring:** graphics card and liquid temperature, pump and fan speed.
+- **Cooling control:** off by default, see below.
+
+It is free, needs no account, shows no ads and sends nothing anywhere. It installs no kernel driver, so there is nothing of that kind for anti-cheat software to object to.
+
+## From MoodSync to Raytopus
+
+Raytopus Studio is the continuation of my earlier project, [MoodSync](https://github.com/Moryel/MoodSync). MoodSync was a small Python program that changed the lights with your focus and tiredness, and it needed OpenRGB to reach the devices.
+
+During development I went a different way. Instead of building only on OpenRGB, I wanted one app that talks to the devices itself, shows them where they sit on the desk and manages their settings too. So Raytopus became a Windows app of its own. MoodSync's focus and break features are not part of it; MoodSync is still there if you want those.
+
+## Devices
+
+| Device | What works | Tried on a real one |
+|---|---|---|
+| ASUS ROG Strix B550-F Gaming | Lighting and ARGB header | Yes. Fan control not yet |
+| Corsair K65 Plus Wireless | Lighting and volume knob over the cable, battery | Yes |
+| Corsair Lighting Node Core, QL120 | Lighting | Yes |
+| Corsair Lighting Node Pro | Lighting | No |
+| Corsair Vengeance RGB RT | Lighting while iCUE is open | See the note |
+| Logitech MX Master 4 | DPI, wheel, haptics, battery | No |
+| MSI RTX 4070 Ti Gaming X Trio | Temperature; lighting through OpenRGB | Yes. Fan and power limits not yet |
+| NZXT Kraken 2023 | Pump speed and liquid temperature | Yes. Changing them not yet |
+| NZXT Kraken Z, 2023 Elite, 2024 Plus, 2024 Elite RGB | Same as above | No |
+| Razer Basilisk V3 | Lighting, DPI, polling rate, wheel | Yes. Lighting only with Synapse open |
+| Razer Cynosa Chroma, Firefly V2 | Lighting | Yes, with Synapse open |
+
+Note: Corsair memory is controlled through iCUE and needs a Corsair file that is not in this download, so it does not work out of the box.
+
+Other Razer and Logitech models, ASUS motherboards and NVIDIA cards are recognized too, with whatever settings they report. If you have [OpenRGB](https://openrgb.org) installed, Raytopus can also use the devices it knows. OpenRGB is a separate program and is not included.
+
+If your device is missing or does something odd, please [report it](https://github.com/Moryel/raytopus-studio/issues/new?template=problem.yml).
+
+## Installing
+
+Windows 10 (2004 or later) or Windows 11, 64-bit. Download the setup file from [Releases](https://github.com/Moryel/raytopus-studio/releases/latest) and run it.
+
+The setup file is not digitally signed yet, so Windows may show "Windows protected your PC". The release page lists the file's SHA-256; you can compare it before you run the file:
+
+```powershell
+Get-FileHash .\RaytopusStudio-1.0.2-setup.exe
+```
+
+If Smart App Control is on, Windows blocks unsigned programs completely. Please don't turn it off for Raytopus; wait for a signed version.
+
+Close other lighting programs, or let Raytopus pause for them: two programs writing to the same device make it flicker.
+
+## Cooling control
+
+Fan, pump and graphics card limits are off until you turn them on. While off, your PC decides as before and Raytopus only watches. This part is new and **has not been tried on real fans and pumps yet**. If you turn it on, keep an eye on the temperatures.
+
+## Terms
+
+© 2026 Yüksel Özge. Free to use on your own computers; see [TERMS.txt](TERMS.txt). The source code is not published.
+
+Product and brand names belong to their owners and are used only to show compatibility. Raytopus Studio is not affiliated with them.

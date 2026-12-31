@@ -1,0 +1,20 @@
+﻿Raytopus Studio · Terms of use
+© 2026 Yüksel Özge. All rights reserved.
+
+1. Use
+You may install and use Raytopus Studio on your own computers. You may not sell it, rent it, or modify and redistribute it without written permission.
+
+2. Cooling control
+Control of fan and pump speed and of the graphics card's power and temperature limits is off by default; it works only if you turn it on. Low speeds can make the computer hotter. If you turn it on, it is up to you to decide whether the speeds you choose suit your hardware.
+
+3. Warranty
+The program is provided as is. To the extent permitted by law, no liability is accepted for damage arising from its use. Rights that the law gives you and that cannot be waived by contract are unaffected.
+
+4. Other software in the package
+The program is installed together with Microsoft's .NET runtime. By accepting these terms you also accept its license. The license texts are in the "lisanslar" folder where the program is installed. That software is covered by its own licenses; these terms do not limit the rights those licenses give you.
+
+5. Trademarks
+ASUS, Corsair, Logitech, MSI, NVIDIA, NZXT, Razer and the other names that appear in the program are trademarks of their owners; they are used only to identify compatible products. Raytopus Studio is not a product of these companies, is not affiliated with them and is not endorsed by them.
+
+6. Data
+Settings and logs stay on this computer, in the ".raytopus" folder in your user folder. Raytopus Studio does not send them anywhere.
