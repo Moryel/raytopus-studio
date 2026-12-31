@@ -6,61 +6,6 @@ using RaytopusStudio.Core.Timing;
 
 namespace RaytopusStudio.Core.Native;
 
-// Interface: özellik raporunun USB arayüzü (MI_xx); Zones LED sırasıyla
-public sealed record RazerModel(ushort Pid, string Name, DeviceType Type, int Interface, byte TransactionId, byte LedId, int Rows, int Cols, (string Name, int Leds)[] Zones)
-{
-    public int LedCount => Rows * Cols;
-
-    public static readonly RazerModel[] All =
-    {
-        new(0x022A, "Razer Cynosa Chroma", DeviceType.Keyboard, 2, 0x3F, 0x05, 6, 22, new[] { ("Keyboard", 132) }),
-        new(0x0C04, "Razer Firefly V2", DeviceType.Mousemat, 0, 0x3F, 0x00, 1, 19, new[] { ("LED Strip", 19) }),
-        new(0x0099, "Razer Basilisk V3", DeviceType.Mouse, 3, 0x1F, 0x00, 1, 11, new[] { ("Logo", 1), ("Scroll Wheel", 1), ("LED Strip", 9) }),
-    };
-
-    public static RazerModel? Find(ushort pid) => Array.Find(All, m => m.Pid == pid);
-
-    public RgbDevice Describe(string path)
-    {
-        var d = new RgbDevice
-        {
-            Backend = DeviceBackend.Native, BackendId = path, Location = path,
-            Name = Name, Vendor = "Razer", Type = Type, Description = T("Direct USB"),
-            ColorCount = LedCount,
-            LedNames = Type == DeviceType.Keyboard ? KeyboardNames() : StripNames(),
-            Modes = { new RgbMode { Name = "Direct", Flags = RgbMode.FlagHasPerLedColor, ColorMode = RgbMode.ColorsPerLed } },
-        };
-        if (Type == DeviceType.Keyboard)
-            d.Zones.Add(new RgbZone
-            {
-                Name = Zones[0].Name, Type = 2, LedCount = LedCount, LedsMin = LedCount, LedsMax = LedCount,
-                MatrixWidth = Cols, MatrixHeight = Rows, Matrix = Enumerable.Range(0, LedCount).Select(i => (uint)i).ToArray(),
-            });
-        else
-            foreach (var (name, leds) in Zones)
-                d.Zones.Add(new RgbZone { Name = name, Type = leds == 1 ? 0 : 1, LedCount = leds, LedsMin = leds, LedsMax = leds });
-        d.BuildLayout();
-        d.SaveBase();
-        return d;
-    }
-
-    string[] StripNames() => Zones.SelectMany(z => z.Leds == 1 ? new[] { z.Name } : Enumerable.Range(1, z.Leds).Select(i => $"{z.Name} LED {i}")).ToArray();
-
-    // 22 sütun, boş hücrede LED yok
-    static readonly string[][] FullSize =
-    {
-        new[] { "", "Escape", "", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "Print Screen", "Scroll Lock", "Pause/Break", "", "", "*Logo", "" },
-        new[] { "", "`", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "=", "Backspace", "Insert", "Home", "Page Up", "Num Lock", "Number Pad /", "Number Pad *", "Number Pad -" },
-        new[] { "", "Tab", "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "[", "]", "\\ (ANSI)", "Delete", "End", "Page Down", "Number Pad 7", "Number Pad 8", "Number Pad 9", "Number Pad +" },
-        new[] { "", "Caps Lock", "A", "S", "D", "F", "G", "H", "J", "K", "L", ";", "'", "# (ISO)", "Enter", "", "", "", "Number Pad 4", "Number Pad 5", "Number Pad 6", "" },
-        new[] { "", "Left Shift", "\\ (ISO)", "Z", "X", "C", "V", "B", "N", "M", ",", ".", "/", "", "Right Shift", "", "Up Arrow", "", "Number Pad 1", "Number Pad 2", "Number Pad 3", "Number Pad Enter" },
-        new[] { "", "Left Control", "Left Windows", "Left Alt", "", "", "", "Space", "", "", "", "Right Alt", "Right Fn", "Menu", "Right Control", "Left Arrow", "Down Arrow", "Right Arrow", "", "Number Pad 0", "Number Pad .", "" },
-    };
-
-    static string[] KeyboardNames() =>
-        FullSize.SelectMany(r => r).Select(n => n.Length == 0 ? "" : n[0] == '*' && n.Length > 1 ? n[1..] : "Key: " + n).ToArray();
-}
-
 // biri cevap beklerken öteki araya girerse cevap kaybolur
 public static class RazerBus
 {
@@ -76,6 +21,10 @@ public sealed class RazerLight : LightDriver
     readonly object _bus;
     readonly byte[] _buf = new byte[RazerHid.ReportSize + 1];
     readonly byte[] _args;
+    readonly Rgb[] _grid;
+    readonly int _data;
+    byte _tid;
+    bool _asked;
     Rgb[]? _last;
     string? _notice;
 
@@ -89,7 +38,10 @@ public sealed class RazerLight : LightDriver
         _port = port;
         _m = model;
         _bus = RazerBus.LockFor(port.Path);
-        _args = new byte[5 + model.Cols * 3];
+        _data = model.Command switch { RazerCommand.Extended => 5, RazerCommand.Standard => 4, _ => 2 };
+        _args = new byte[_data + model.Cols * 3];
+        _grid = new Rgb[model.Rows * model.Cols];
+        _tid = model.Ids[0];
     }
 
     public static RazerLight Open(string path, RazerModel m)
@@ -101,7 +53,7 @@ public sealed class RazerLight : LightDriver
 
     void Command(byte cls, byte cmd, byte size, ReadOnlySpan<byte> args)
     {
-        RazerHid.Build(_m.TransactionId, cls, cmd, size, args).CopyTo(_buf, 1);
+        RazerHid.Build(_tid, cls, cmd, size, args).CopyTo(_buf, 1);
         _buf[0] = 0;
         // önceki komut bitmemiş olabilir
         if (_port.Set(_buf)) return;
@@ -113,26 +65,42 @@ public sealed class RazerLight : LightDriver
     {
         _last = null;
         _notice = null;
+        _asked = _m.Tried;
         lock (_bus)
         {
+            int? stored = null;
+            foreach (byte id in _m.Ids)
+            {
+                _tid = id;
+                if ((stored = Brightness(Stored)) != null) break;
+            }
+            if (stored == null) _tid = _m.Ids[0];
             // kayıtlı parlaklık 0 ise yalnızca geçici olarak açılır
-            if (Brightness(Stored) != 0 || Brightness(Temporary) > 0) return;
-            Command(0x0F, 0x04, 0x03, stackalloc byte[] { Temporary, _m.LedId, 0xFF });
+            if (stored != 0 || Brightness(Temporary) > 0) return;
+            Command(Class, Extended ? (byte)0x04 : (byte)0x03, 0x03, stackalloc byte[] { Temporary, _m.LedId, 0xFF });
             if (Brightness(Temporary) > 0) return;
             _notice = T("The brightness stored in the product itself is 0. Raytopus tried to turn it on temporarily but the product did not confirm it. If it stays dark, raise the brightness once from its own keys or in Razer Synapse.");
         }
     }
 
+    bool Extended => _m.Command == RazerCommand.Extended;
+    byte Class => Extended ? (byte)0x0F : (byte)0x03;
+
     // 0-255; null: söylemiyor
     int? Brightness(byte where)
     {
-        Command(0x0F, 0x84, 0x03, stackalloc byte[] { where, _m.LedId, 0x00 });
+        byte read = Extended ? (byte)0x84 : (byte)0x83;
+        Command(Class, read, 0x03, stackalloc byte[] { where, _m.LedId, 0x00 });
+        return Answer(Class, read) is { } r && r[1] == (byte)RazerHid.Status.Ok ? r[11] : null;
+    }
+
+    byte[]? Answer(byte cls, byte cmd)
+    {
         for (int i = 0; i < 3; i++)
         {
             PreciseTimer.Sleep(8);
-            if (_port.Get(0) is not { Length: > 11 } r || r[7] != 0x0F || r[8] != 0x84) return null;
-            if (r[1] == (byte)RazerHid.Status.Ok) return r[11];
-            if (r[1] != (byte)RazerHid.Status.Busy) return null;
+            if (_port.Get(0) is not { Length: > 11 } r || r[7] != cls || r[8] != cmd) return null;
+            if (r[1] != (byte)RazerHid.Status.Busy) return r;
         }
         return null;
     }
@@ -140,29 +108,64 @@ public sealed class RazerLight : LightDriver
     public override void Send(ReadOnlySpan<Rgb> frame, bool full)
     {
         if (frame.Length != _m.LedCount) return;
+        for (int i = 0; i < frame.Length; i++) _grid[_m.Cells[i]] = frame[i];
         lock (_bus)
         {
             for (int r = 0; r < _m.Rows; r++)
             {
-                var row = frame.Slice(r * _m.Cols, _m.Cols);
+                var row = _grid.AsSpan(r * _m.Cols, _m.Cols);
                 if (!full && _last != null && row.SequenceEqual(_last.AsSpan(r * _m.Cols, _m.Cols))) continue;
-                Array.Clear(_args);
-                _args[2] = (byte)r;
-                _args[3] = 0;
-                _args[4] = (byte)(_m.Cols - 1);
-                for (int i = 0; i < row.Length; i++)
-                {
-                    _args[5 + i * 3] = row[i].R;
-                    _args[6 + i * 3] = row[i].G;
-                    _args[7 + i * 3] = row[i].B;
-                }
-                Command(0x0F, 0x03, (byte)_args.Length, _args);
+                Row(r, row);
                 PreciseTimer.Sleep(1);
             }
-            Command(0x0F, 0x02, 0x0C, stackalloc byte[] { 0x00, 0x00, 0x08 }); // özel kareyi göster, kaydetmeden
+            Show();
+            if (!_asked) Ask();
         }
-        (_last ??= new Rgb[frame.Length]).AsSpan().Clear();
-        frame.CopyTo(_last);
+        _last ??= new Rgb[_grid.Length];
+        _grid.CopyTo(_last, 0);
+    }
+
+    void Row(int r, ReadOnlySpan<Rgb> row)
+    {
+        byte last = (byte)(_m.Cols - 1);
+        ReadOnlySpan<byte> head = _m.Command switch
+        {
+            RazerCommand.Extended => [0, 0, (byte)r, 0, last],
+            RazerCommand.Standard => [0xFF, (byte)r, 0, last],
+            _ => [0, last],
+        };
+        head.CopyTo(_args);
+        for (int i = 0; i < row.Length; i++)
+        {
+            _args[_data + i * 3] = row[i].R;
+            _args[_data + 1 + i * 3] = row[i].G;
+            _args[_data + 2 + i * 3] = row[i].B;
+        }
+        switch (_m.Command)
+        {
+            case RazerCommand.Extended: Command(0x0F, 0x03, (byte)_args.Length, _args); break;
+            case RazerCommand.Standard: Command(0x03, 0x0B, (byte)_args.Length, _args); break;
+            default: Command(0x03, 0x0C, 0x32, _args); break;
+        }
+    }
+
+    // özel kareyi göster, kaydetmeden
+    void Show()
+    {
+        if (Extended) Command(0x0F, 0x02, 0x0C, stackalloc byte[] { 0x00, 0x00, 0x08 });
+        else Command(0x03, 0x0A, 0x02, stackalloc byte[] { 0x05, Temporary });
+    }
+
+    // gerçeğinde denenmemiş model komutu tanımıyorsa bırakılır
+    void Ask()
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            if (Answer(Class, Extended ? (byte)0x02 : (byte)0x0A) is not { } r || r[1] != (byte)RazerHid.Status.NotSupported) { _asked = true; return; }
+            if (i == 0) Show();
+        }
+        LightModels.Refuse(_m.UsbId);
+        throw new IOException(T("The product says it does not know this lighting command"));
     }
 
     public override void Dispose() => _port.Dispose();

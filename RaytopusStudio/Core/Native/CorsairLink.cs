@@ -18,7 +18,7 @@ public sealed class CorsairLink : IDisposable
     public const int AnsiLayout = 1, IsoLayout = 2;
 
     // LED başına R, G, B; veri bu iki baytla başlar
-    const byte LightHandle = 0x00, LightChannel = 0x22, LightData = 0x12;
+    const byte LightHandle = 0x00, LightChannel = 0x22, OlderChannel = 0x01, LightData = 0x12;
 
     readonly IReportPort _port;
     readonly byte _address;
@@ -89,9 +89,10 @@ public sealed class CorsairLink : IDisposable
     }
 
     // önceki programdan açık kalmışsa kapatıp yeniden dener
-    public void OpenLight()
+    public void OpenLight(bool older = false)
     {
         if (Ask(CmdOpen, LightHandle, LightChannel, 0)[2] == 0) return;
+        if (older && Ask(CmdOpen, LightHandle, OlderChannel, 0)[2] == 0) return;
         CloseLight();
         Must(Ask(CmdOpen, LightHandle, LightChannel, 0), T("opening the lighting channel"));
     }
@@ -121,6 +122,18 @@ public sealed class CorsairLink : IDisposable
             rgb.Slice(at, n).CopyTo(_buf.AsSpan(3));
             Must(Exchange(), T("sending color"));
         }
+    }
+
+    // başlıksız ve tek rapora sığan veri
+    public void WritePlanes(ReadOnlySpan<byte> data)
+    {
+        Array.Clear(_buf);
+        _buf[0] = _address;
+        _buf[1] = CmdWrite;
+        _buf[2] = LightHandle;
+        BinaryPrimitives.WriteInt32LittleEndian(_buf.AsSpan(3), data.Length);
+        data.CopyTo(_buf.AsSpan(7));
+        Must(Exchange(), T("sending color"));
     }
 
     // uzun süre renk gitmezse cihaz bilgisayarı unutuyor; false: uyuyor ya da kapalı

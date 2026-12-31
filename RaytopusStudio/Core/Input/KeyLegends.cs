@@ -7,7 +7,8 @@ namespace RaytopusStudio.Core.Input;
 // yazılar etkin Windows düzeninden, LED adları hep ABD düzeninden
 public static class KeyLegends
 {
-    public const string Up = "@up", Down = "@down", Left = "@left", Right = "@right", Back = "@back", Enter = "@enter", Menu = "@menu";
+    public const string Up = "@up", Down = "@down", Left = "@left", Right = "@right", Back = "@back", Enter = "@enter", Menu = "@menu",
+        Play = "@play", Next = "@next", Previous = "@previous", Stop = "@stop", Mute = "@mute", Quieter = "@quieter", Louder = "@louder";
 
     static readonly Dictionary<string, (string Cap, string Name)> Fixed = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -22,6 +23,8 @@ public static class KeyLegends
         ["Page Up"] = ("PgUp", "Page Up"), ["Page Down"] = ("PgDn", "Page Down"),
         ["Up Arrow"] = (Up, T("Up arrow")), ["Down Arrow"] = (Down, T("Down arrow")), ["Left Arrow"] = (Left, T("Left arrow")), ["Right Arrow"] = (Right, T("Right arrow")),
         ["Num Lock"] = ("Num", "Num Lock"), ["Number Pad Enter"] = ("Ent", T("Number pad Enter")),
+        ["Media Play/Pause"] = (Play, T("Play or pause")), ["Media Next"] = (Next, T("Next track")), ["Media Previous"] = (Previous, T("Previous track")), ["Media Stop"] = (Stop, T("Stop playing")),
+        ["Media Mute"] = (Mute, T("Mute")), ["Media Volume -"] = (Quieter, T("Volume down")), ["Media Volume +"] = (Louder, T("Volume up")),
     };
 
     [DllImport("user32")] static extern IntPtr GetKeyboardLayout(uint thread);

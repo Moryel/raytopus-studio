@@ -13,7 +13,7 @@ public static class About
     public static readonly string[] Thanks = { "OpenRGB", "openrazer", "ckb-next", "Solaar", "liquidctl", "OpenLinkHub", "LibreHardwareMonitor", "nvapi-rs" };
 
     public const string Site = "https://github.com/Moryel/raytopus-studio";
-    public const string Releases = Site + "/releases", Report = Site + "/issues/new?template=problem.yml";
+    public const string Releases = Site + "/releases", Report = Site + "/issues/new?template=problem.yml", MissingDevice = Site + "/discussions/1";
 
     public static string Licenses => Path.Combine(AppContext.BaseDirectory, "lisanslar");
 }

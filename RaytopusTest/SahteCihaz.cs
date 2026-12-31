@@ -40,6 +40,10 @@ sealed class SahteOzellik : IFeaturePort
     public byte Status = 2;
     public int FailNext;
     public bool Disposed;
+    // yalnızca bu işlem kimliğine cevap verir
+    public byte? OnlyId;
+    // ışık karesini tanımaz
+    public bool RefusesFrames;
 
     public bool Set(byte[] buf)
     {
@@ -57,9 +61,9 @@ sealed class SahteOzellik : IFeaturePort
     {
         // son komutun aynısını tamam durumuyla geri verir
         var r = (byte[])Sent[^1].Clone();
-        r[1] = BusyFor > 0 ? (byte)1 : Status;
+        r[1] = BusyFor > 0 ? (byte)1 : OnlyId is { } id && r[2] != id || RefusesFrames && (r[7], r[8]) is (0x0F, 0x02) or (0x03, 0x0A) ? (byte)5 : Status;
         if (BusyFor > 0) BusyFor--;
-        if (r[7] == 0x0F && r[8] == 0x84) r[11] = r[9] == 1 ? Brightness : Current;
+        if ((r[7], r[8]) is (0x0F, 0x84) or (0x03, 0x83)) r[11] = r[9] == 1 ? Brightness : Current;
         return r;
     }
 

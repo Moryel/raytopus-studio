@@ -149,6 +149,7 @@ public sealed class DeviceArt : FrameworkElement
         Zoom = 1;
         DrawBody();
         DrawLight();
+        if (_images?.Caps != null) _layers.Insert(_layers.IndexOf(_light) + 1, _caps);
     }
 
     protected override int VisualChildrenCount => _layers.Count;
@@ -215,6 +216,10 @@ public sealed class DeviceArt : FrameworkElement
 
     static readonly Brush CapFill = ImzaColors.Brush(Color.FromArgb(0x80, 0x22, 0x24, 0x29));
     static readonly Brush CapText = ImzaColors.Brush(Color.FromArgb(0xE6, 0xF2, 0xF3, 0xF5));
+    static readonly Brush CapPrint = ImzaColors.Brush(Color.FromArgb(0xD9, 0xC4, 0xC7, 0xCC));
+    static readonly Brush CapDark = ImzaColors.Brush(Color.FromRgb(0x26, 0x28, 0x2B));
+    static readonly Pen Bezel = Line(0x0C, 0x0D, 0x0F, 1.6);
+    static readonly Brush Lens = Glass();
     static readonly Typeface CapFace = new(new FontFamily("Segoe UI Variable Text, Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
 
     static readonly Dictionary<string, Geometry> Signs = new()
@@ -226,7 +231,21 @@ public sealed class DeviceArt : FrameworkElement
         [KeyLegends.Back] = Sign("M5,0 H-5 M-2.6,-2.4 L-5,0 L-2.6,2.4"),
         [KeyLegends.Enter] = Sign("M3.4,-3 V1 H-3.4 M-1,-1.4 L-3.4,1 L-1,3.4"),
         [KeyLegends.Menu] = Sign("M-2.6,-2.4 H2.6 M-2.6,0 H2.6 M-2.6,2.4 H2.6"),
+        [KeyLegends.Play] = Sign("M-3.6,-2.5 L.2,0 L-3.6,2.5 Z M2,-2.5 V2.5 M3.8,-2.5 V2.5"),
+        [KeyLegends.Next] = Sign("M-2.8,-2.5 L1.2,0 L-2.8,2.5 Z M2.8,-2.5 V2.5"),
+        [KeyLegends.Previous] = Sign("M2.8,-2.5 L-1.2,0 L2.8,2.5 Z M-2.8,-2.5 V2.5"),
+        [KeyLegends.Stop] = Sign("M-2.2,-2.2 H2.2 V2.2 H-2.2 Z"),
+        [KeyLegends.Mute] = Sign("M-4.4,-1.1 H-2.9 L-.7,-2.8 V2.8 L-2.9,1.1 H-4.4 Z M1.6,-1.4 L4.4,1.4 M4.4,-1.4 L1.6,1.4"),
+        [KeyLegends.Quieter] = Sign("M-4.4,-1.1 H-2.9 L-.7,-2.8 V2.8 L-2.9,1.1 H-4.4 Z M1.6,0 H4.4"),
+        [KeyLegends.Louder] = Sign("M-4.4,-1.1 H-2.9 L-.7,-2.8 V2.8 L-2.9,1.1 H-4.4 Z M1.6,0 H4.4 M3,-1.4 V1.4"),
     };
+
+    static Brush Glass()
+    {
+        var b = new LinearGradientBrush(Color.FromArgb(0x38, 0xFF, 0xFF, 0xFF), Color.FromArgb(0x30, 0, 0, 0), 90);
+        b.Freeze();
+        return b;
+    }
 
     static Geometry Sign(string d) { var g = Geometry.Parse(d); g.Freeze(); return g; }
 
@@ -238,37 +257,41 @@ public sealed class DeviceArt : FrameworkElement
             foreach (int i in _images?.DrawnLeds ?? Enumerable.Range(0, _brushes.Length))
             {
                 if (_geo.Leds[i] is not { } g) continue;
+                if (_images != null) dc.DrawGeometry(Bezel.Brush, Bezel, g);
                 dc.DrawGeometry(_brushes[i], null, g);
+                if (_images != null) dc.DrawGeometry(Lens, null, g);
                 if (_geo.Caps[i] is { } cap) dc.DrawGeometry(CapFill, null, cap);
             }
         }
-        if (_images == null) DrawCaps();
+        if (_images == null || _images.Caps != null) DrawCaps();
     }
 
     void DrawCaps()
     {
         using var dc = _caps.RenderOpen();
+        if (_images?.Caps is { } caps) { foreach (var c in caps) DrawCap(dc, c); return; }
         var d = _geo.Device;
-        var sign = new Pen(CapText, .95) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
         for (int i = 0; i < _brushes.Length && i < d.LedNames.Length; i++)
+            if (_geo.Leds[i] != null && d.LedShapes[i].IsKey) DrawCap(dc, new(d.LedNames[i], d.LocalPoints[i].X, d.LocalPoints[i].Y, d.LedShapes[i].W, d.LedShapes[i].Form == LedForm.Path, false));
+    }
+
+    void DrawCap(DrawingContext dc, KeyCap c)
+    {
+        if (c.Name.Length == 0 || KeyLegends.Cap(c.Name) is not { Length: > 0 } cap) return;
+        // resimdeki tuşun üst yüzü daha küçük ve biraz yukarıda
+        var (ink, scale, up) = _images == null ? (CapText, 1.0, 0.0) : (c.Dark ? CapDark : CapPrint, .78, .8);
+        double x = c.X * ArtGeometry.Cell + (c.IsoEnter ? ArtGeometry.Cell / 8 : 0), y = c.Y * ArtGeometry.Cell - up;
+        if (Signs.TryGetValue(cap, out var g))
         {
-            if (_geo.Leds[i] == null || !d.LedShapes[i].IsKey || d.LedNames[i].Length == 0) continue;
-            string cap = KeyLegends.Cap(d.LedNames[i]);
-            if (cap.Length == 0) continue;
-            double x = d.LocalPoints[i].X * ArtGeometry.Cell, y = d.LocalPoints[i].Y * ArtGeometry.Cell;
-            if (d.LedShapes[i].Form == LedForm.Path) x += ArtGeometry.Cell / 8; // ters L Enter
-            if (Signs.TryGetValue(cap, out var g))
-            {
-                dc.PushTransform(new TranslateTransform(x, y));
-                dc.DrawGeometry(null, sign, g);
-                dc.Pop();
-                continue;
-            }
-            double room = d.LedShapes[i].W * ArtGeometry.Cell - 3, size = cap.Length == 1 ? 7.2 : 5.4;
-            var text = new FormattedText(cap, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, CapFace, size, CapText, 1);
-            if (text.Width > room) { size *= room / text.Width; text.SetFontSize(size); }
-            dc.DrawText(text, new Point(x - text.Width / 2, y - text.Height / 2));
+            dc.PushTransform(new MatrixTransform(scale, 0, 0, scale, x, y));
+            dc.DrawGeometry(null, new Pen(ink, .95) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round }, g);
+            dc.Pop();
+            return;
         }
+        double room = c.W * ArtGeometry.Cell - 3 - 4 * up, size = (cap.Length == 1 ? 7.2 : 5.4) * scale;
+        var text = new FormattedText(cap, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, CapFace, size, ink, 1);
+        if (text.Width > room) text.SetFontSize(size * room / text.Width);
+        dc.DrawText(text, new Point(x - text.Width / 2, y - text.Height / 2));
     }
 
     public bool ShowCaps

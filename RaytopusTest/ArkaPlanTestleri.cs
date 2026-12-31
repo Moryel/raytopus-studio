@@ -21,7 +21,7 @@ static class ArkaPlanTestleri
     }
 
     const string Exe = @"C:\Program Files\OpenRGB\OpenRGB.exe";
-    static readonly EngineTarget Klavye = new("1532:0228", "Razer BlackWidow Elite", DeviceType.Keyboard), Fare = new("1038:1234", "SteelSeries Fare", DeviceType.Mouse);
+    static readonly EngineTarget Klavye = new("1532:0211", "Razer BlackWidow Chroma Overwatch", DeviceType.Keyboard), Fare = new("1038:1234", "SteelSeries Fare", DeviceType.Mouse);
     static readonly EngineOff Kapali = Off();
     static EngineOff Off(params string[] brands) => new(new HashSet<string> { "Razer Cynosa Chroma" }, brands.ToHashSet());
 
@@ -50,7 +50,7 @@ static class ArkaPlanTestleri
             E = new OpenRgbEngine
             {
                 Mode = mode, BasePort = 46743, FindExe = _ => Installed, QueryService = () => Service, IsOtherRunning = _ => Other, Clock = () => Now,
-                ReadNames = _ => new[] { "Razer Blackwidow Elite", "Razer Cynosa Chroma", "Corsair M65", "ENE SMBus DRAM" }, IsElevated = () => Elevated,
+                ReadNames = _ => new[] { "Razer Blackwidow Chroma Overwatch", "Razer Cynosa Chroma", "Corsair M65", "ENE SMBus DRAM" }, IsElevated = () => Elevated,
                 Launch = (exe, args) =>
                 {
                     if (LaunchFails) throw new IOException("dosya bozuk");
@@ -219,7 +219,7 @@ static class ArkaPlanTestleri
     {
         UsbDeviceInfo U(string id, string vendor, string product, DeviceType? kind = null) => new(id[..4], id[5..], vendor, product, "USB\\x") { Kind = kind };
         var mine = new[] { U("1532:022A", "Razer", "Razer Cynosa Chroma"), U("1B1C:0C1A", "Corsair", "Lighting Node CORE"), U("0B05:1939", "ASUS", "AURA LED Controller"), U("1B1C:2B07", "Corsair", "K65 PLUS Wireless Receiver") };
-        var elite = U("1532:0228", "Razer", "Razer BlackWidow Elite");
+        var elite = U("1532:0211", "Razer", "Razer BlackWidow Chroma Overwatch");
         var m65 = U("1B1C:1B2E", "Corsair", "Corsair M65");
         var gpu = new InternalPart(DeviceType.Gpu, "MSI GeForce RTX 4070 Ti", "ekran kartı", "OpenRGB", Id: "10DE:2782:1462:5132");
         var ram = new InternalPart(DeviceType.Dram, "G.Skill Trident Z RGB", "2 modül", "OpenRGB", 2);
@@ -228,13 +228,13 @@ static class ArkaPlanTestleri
         string Ids(IEnumerable<UsbDeviceInfo> usb, IReadOnlySet<string> apps, params InternalPart[] parts) =>
             string.Join(" ", OpenRgbEngine.Targets(usb, parts, apps).Where(t => t != EngineTarget.Computer).Select(t => t.Id));
         Check(Ids(mine, none, ram) == "", "Arka plan: Raytopus'un kendi sürdüğü modeller ve bellek için OpenRGB'ye sorulmuyor");
-        Check(Ids(mine.Append(elite).Append(m65), none, gpu) == "1532:0228 1B1C:1B2E 10DE:2782:1462:5132", "Arka plan: sürücüsü olmayan USB ürünleri ve ekran kartı soruluyor");
-        Check(Ids(new[] { elite, m65 }, new HashSet<string> { "iCUE", "Razer Synapse" }) == "1532:0228",
+        Check(Ids(mine.Append(elite).Append(m65), none, gpu) == "1532:0211 1B1C:1B2E 10DE:2782:1462:5132", "Arka plan: sürücüsü olmayan USB ürünleri ve ekran kartı soruluyor");
+        Check(Ids(new[] { elite, m65 }, new HashSet<string> { "iCUE", "Razer Synapse" }) == "1532:0211",
             "Arka plan: iCUE açıkken Corsair sorulmuyor; Synapse açıkken Razer sorulur (renkler Chroma'dan gider)");
 
         var off = OpenRgbEngine.OffFor(mine.Append(m65), new[] { gpu }, none);
         Check(off.Covers("Razer Cynosa Chroma") && off.Covers("Corsair Lighting Node Core") && off.Covers("ASUS Aura Motherboard") && off.Covers("Corsair Slipstream Wireless Receiver SW")
-              && !off.Covers("Razer Blackwidow Elite") && !off.Covers("Corsair M65") && !off.Covers("ASUS ROG Gladius II"), "Arka plan: OpenRGB, Raytopus'un sürdüğü cihazlara dokunmuyor");
+              && !off.Covers("Razer Blackwidow Chroma Overwatch") && !off.Covers("Corsair M65") && !off.Covers("ASUS ROG Gladius II"), "Arka plan: OpenRGB, Raytopus'un sürdüğü cihazlara dokunmuyor");
         Check(off.Covers("ENE SMBus DRAM") && off.Covers("Corsair Vengeance RGB DRAM") && off.Covers("MSI-RGB") && !off.Covers("MSI GeForce RTX 4070 Ti Gaming X Trio"),
             "Arka plan: çekirdek sürücüsü isteyen algılayıcılar kapalı, ekran kartınınki açık");
         UsbDeviceInfo bolt = U("046D:C548", "Logitech", "USB Receiver"), lightspeed = U("046D:C547", "Logitech", "USB Receiver");
@@ -245,12 +245,12 @@ static class ArkaPlanTestleri
         var board = OpenRgbEngine.OffFor(new[] { elite }, Array.Empty<InternalPart>(), none);
         Check(!board.Covers("ASUS Aura Motherboard"), "Arka plan: tanınmayan bir ASUS anakartı OpenRGB'ye bırakılıyor");
         var icue = OpenRgbEngine.OffFor(new[] { elite, m65 }, new[] { gpu }, new HashSet<string> { "iCUE", "MSI Center" });
-        Check(icue.Covers("Corsair M65") && icue.Covers("MSI GeForce RTX 4070 Ti Gaming X Trio") && !icue.Covers("Razer Blackwidow Elite") && icue.Signature != board.Signature,
+        Check(icue.Covers("Corsair M65") && icue.Covers("MSI GeForce RTX 4070 Ti Gaming X Trio") && !icue.Covers("Razer Blackwidow Chroma Overwatch") && icue.Signature != board.Signature,
             "Arka plan: üretici programı açık olan markanın bütün algılayıcıları kapanıyor");
 
-        var names = new[] { "Razer Blackwidow Elite", "Razer Viper", "Razer DeathAdder V2", "MSI GeForce RTX 4070 Ti Gaming X Trio", "NZXT Kraken 2024 ELITE Series RGB", "Lenovo" };
+        var names = new[] { "Razer Blackwidow Chroma Overwatch", "Razer Viper", "Razer DeathAdder V2", "MSI GeForce RTX 4070 Ti Gaming X Trio", "NZXT Kraken 2024 ELITE Series RGB", "Lenovo" };
         string? Match(string p) => OpenRgbInstall.Match(names, p);
-        Check(Match("Razer BlackWidow Elite") == names[0] && Match("Razer DeathAdder V2 Gaming Mouse") == names[2] && Match("MSI RTX 4070 Ti Gaming X Trio") == names[3] && Match("NZXT Kraken 2024 Elite RGB") == names[4],
+        Check(Match("Razer BlackWidow Chroma Overwatch") == names[0] && Match("Razer DeathAdder V2 Gaming Mouse") == names[2] && Match("MSI RTX 4070 Ti Gaming X Trio") == names[3] && Match("NZXT Kraken 2024 Elite RGB") == names[4],
             "Arka plan: ürün, kurulu OpenRGB'nin listesinde farklı yazılışıyla bulunuyor");
         Check(Match("Razer Cynosa Chroma") == null && Match("Lenovo USB Receiver") == null && Match("USB Receiver") == null && Match("") == null, "Arka plan: benzemeyen ad listede varmış gibi gösterilmiyor");
         Check(OpenRgbEngine.Finds(new[] { Bulunan(Klavye) }, Klavye) && !OpenRgbEngine.Finds(new[] { Bulunan(Klavye) }, Fare)
@@ -279,7 +279,7 @@ static class ArkaPlanTestleri
         var d = new Duzen();
         d.Turn(Klavye);
         var written = OpenRgbInstall.ReadConfig(OpenRgbEngine.ConfigPath);
-        Check(written != null && (bool)written["Detectors"]!["detectors"]!["Razer Blackwidow Elite"]! && OpenRgbEngine.ConfigPath.StartsWith(AppPaths.Data), "Arka plan ayarı: Raytopus'un kendi klasörüne yazılıyor");
+        Check(written != null && (bool)written["Detectors"]!["detectors"]!["Razer Blackwidow Chroma Overwatch"]! && OpenRgbEngine.ConfigPath.StartsWith(AppPaths.Data), "Arka plan ayarı: Raytopus'un kendi klasörüne yazılıyor");
         Check(OpenRgbInstall.Detectors(written!).Contains("Corsair M65") && OpenRgbInstall.ReadConfig(@"C:\yok.json") == null, "Arka plan ayarı: ürün listesi ayar dosyasından okunuyor");
         var here = OpenRgbInstall.Names(OpenRgbInstall.FindExe(null));
         Console.WriteLine($"  Bu makinede: {OpenRgbInstall.FindExe(null) ?? "OpenRGB yok"} · tanıdığı ürün: {here.Count}");
@@ -315,7 +315,7 @@ static class ArkaPlanTestleri
 
     sealed class Kurulum
     {
-        public readonly List<SahteOpenRgb> Servers = new();
+        public volatile SahteOpenRgb[] Servers = Array.Empty<SahteOpenRgb>();
         public readonly OpenRgbEngine Engine;
         public volatile byte[][] Devices;
         public volatile bool Other, Launching;
@@ -328,36 +328,36 @@ static class ArkaPlanTestleri
             Engine = new OpenRgbEngine
             {
                 Mode = EngineMode.On, BasePort = port, SettleMs = 1500, IdleMs = 500, RetryMs = 300, SilentMs = 8000,
-                FindExe = _ => Exe, QueryService = () => ServiceState.None, IsOtherRunning = _ => Other, ReadNames = _ => new[] { "Razer Blackwidow Elite" }, IsElevated = () => false,
+                FindExe = _ => Exe, QueryService = () => ServiceState.None, IsOtherRunning = _ => Other, ReadNames = _ => new[] { "Razer Blackwidow Chroma Overwatch" }, IsElevated = () => false,
                 Launch = (_, args) =>
                 {
                     Launching = true;
                     Thread.Sleep(LaunchMs);
                     var s = new SahteOpenRgb(int.Parse(args[4]), Devices);
-                    lock (Servers) Servers.Add(s);
+                    Servers = Servers.Append(s).ToArray();
                     return s;
                 },
             };
         }
     }
 
-    static readonly UsbDeviceInfo Elite = new("1532", "0228", "Razer", "Razer BlackWidow Elite", "USB\\x");
-    static byte[] EliteData => SahteOpenRgb.Device("Razer Blackwidow Elite", "Razer", "1532:0228");
+    static readonly UsbDeviceInfo Overwatch = new("1532", "0211", "Razer", "Razer BlackWidow Chroma Overwatch", "USB\\x");
+    static byte[] KlavyeVerisi => SahteOpenRgb.Device("Razer Blackwidow Chroma Overwatch", "Razer", "1532:0211");
 
     static async Task TakilanUrun(Dispatcher ui, Action<bool, string> Check)
     {
-        var k = new Kurulum(47100, EliteData);
+        var k = new Kurulum(47100, KlavyeVerisi);
         using var s = new YoneticiTestleri.Sahne(ui, k.Engine);
         k.Engine.Load(new Dictionary<string, int> { [EngineTarget.Computer.Id] = OpenRgbEngine.MaxMisses }, OpenRgbInstall.Stamp(Exe));
         s.M.Start(autoConnect: true);
         await Bekle.UntilAsync(() => s.M.HasScanned, 4000);
         await Task.Delay(300);
-        Check(k.Servers.Count == 0 && Row(s).Text == "gerekmiyor", "Arka plan + yönetici: gerekmeyince açılmıyor ve durumda \"gerekmiyor\" yazıyor");
-        s.Usb = new[] { Elite };
+        Check(k.Servers.Length == 0 && Row(s).Text == "gerekmiyor", "Arka plan + yönetici: gerekmeyince açılmıyor ve durumda \"gerekmiyor\" yazıyor");
+        s.Usb = new[] { Overwatch };
         s.M.NotifyHardwareChanged();
-        Check(await Bekle.UntilAsync(() => k.Servers.Count == 1 && k.Last.Shown() == s.Color, 9000), "Arka plan + yönetici: takılan BlackWidow Elite kendiliğinden tanınıp sürülüyor");
+        Check(await Bekle.UntilAsync(() => k.Servers.Length == 1 && k.Last.Shown() == s.Color, 9000), "Arka plan + yönetici: takılan BlackWidow Chroma Overwatch kendiliğinden tanınıp sürülüyor");
         var d = s.M.Devices.Single();
-        Check(d is { Name: "Razer Blackwidow Elite", UsbId: "1532:0228", Type: DeviceType.Keyboard } && Row(s) is { Level: StatusLevel.Ok } r && r.Text.StartsWith("arka planda çalışıyor · 1 cihaz"),
+        Check(d is { Name: "Razer Blackwidow Chroma Overwatch", UsbId: "1532:0211", Type: DeviceType.Keyboard } && Row(s) is { Level: StatusLevel.Ok } r && r.Text.StartsWith("arka planda çalışıyor · 1 cihaz"),
             $"Arka plan + yönetici: ürün listede ve durum doğru ({Row(s).Text})");
         s.Usb = Array.Empty<UsbDeviceInfo>();
         k.Last.SetDevices();
@@ -370,7 +370,7 @@ static class ArkaPlanTestleri
         var k = new Kurulum(47700, SahteOpenRgb.Gpu());
         using var s = new YoneticiTestleri.Sahne(ui, k.Engine) { Parts = new[] { new InternalPart(DeviceType.Gpu, "MSI GeForce RTX 4070 Ti", "ekran kartı", "OpenRGB", Id: "10DE:2782:1462:5132") } };
         s.M.Start(true);
-        Check(await Bekle.UntilAsync(() => k.Servers.Count == 1 && k.Last.Shown() == s.Color, 9000) && k.Last.Mode() == 1, "Arka plan + yönetici: ekran kartının ışığı kendiliğinden sürülüyor");
+        Check(await Bekle.UntilAsync(() => k.Servers.Length == 1 && k.Last.Shown() == s.Color, 9000) && k.Last.Mode() == 1, "Arka plan + yönetici: ekran kartının ışığı kendiliğinden sürülüyor");
         s.M.Shutdown(ExitBehavior.Restore);
         Check(k.Last.Mode() == 1 && k.Last.Shown() == s.Color && k.Last.Killed, "Arka plan + yönetici: eski modu okunamayan ekran kartı çıkışta karartılmıyor");
     }
@@ -379,26 +379,26 @@ static class ArkaPlanTestleri
 
     static async Task Cokme(Dispatcher ui, Action<bool, string> Check)
     {
-        var k = new Kurulum(47200, EliteData);
-        using var s = new YoneticiTestleri.Sahne(ui, k.Engine) { Usb = new[] { Elite } };
+        var k = new Kurulum(47200, KlavyeVerisi);
+        using var s = new YoneticiTestleri.Sahne(ui, k.Engine) { Usb = new[] { Overwatch } };
         s.M.Start(true);
-        await Bekle.UntilAsync(() => k.Servers.Count == 1 && k.Last.Shown() == s.Color, 9000);
+        await Bekle.UntilAsync(() => k.Servers.Length == 1 && k.Last.Shown() == s.Color, 9000);
         k.Last.Crash();
         Check(await Bekle.UntilAsync(() => s.M.Devices.Count == 0, 3000), "Arka plan + yönetici: program çökünce cihaz sürülüyormuş gibi görünmüyor");
         s.Color = new Rgb(90, 20, 10);
-        Check(await Bekle.UntilAsync(() => k.Servers.Count == 2 && k.Last.Shown() == s.Color, 12000), "Arka plan + yönetici: çöken program yeniden açılıyor, ışık geri geliyor");
+        Check(await Bekle.UntilAsync(() => k.Servers.Length == 2 && k.Last.Shown() == s.Color, 12000), "Arka plan + yönetici: çöken program yeniden açılıyor, ışık geri geliyor");
         s.M.Shutdown(ExitBehavior.Restore);
         Check(k.Last.Killed && k.Last.Mode() == 1, "Arka plan + yönetici: çıkışta cihaz önce eski moduna dönüyor, sonra program kapanıyor");
     }
 
     static async Task KendiOpenRgb(Dispatcher ui, Action<bool, string> Check)
     {
-        var k = new Kurulum(47300, EliteData);
-        using var s = new YoneticiTestleri.Sahne(ui, k.Engine) { Usb = new[] { Elite } };
+        var k = new Kurulum(47300, KlavyeVerisi);
+        using var s = new YoneticiTestleri.Sahne(ui, k.Engine) { Usb = new[] { Overwatch } };
         s.M.Port = 47390;
         s.M.Start(true);
-        await Bekle.UntilAsync(() => k.Servers.Count == 1 && k.Last.Shown() == s.Color, 9000);
-        var own = new SahteOpenRgb(47390, EliteData, SahteOpenRgb.Device("Fan", "ASUS", "0B05:18A3"));
+        await Bekle.UntilAsync(() => k.Servers.Length == 1 && k.Last.Shown() == s.Color, 9000);
+        var own = new SahteOpenRgb(47390, KlavyeVerisi, SahteOpenRgb.Device("Fan", "ASUS", "0B05:18A3"));
         k.Other = true;
         s.Apps = new HashSet<string> { "OpenRGB" };
         Check(await Bekle.UntilAsync(() => own.Shown() == s.Color && k.Last.Killed, 12000) && s.M.Devices.Count == 2, "Arka plan + yönetici: kullanıcı OpenRGB'yi açınca Raytopus onunkine geçiyor");
@@ -409,39 +409,39 @@ static class ArkaPlanTestleri
 
     static async Task Uyku(Dispatcher ui, Action<bool, string> Check)
     {
-        var k = new Kurulum(47400, EliteData);
-        using var s = new YoneticiTestleri.Sahne(ui, k.Engine) { Usb = new[] { Elite } };
+        var k = new Kurulum(47400, KlavyeVerisi);
+        using var s = new YoneticiTestleri.Sahne(ui, k.Engine) { Usb = new[] { Overwatch } };
         s.M.Start(true);
-        await Bekle.UntilAsync(() => k.Servers.Count == 1 && k.Last.Shown() == s.Color, 9000);
+        await Bekle.UntilAsync(() => k.Servers.Length == 1 && k.Last.Shown() == s.Color, 9000);
         s.M.Suspend(PauseReason.Sleep, dark: true);
         Check(await Bekle.UntilAsync(() => k.Last.Shown() == Rgb.Black, 1000), "Arka plan + yönetici: uykuda ışık kararıyor");
         s.M.Resume(PauseReason.Sleep);
-        Check(await Bekle.UntilAsync(() => k.Servers.Count == 2 && k.Servers[0].Killed && k.Last.Shown() == s.Color, 12000), "Arka plan + yönetici: uyanınca program yeniden açılıp ışığı getiriyor");
+        Check(await Bekle.UntilAsync(() => k.Servers.Length == 2 && k.Servers[0].Killed && k.Last.Shown() == s.Color, 12000), "Arka plan + yönetici: uyanınca program yeniden açılıp ışığı getiriyor");
     }
 
     static async Task KapatAc(Dispatcher ui, Action<bool, string> Check)
     {
-        var k = new Kurulum(47500, EliteData);
-        using var s = new YoneticiTestleri.Sahne(ui, k.Engine) { Usb = new[] { Elite } };
+        var k = new Kurulum(47500, KlavyeVerisi);
+        using var s = new YoneticiTestleri.Sahne(ui, k.Engine) { Usb = new[] { Overwatch } };
         s.M.Start(true);
-        await Bekle.UntilAsync(() => k.Servers.Count == 1 && k.Last.Shown() == s.Color, 9000);
+        await Bekle.UntilAsync(() => k.Servers.Length == 1 && k.Last.Shown() == s.Color, 9000);
         s.M.SetEngineMode(EngineMode.Off);
         // 3 sn'den kısa: ayar sonraki denetim turunu beklememeli
         Check(await Bekle.UntilAsync(() => k.Last.Killed && s.M.Devices.Count == 0 && Row(s) is { Level: StatusLevel.Idle } r && r.Text.Contains("Ayarlar"), 2500) && k.Last.Mode() == 1,
             "Arka plan + yönetici: ayar kapatılınca cihaz kendi moduna dönüp bırakılıyor");
-        Check(s.M.WhyDark(Elite) is { Kind: CoverageKind.Unsupported } why && why.Detail.Contains("kullanımı kapalı"), "Arka plan + yönetici: ürünün ışığının neden yanmadığı söyleniyor");
+        Check(s.M.WhyDark(Overwatch) is { Kind: CoverageKind.Unsupported } why && why.Detail.Contains("kullanımı kapalı"), "Arka plan + yönetici: ürünün ışığının neden yanmadığı söyleniyor");
         s.M.SetEngineMode(EngineMode.On);
-        Check(await Bekle.UntilAsync(() => k.Servers.Count == 2 && k.Last.Shown() == s.Color, 9000), "Arka plan + yönetici: ayar açılınca ışık hemen geliyor");
+        Check(await Bekle.UntilAsync(() => k.Servers.Length == 2 && k.Last.Shown() == s.Color, 9000), "Arka plan + yönetici: ayar açılınca ışık hemen geliyor");
     }
 
     static async Task AcilirkenKapat(Dispatcher ui, Action<bool, string> Check)
     {
-        var k = new Kurulum(47800, EliteData) { LaunchMs = 400 };
-        using var s = new YoneticiTestleri.Sahne(ui, k.Engine) { Usb = new[] { Elite } };
+        var k = new Kurulum(47800, KlavyeVerisi) { LaunchMs = 400 };
+        using var s = new YoneticiTestleri.Sahne(ui, k.Engine) { Usb = new[] { Overwatch } };
         s.M.Start(true);
         bool opening = await Bekle.UntilAsync(() => k.Launching, 9000);
         s.M.SetEngineMode(EngineMode.Off);
-        Check(opening && await Bekle.UntilAsync(() => k.Servers.Count == 1 && k.Last.Killed && Row(s).Text.Contains("Ayarlar"), 1800) && s.M.Devices.Count == 0,
+        Check(opening && await Bekle.UntilAsync(() => k.Servers.Length == 1 && k.Last.Killed && Row(s).Text.Contains("Ayarlar"), 1800) && s.M.Devices.Count == 0,
             "Arka plan + yönetici: program açılırken ayar kapatılırsa hemen vazgeçiliyor");
     }
 
@@ -451,9 +451,9 @@ static class ArkaPlanTestleri
         var office = new UsbDeviceInfo("413C", "2113", UsbScanner.UnknownVendor, "USB Keyboard", "USB\\y") { Kind = DeviceType.Keyboard };
         using var s = new YoneticiTestleri.Sahne(ui, k.Engine) { Usb = new[] { office, new("1038", "1234", "SteelSeries", "Mystery Mouse", "USB\\z") } };
         s.M.Start(true);
-        Check(await Bekle.UntilAsync(() => k.Servers.Count == 1 && k.Last.Killed, 15000), "Arka plan + yönetici: hiçbir ürünü tanımıyorsa program kapanıyor");
+        Check(await Bekle.UntilAsync(() => k.Servers.Length == 1 && k.Last.Killed, 15000), "Arka plan + yönetici: hiçbir ürünü tanımıyorsa program kapanıyor");
         await Task.Delay(3500);
-        Check(k.Servers.Count == 1 && s.M.WhyDark(s.Usb[1]) is { Kind: CoverageKind.Unsupported } a && a.Detail.Contains("OpenRGB de tanımıyor") && s.M.WhyDark(office).Kind == CoverageKind.NoLighting,
+        Check(k.Servers.Length == 1 && s.M.WhyDark(s.Usb[1]) is { Kind: CoverageKind.Unsupported } a && a.Detail.Contains("OpenRGB de tanımıyor") && s.M.WhyDark(office).Kind == CoverageKind.NoLighting,
             "Arka plan + yönetici: yeniden açılmıyor; tanınmayan ışıklı marka ile sıradan ofis klavyesi ayırt ediliyor");
     }
 }

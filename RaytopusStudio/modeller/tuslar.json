@@ -1,0 +1,14 @@
+{
+  // tuşun klavyedeki numarası (HID kullanım kodu)
+  "A": "04", "B": "05", "C": "06", "D": "07", "E": "08", "F": "09", "G": "0A", "H": "0B", "I": "0C", "J": "0D",
+  "K": "0E", "L": "0F", "M": "10", "N": "11", "O": "12", "P": "13", "Q": "14", "R": "15", "S": "16", "T": "17",
+  "U": "18", "V": "19", "W": "1A", "X": "1B", "Y": "1C", "Z": "1D", "1": "1E", "2": "1F", "3": "20", "4": "21",
+  "5": "22", "6": "23", "7": "24", "8": "25", "9": "26", "0": "27", "Enter": "28", "Escape": "29", "Backspace": "2A", "Tab": "2B",
+  "Space": "2C", "-": "2D", "=": "2E", "[": "2F", "]": "30", "\\ (ANSI)": "31", "# (ISO)": "32", ";": "33", "'": "34", "`": "35",
+  ",": "36", ".": "37", "/": "38", "Caps Lock": "39", "F1": "3A", "F2": "3B", "F3": "3C", "F4": "3D", "F5": "3E", "F6": "3F",
+  "F7": "40", "F8": "41", "F9": "42", "F10": "43", "F11": "44", "F12": "45", "Print Screen": "46", "Scroll Lock": "47", "Pause/Break": "48", "Insert": "49",
+  "Home": "4A", "Page Up": "4B", "Delete": "4C", "End": "4D", "Page Down": "4E", "Right Arrow": "4F", "Left Arrow": "50", "Down Arrow": "51", "Up Arrow": "52", "Num Lock": "53",
+  "Number Pad /": "54", "Number Pad *": "55", "Number Pad -": "56", "Number Pad +": "57", "Number Pad Enter": "58", "Number Pad 1": "59", "Number Pad 2": "5A", "Number Pad 3": "5B", "Number Pad 4": "5C", "Number Pad 5": "5D",
+  "Number Pad 6": "5E", "Number Pad 7": "5F", "Number Pad 8": "60", "Number Pad 9": "61", "Number Pad 0": "62", "Number Pad .": "63", "\\ (ISO)": "64", "Menu": "65", "Left Control": "E0", "Left Shift": "E1",
+  "Left Alt": "E2", "Left Windows": "E3", "Right Control": "E4", "Right Shift": "E5", "Right Alt": "E6", "Right Windows": "E7"
+}

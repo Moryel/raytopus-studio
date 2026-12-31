@@ -27,7 +27,10 @@ public static class Dialogs
         return ok == true ? box.Text.Trim() : null;
     }
 
-    static bool? Show(Window? owner, string title, UIElement content, string okText, string cancelText, bool danger, TextBox? focus)
+    public static bool Custom(Window? owner, string title, UIElement content, string okText, double width) =>
+        Answer ?? Show(owner, title, content, okText, T("Close"), false, focus: null, width) == true;
+
+    static bool? Show(Window? owner, string title, UIElement content, string okText, string cancelText, bool danger, TextBox? focus, double width = 460)
     {
         var okButton = new Button
         {
@@ -54,7 +57,7 @@ public static class Dialogs
         };
         var w = new Window
         {
-            Owner = owner is { IsVisible: true } ? owner : null, Title = title, Width = 460, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
+            Owner = owner is { IsVisible: true } ? owner : null, Title = title, Width = width, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
             WindowStyle = WindowStyle.None, AllowsTransparency = true, Background = Brushes.Transparent, ShowInTaskbar = owner is not { IsVisible: true },
             WindowStartupLocation = owner is { IsVisible: true } ? WindowStartupLocation.CenterOwner : WindowStartupLocation.CenterScreen,
             Foreground = Res("Text"), FontFamily = (FontFamily)Application.Current.FindResource("Mono"), FontSize = 13, Content = card,

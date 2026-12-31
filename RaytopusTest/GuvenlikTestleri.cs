@@ -37,9 +37,35 @@ static class GuvenlikTestleri
             Replies(Check);
             Logs(Check);
             Programs(Check);
+            Report(Check);
             await Server(Check);
         }
         finally { try { Directory.Delete(Folder, recursive: true); } catch (IOException) { } }
+    }
+
+    static void Report(Action<bool, string> Check)
+    {
+        string dirty = DeviceReport.Clean("Razer", "Razer\r\n```\u202E [x](http://a) @moryel <b>" + new string('A', 500));
+        Check(dirty.Length == 80 && dirty.StartsWith("Razer x(http://a) moryel bA") && !dirty.Any(char.IsControl), "Cihaz raporu: cihazın bildirdiği ad metnin biçimini bozamıyor, uzunluğu sınırlı");
+        Check(DeviceReport.Clean("Corsair", "K65 PLUS") == "Corsair K65 PLUS" && DeviceReport.Clean(UsbScanner.UnknownVendor, "USB Keyboard") == "USB Keyboard", "Cihaz raporu: ada marka bir kez yazılıyor");
+
+        const string path = @"\\?\HID#VID_1532&PID_0099&MI_01&Col02#8&4544fb8&0&0001#{4d1e55b2-f16f-11cf-88cb-001111000030}";
+        Check(DeviceReport.InterfaceOf(path) == "MI_01 COL02" && DeviceReport.InterfaceOf(@"\\?\hid#vid_1532&pid_0099#SERI123#{4d}") == "-" &&
+              UsbScanner.RevisionOf(new[] { @"USB\VID_1532&PID_0099&REV_0200", @"USB\VID_1532&PID_0099" }) == "0200" && UsbScanner.RevisionOf(new[] { "USB\\VID_1532" }) == null,
+            "Cihaz raporu: yoldan yalnızca arayüz numarası alınıyor");
+
+        var mouse = new ReportedDevice("Razer Basilisk V3", "1532:0099", DeviceType.Mouse, "0200", "direct USB") { Channels = new[] { new ReportChannel("MI_00", 1, 2, 9, 0, 91) } };
+        string text = DeviceReport.Text(mouse, "1.0.4", new Version(10, 0, 26300, 0));
+        Check(text.Contains("Raytopus 1.0.4, Windows 10.0.26300\n") && text.Contains("\n- Exact model: \n") && text.Contains("USB 1532:0099, revision 0200\n") && text.Contains("Controlled by Raytopus: yes, direct USB\n") && text.Contains("MI_00         0001:0002      9    0       91\n") && !text.Contains('\r'),
+            "Cihaz raporu: kimlik, sürüm, durum ve arayüzler yazıyor");
+        string card = DeviceReport.Text(new("MSI GeForce RTX 4070 Ti", "10DE:2782:1462:5132", DeviceType.Gpu), "1.0.4", new Version(10, 0));
+        Check(card.Contains("PCI 10DE:2782:1462:5132\n") && !card.Contains("Interface"), "Cihaz raporu: ekran kartında PCI kimliği var, USB bölümü yok");
+
+        var real = DeviceReport.Scan(Array.Empty<CoverageEntry>());
+        string all = string.Concat(real.Select(d => DeviceReport.Text(d, "1.0.4", new Version(10, 0))));
+        var serials = UsbScanner.Scan(everything: true).Select(u => u.InstanceId.Split('\\')[^1]).Where(s => s.Length >= 5 && !s.Contains('&')).ToList();
+        Check(!serials.Any(s => all.Contains(s, StringComparison.OrdinalIgnoreCase)) && !all.Contains(Environment.UserName, StringComparison.OrdinalIgnoreCase) && !all.Contains(Environment.MachineName, StringComparison.OrdinalIgnoreCase),
+            $"Cihaz raporu: bu bilgisayardaki {real.Count} cihazın raporunda seri numarası ({serials.Count} cihazda var), kullanıcı ve bilgisayar adı geçmiyor");
     }
 
     static void Libraries(Action<bool, string> Check)
@@ -347,6 +373,12 @@ static class GuvenlikTestleri
                 using var l = new LogitechHidpp(new Noise(rnd, 20), new Noise(rnd, 7), "x");
                 l.Probe(1); l.Name(1); l.Battery(1); l.PairedName(1);
             });
+            Try("Logitech ışığı", () =>
+            {
+                var m = LogitechModel.All[rnd.Next(LogitechModel.All.Length)];
+                using var l = new LogitechHidpp(new Noise(rnd, 20), null, "x", new Noise(rnd, 64), 0x0B);
+                if (LogitechLights.Read(l, m) is { } lights) m.Describe("x", lights);
+            });
             Try("Razer", () =>
             {
                 using var r = new RazerHid(new Noise(rnd, 91), 0x1F);
@@ -372,11 +404,11 @@ static class GuvenlikTestleri
         var engine = new OpenRgbEngine
         {
             Mode = EngineMode.On, FindExe = _ => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "OpenRGB", "OpenRGB.exe"),
-            QueryService = () => ServiceState.None, IsOtherRunning = _ => false, ReadNames = _ => new[] { "Razer Blackwidow Elite" }, IsElevated = () => true,
+            QueryService = () => ServiceState.None, IsOtherRunning = _ => false, ReadNames = _ => new[] { "Razer Blackwidow Chroma Overwatch" }, IsElevated = () => true,
             Launch = (_, _) => { started++; throw new IOException("deneme"); },
         };
         var off = new EngineOff(new HashSet<string>(), new HashSet<string>());
-        engine.Plan(new[] { new EngineTarget("1532:0228", "Razer BlackWidow Elite", DeviceType.Keyboard) }, off, seen: false);
+        engine.Plan(new[] { new EngineTarget("1532:0211", "Razer BlackWidow Chroma Overwatch", DeviceType.Keyboard) }, off, seen: false);
         engine.Start(off);
         Check(started == 0, "Raytopus yöneticiyken OpenRGB açılmıyor: ayarları ve eklentileri herkesin yazabildiği klasörde");
     }

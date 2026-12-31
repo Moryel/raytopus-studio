@@ -51,6 +51,7 @@ public partial class MainWindow
             Root.UpdateLayout();
             if (SupportedList.Children.Count != SupportedProducts.All().Count) wrong.Add("The supported products list is incomplete");
             wrong.AddRange(CheckOpenRgb());
+            if (CheckReport() is { } report) wrong.Add(report);
         }
         finally
         {
@@ -122,6 +123,13 @@ public partial class MainWindow
         }
         if (wrong.Count == 0) Core.Diagnostics.Log.Info("Smoke test", $"left safe start: {_manager.Devices.Count} devices, {Peripherals!.Devices.Count} peripherals");
         else Core.Diagnostics.Log.Error("Smoke test", $"leaving safe start: {string.Join(" | ", wrong)}");
+    }
+
+    string? CheckReport()
+    {
+        string text = "";
+        ReportBody(new Core.Discovery.ReportedDevice[] { new("Sample mouse", "1532:0099", DeviceType.Mouse), new("Sample card", "10DE:2782:1462:5132", DeviceType.Gpu) }, t => text = t);
+        return text.Contains("1532:0099") ? null : "The device report did not open with the first device selected";
     }
 
     IEnumerable<string> CheckOpenRgb()

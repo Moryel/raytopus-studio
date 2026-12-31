@@ -42,11 +42,6 @@ public sealed class PeripheralService : IDisposable
 {
     public static readonly TimeSpan Interval = TimeSpan.FromSeconds(30);
 
-    // PID, işlem kimliği, en yüksek DPI
-    static readonly Dictionary<ushort, (byte Tid, int MaxDpi)> RazerKnown = new()
-    {
-        [0x0099] = (0x1F, 26000), // Basilisk V3
-    };
     public const int UnknownMaxDpi = 16000;
 
     readonly Func<IReadOnlyList<UsbDeviceInfo>> _usb;
@@ -215,14 +210,12 @@ public sealed class PeripheralService : IDisposable
     {
         if (_razer.TryGetValue(u.Id, out var known)) return known.Settings;
         ushort pid = Convert.ToUInt16(u.Pid, 16);
-        // bilinmeyen modelde yeni (0x1F) ve eski (0xFF) kimlik sırayla denenir
-        bool listed = RazerKnown.TryGetValue(pid, out var k);
         bool keyboard = Products.TypeOf(u.Product, u.Id, u.Kind ?? DeviceType.Unknown) == DeviceType.Keyboard;
-        foreach (var tid in listed ? new[] { k.Tid } : new byte[] { 0x1F, 0xFF, 0x3F })
+        foreach (var tid in new byte[] { 0x1F, 0xFF, 0x3F })
         {
             var c = OpenRazer(pid, tid);
             if (c == null) return null; // ayar kanalı yok (Barracuda)
-            var s = new RazerSettings(c, listed ? k.MaxDpi : UnknownMaxDpi, keyboard);
+            var s = new RazerSettings(c, RazerModel.MaxDpi(pid) ?? UnknownMaxDpi, keyboard);
             if (s.Firmware != null) { _razer[u.Id] = (c, s); return s; }
             c.Dispose();
         }
@@ -238,6 +231,8 @@ public sealed class PeripheralService : IDisposable
         {
             Key = key, Name = u.Product, Source = "Razer", State = T("connected"), Firmware = s.Firmware, Serial = s.Serial,
             Options = Keep(key, s.Read()), Battery = battery, Charging = charging,
+            Note = RazerModel.Find(Convert.ToUInt16(u.Pid, 16)) is { Tried: true } ? null
+                : T("These settings have not been tried on a real one of this model yet. Raytopus changes nothing by itself, and reads every value back after writing it."),
         };
         return info.Options.Count == 0 && info.Battery == null ? null : info;
     }

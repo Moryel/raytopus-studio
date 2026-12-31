@@ -2,6 +2,7 @@ using RaytopusStudio.Core;
 using RaytopusStudio.Core.Cooling;
 using RaytopusStudio.Core.Discovery;
 using RaytopusStudio.Core.Kraken;
+using RaytopusStudio.Core.Native;
 using RaytopusStudio.Core.Peripherals;
 
 static class AyarTestleri
@@ -90,6 +91,17 @@ static class AyarTestleri
         fastPort.Writes.Clear();
         Check(Put(fast, "idle", 10) == null && fastPort.Writes is [(0x07, 0x03, [0x02, 0x58])], "Razer: uyku süresi dakikadan saniyeye çevriliyor");
 
+        fastPort.Writes.Clear();
+        Check(list.First(o => o.Id == "battery.low") is { First: 15 } && Put(fast, "battery.low", 20) == null && fastPort.Writes is [(0x07, 0x01, [0x33])]
+              && Put(fast, "battery.low", 30) != null && Put(fast, "battery.low", 12) != null && fastPort.Writes.Count == 1, "Razer: düşük pil uyarısı %5 ile %25 arasında yazılıyor");
+        var steps = new[] { 5, 10, 15, 20, 25 };
+        Check(steps.All(p => Put(fast, "battery.low", p) == null) && string.Join(" ", fastPort.Writes.Skip(1).Select(w => Hex(w.Args))) == "0C 19 26 33 3F", "Razer: pil uyarısının her adımı aynen geri okunuyor");
+
+        var mice = RazerModel.All.Where(m => m.Type == DeviceType.Mouse).ToList();
+        var unlimited = mice.Where(m => RazerModel.MaxDpi(m.Pid) == null).Select(m => m.Name).ToList();
+        Check(unlimited is ["Razer Mamba Hyperflux (Wired)", "Razer Naga Classic"] && mice.All(m => RazerModel.MaxDpi(m.Pid) is null or >= 5000 and <= 50000), $"Razer: {mice.Count} farenin DPI sınırı biliniyor, bilinmeyen: {string.Join(", ", unlimited)}");
+        Check(RazerModel.MaxDpi(0x0099) == 26000 && RazerModel.MaxDpi(0x00C1) == 35000 && RazerModel.MaxDpi(0x0071) == 6400 && RazerModel.MaxDpi(0x0FFF) == null, "Razer: DPI sınırı modele göre değişiyor");
+
         var keys = DemoRazer.Keyboard();
         var keyboard = new RazerSettings(new RazerHid(keys, 0x1F), 0, keyboard: true);
         Check(Ids(keyboard.Read()) == "game" && Put(keyboard, "game", 1) == null && keys.Writes is [(0x03, 0x00, [0x01, 0x08, 0x01])], "Razer: klavyede yalnızca oyun kipi");
@@ -120,6 +132,20 @@ static class AyarTestleri
 
     static async Task Service(Action<bool, string> Check)
     {
+        var pro = new UsbDeviceInfo("1532", "00C1", "Razer", "Razer Viper V3 Pro", "x");
+        var old = new UsbDeviceInfo("1532", "0071", "Razer", "Razer DeathAdder Essential", "y");
+        var asked = new List<DemoRazer>();
+        using (var other = new PeripheralService(() => new[] { pro, old }, () => Array.Empty<RgbDevice>(), _ => null)
+               { OpenRazer = (pid, tid) => { var m = DemoRazer.Mouse(battery: pid == 0x00C1 ? 60 : null); lock (asked) asked.Add(m); return new RazerHid(m, tid); }, OpenLogitech = _ => null })
+        {
+            other.Start();
+            PeripheralInfo? Of(UsbDeviceInfo u) => other.Devices.FirstOrDefault(d => d.Key == "razer|" + u.Id);
+            Check(await Bekle.UntilAsync(() => other.Devices.Count == 2, 5000) && Of(pro)?.Option("dpi")?.Max == 35000 && Of(old)?.Option("dpi")?.Max == 6400 && Of(pro)!.Note != null,
+                "Hizmet: denenmemiş farede modelin kendi DPI sınırı ve denenmedi notu var");
+            Check(other.Set("razer|" + old.Id, "dpi", 8000) != null && other.Set("razer|" + pro.Id, "dpi", 30000) == null, "Hizmet: aynı DPI birinde reddediliyor, ötekine yazılıyor");
+            lock (asked) Check(asked.Sum(m => m.Writes.Count) == 1, "Hizmet: denenmemiş fareye kendiliğinden hiçbir şey yazılmıyor");
+        }
+
         var usb = DemoHardware.UsbDevices.Where(u => u.Id is "1532:0099" or "046D:C548").ToList();
         var razer = DemoRazer.Mouse();
         var mx = new DemoLogitech();
@@ -134,7 +160,7 @@ static class AyarTestleri
             ps.Changed += (key, id, v) => { lock (saved) saved.Add($"{key} {id}={string.Join(",", v)}"); };
             ps.Start();
             PeripheralInfo? Mouse(string key) => ps.Devices.FirstOrDefault(d => d.Key == key);
-            Check(await Bekle.UntilAsync(() => ps.Devices.Count == 2, 5000) && Mouse(Mx) is { Name: "MX Master 4", Battery: 80, Dpi: 1000 } && Mouse(Basilisk)?.Summary == "800 DPI · 1000 Hz",
+            Check(await Bekle.UntilAsync(() => ps.Devices.Count == 2, 5000) && Mouse(Mx) is { Name: "MX Master 4", Battery: 80, Dpi: 1000 } && Mouse(Basilisk) is { Summary: "800 DPI · 1000 Hz", Note: null },
                 $"Hizmet: iki farenin ayarları okundu ({string.Join(" | ", ps.Devices.Select(d => d.Name + " " + d.Summary))})");
             Check(ps.Set(Basilisk, "dpi", 1600) == null && Mouse(Basilisk)!.Dpi == 1600 && ps.Set(Basilisk, "polling", 8000) != null && ps.Set(Basilisk, "dpi", 30000) != null
                   && ps.Set("yok", "dpi", 800) != null && ps.Set(Basilisk, "yok", 1) != null,

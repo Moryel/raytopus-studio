@@ -5,8 +5,9 @@ namespace RaytopusStudio.Core.Peripherals;
 // [0] 0x11 [1] cihaz (1-6) [2] özellik sırası [3] işlev<<4 | yazılım kimliği [4-19] parametre
 public sealed class LogitechHidpp : IDisposable
 {
-    const byte Long = 0x11;
-    const byte SoftwareId = 0x0A;
+    const byte Long = 0x11, Wide = 0x12;
+    // kabloyla ya da kendi alıcısıyla bağlı ürünün numarası
+    public const byte WiredDevice = 0xFF;
 
     public const ushort FeatureRoot = 0x0000, FeatureDeviceName = 0x0005, FeatureBatteryStatus = 0x1000,
         FeatureUnifiedBattery = 0x1004, FeatureHaptic = 0x19B0, FeatureDeviceStatus = 0x1D4B, FeatureAdcMeasurement = 0x1F20,
@@ -14,7 +15,8 @@ public sealed class LogitechHidpp : IDisposable
         FeatureAdjustableDpi = 0x2201, FeatureExtendedDpi = 0x2202, FeatureReportRate = 0x8060, FeatureExtendedReportRate = 0x8061;
 
     readonly IReportPort _dev;
-    readonly IReportPort? _short;
+    readonly IReportPort? _short, _wide;
+    readonly byte _softwareId;
     readonly object _lock = new();
     readonly Dictionary<(byte, ushort), byte?> _featureIndex = new();
     public string Path { get; }
@@ -22,7 +24,17 @@ public sealed class LogitechHidpp : IDisposable
     // HID++ 1.0 hata kodu (0x8F)
     public byte? LastReceiverError { get; private set; }
 
-    public LogitechHidpp(IReportPort longPort, IReportPort? shortPort, string path) { _dev = longPort; _short = shortPort; Path = path; }
+    // softwareId: cevabın kime geldiği bundan anlaşılır
+    public LogitechHidpp(IReportPort longPort, IReportPort? shortPort, string path, IReportPort? widePort = null, byte softwareId = 0x0A)
+    {
+        _dev = longPort;
+        _short = shortPort;
+        _wide = widePort;
+        _softwareId = softwareId;
+        Path = path;
+    }
+
+    public bool HasWide => _wide != null;
 
     // uzun: FF00, 20 bayt; kısa: 7 bayt, alıcının hataları
     public static LogitechHidpp? Open(ushort pid)
@@ -39,18 +51,25 @@ public sealed class LogitechHidpp : IDisposable
     }
 
     // null: hata ya da zaman aşımı
-    public byte[]? Request(byte device, byte featureIndex, byte function, ReadOnlySpan<byte> args, int timeoutMs = 400)
+    public byte[]? Request(byte device, byte featureIndex, byte function, ReadOnlySpan<byte> args, int timeoutMs = 400) =>
+        Ask(_dev, Long, 20, device, featureIndex, function, args, timeoutMs);
+
+    // 64 baytlık rapor; cevabı uzun kanaldan gelir
+    public byte[]? RequestWide(byte device, byte featureIndex, byte function, ReadOnlySpan<byte> args, int timeoutMs = 400) =>
+        _wide == null ? null : Ask(_wide, Wide, 64, device, featureIndex, function, args, timeoutMs);
+
+    byte[]? Ask(IReportPort to, byte report, int length, byte device, byte featureIndex, byte function, ReadOnlySpan<byte> args, int timeoutMs)
     {
-        var req = new byte[20];
-        req[0] = Long;
+        var req = new byte[length];
+        req[0] = report;
         req[1] = device;
         req[2] = featureIndex;
-        req[3] = (byte)((function << 4) | SoftwareId);
-        args.CopyTo(req.AsSpan(4, Math.Min(args.Length, 16)));
+        req[3] = (byte)((function << 4) | _softwareId);
+        args[..Math.Min(args.Length, length - 4)].CopyTo(req.AsSpan(4));
         lock (_lock)
         {
             LastReceiverError = null;
-            try { _dev.Write(req, 20); } catch { return null; }
+            try { to.Write(req, length); } catch { return null; }
             long end = Environment.TickCount64 + timeoutMs;
             while (Environment.TickCount64 < end)
             {
@@ -220,5 +239,5 @@ public sealed class LogitechHidpp : IDisposable
         return null;
     }
 
-    public void Dispose() { _dev.Dispose(); _short?.Dispose(); }
+    public void Dispose() { _dev.Dispose(); _short?.Dispose(); _wide?.Dispose(); }
 }

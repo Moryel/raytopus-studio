@@ -42,6 +42,7 @@ public sealed class DemoRazer : IFeaturePort
             v[(0x07, 0x80)] = new byte[] { 0, (byte)Math.Round(b * 2.55) };
             v[(0x07, 0x84)] = new byte[] { 0, 0 };
             v[(0x07, 0x83)] = new byte[] { 0x01, 0x2C };                                                // 300 sn
+            v[(0x07, 0x81)] = new byte[] { 0x26 };                                                      // %15
         }
         return new(v);
     }

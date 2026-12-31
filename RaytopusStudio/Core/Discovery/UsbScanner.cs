@@ -10,6 +10,8 @@ public sealed record UsbDeviceInfo(string Vid, string Pid, string Vendor, string
     public bool HasLampArray { get; init; }
     // null: hiçbiri
     public DeviceType? Kind { get; init; }
+    // aygıt yazılımının sürümü, cihazın bildirdiği gibi
+    public string? Revision { get; init; }
 }
 
 // aygıt ağacı (cfgmgr32), sürücü gerekmez
@@ -34,7 +36,10 @@ public static class UsbScanner
 
     public static bool IsCandidate(string vid, bool hasLampArray, DeviceType? kind = null) => hasLampArray || kind != null || RgbVendors.ContainsKey(vid);
 
-    public static List<UsbDeviceInfo> Scan()
+    public static List<UsbDeviceInfo> Scan() => Scan(everything: false);
+
+    // everything: ışığı olmayacak HID cihazları da
+    public static List<UsbDeviceInfo> Scan(bool everything)
     {
         var result = new List<UsbDeviceInfo>();
         try
@@ -49,14 +54,18 @@ public static class UsbScanner
                 if (ParseVidPid(parts[1]) is not { } vp) continue;
                 var (vid, pid) = vp;
                 var (lamp, kind) = children.GetValueOrDefault($"{vid}:{pid}");
-                if (!IsCandidate(vid, lamp, kind)) continue;
+                if (!IsCandidate(vid, lamp, kind) && !(everything && children.ContainsKey($"{vid}:{pid}"))) continue;
                 if (!seen.Add($"{vid}:{pid}")) continue;
 
                 string product = T($"USB device {vid}:{pid}");
+                string? revision = null;
                 if (CM_Locate_DevNodeW(out uint inst, id, 0) == 0)
+                {
+                    revision = RevisionOf(GetStringList(inst, HardwareIds));
                     product = GetString(inst, BusReportedDeviceDesc) ?? GetString(inst, FriendlyName) ?? GetString(inst, DeviceDesc) ?? product;
+                }
                 string vendor = VendorName(vid) ?? GetManufacturer(id) ?? UnknownVendor;
-                result.Add(new UsbDeviceInfo(vid, pid, vendor, product.Trim(), id) { HasLampArray = lamp, Kind = kind });
+                result.Add(new UsbDeviceInfo(vid, pid, vendor, product.Trim(), id) { HasLampArray = lamp, Kind = kind, Revision = revision });
             }
         }
         catch (Exception)
@@ -71,6 +80,10 @@ public static class UsbScanner
         var m = System.Text.RegularExpressions.Regex.Match(s, @"VID_([0-9A-F]{4})&PID_([0-9A-F]{4})", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
         return m.Success ? (m.Groups[1].Value.ToUpperInvariant(), m.Groups[2].Value.ToUpperInvariant()) : null;
     }
+
+    // "USB\VID_1532&PID_0099&REV_0200" -> "0200"
+    public static string? RevisionOf(IEnumerable<string> hardwareIds) =>
+        hardwareIds.Select(h => System.Text.RegularExpressions.Regex.Match(h, "&REV_([0-9A-F]{4})", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant)).FirstOrDefault(m => m.Success)?.Groups[1].Value.ToUpperInvariant();
 
     // anahtar VID:PID
     static Dictionary<string, (bool Lamp, DeviceType? Kind)> HidChildren()

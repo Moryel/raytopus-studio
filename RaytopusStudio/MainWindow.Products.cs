@@ -88,7 +88,7 @@ public partial class MainWindow
     {
         var lit = ViewOf(p) is { } v && v.Device.ColorCount > 0 ? v : null;
         // bellek stüdyoda üstten, ürün resminde önden görünür
-        if (lit != null && DeviceDefinitions.Find(p.Name, p.Id)?.Repeat == null) return Thumbnail(lit, maxHeight);
+        if (lit != null && p.Type != DeviceType.Dram && DeviceDefinitions.Find(p.Name, p.Id)?.Repeat == null) return Thumbnail(lit, maxHeight);
         string shape = $"{p.Name}|{p.Id}|{p.Count}|{(p.IsKraken ? Radiator : 0)}|{(lit == null ? 0 : lit.Brushes.GetHashCode())}";
         if (!_pictures.TryGetValue((p.Key, maxHeight), out var kept) || kept.Shape != shape)
         {
@@ -111,6 +111,9 @@ public partial class MainWindow
     void RenderSupported()
     {
         if (SupportedList.Children.Count > 0) return;
+        var untried = SupportedProducts.Untried();
+        UntriedTitle.Text = T($"{untried.Count} more products whose lighting should work by itself, not tried on a real one yet");
+        UntriedList.Text = string.Join("\n", untried.GroupBy(n => n.StartsWith("Lian Li ") ? "Lian Li" : n.Split(' ')[0]).Select(g => $"{g.Key}: {string.Join(" · ", g.Select(n => n[(g.Key.Length + 1)..]))}"));
         foreach (var s in SupportedProducts.All())
         {
             var d = s.Picture();

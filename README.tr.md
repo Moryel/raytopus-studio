@@ -41,14 +41,19 @@ Geliştirme aşamasında farklı bir yoldan gittim. Yalnızca OpenRGB'nin üstü
 | MSI RTX 4070 Ti Gaming X Trio | Sıcaklık; OpenRGB üzerinden ışık | Evet. Fan ve güç sınırı henüz değil |
 | NZXT Kraken 2023 | Pompa hızı ve sıvı sıcaklığı | Evet. Değiştirmek henüz değil |
 | NZXT Kraken Z, 2023 Elite, 2024 Plus, 2024 Elite RGB | Yukarıdakiyle aynı | Hayır |
-| Razer Basilisk V3 | Işık, DPI, yoklama hızı, tekerlek | Evet. Işık yalnızca Synapse açıkken |
-| Razer Cynosa Chroma, Firefly V2 | Işık | Evet, Synapse açıkken |
+| Razer Basilisk V3 | Işık, DPI, yoklama hızı, tekerlek | Evet |
+| Razer Cynosa Chroma, Firefly V2 | Işık | Evet |
+| 91 Razer ürünü daha: BlackWidow, Huntsman, Ornata, DeathAdder, Viper, Naga, Mamba, Goliathus… (tam liste Ayarlar'da) | Işık | Henüz değil |
+| 55 SteelSeries ürünü: Apex, Aerox, Rival, Sensei, QCK Prism | Işık | Henüz değil |
+| 38 Logitech G ürünü: G502, G203, G403, Pro, G512, G815, G915, G733, G560… | Kabloyla ışık | Henüz değil |
+| 21 HyperX ürünü: Alloy, Pulsefire, QuadCast S, DuoCast | Işık | Henüz değil |
+| Corsair MM700, MM800 RGB, ST100, Commander Pro, LS100, LT100, 1000D, SPEC OMEGA RGB | Işık | Henüz değil |
 
 Not: Corsair bellekler iCUE üzerinden sürülür ve bu pakette olmayan bir Corsair dosyası ister; bu yüzden kurar kurmaz çalışmaz.
 
 Razer ve Logitech'in öteki modelleri, ASUS anakartlar ve NVIDIA kartlar da bildirdikleri ayarlarla tanınır. Bilgisayarında [OpenRGB](https://openrgb.org) kuruluysa Raytopus onun tanıdığı cihazları da kullanabilir. OpenRGB ayrı bir programdır, pakette yoktur.
 
-Cihazın listede yoksa ya da tuhaf davranıyorsa lütfen [bildir](https://github.com/Moryel/raytopus-studio/issues/new?template=problem.yml).
+Cihazın listede yoksa Ayarlar › Hakkında › Cihaz raporu'nu aç, metni [bu tartışmaya](https://github.com/Moryel/raytopus-studio/discussions/1) yapıştır. Bir şey doğru çalışmıyorsa lütfen [bildir](https://github.com/Moryel/raytopus-studio/issues/new?template=problem.yml).
 
 ## Kurulum
 
@@ -57,7 +62,7 @@ Windows 10 (2004 ve sonrası) ya da Windows 11, 64 bit. Kurulum dosyasını [Rel
 Dosyanın dijital imzası henüz yok, bu yüzden Windows "Bilgisayarınızı korudu" uyarısını gösterebilir. Sürüm sayfasında dosyanın SHA-256 değeri yazar; çalıştırmadan önce karşılaştırabilirsin:
 
 ```powershell
-Get-FileHash .\RaytopusStudio-1.0.3-setup.exe
+Get-FileHash .\RaytopusStudio-1.0.4-setup.exe
 ```
 
 Akıllı Uygulama Denetimi açıksa Windows imzasız programı tamamen engeller. Raytopus için onu kapatma, imzalı sürümü bekle.

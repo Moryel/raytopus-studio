@@ -18,7 +18,7 @@
     <StartupHookSupport>false</StartupHookSupport>
     <GenerateRuntimeConfigDevFile>false</GenerateRuntimeConfigDevFile>
     <ApplicationIcon>raytopus.ico</ApplicationIcon>
-    <Version>1.0.3</Version>
+    <Version>1.0.4</Version>
     <Product>Raytopus Studio</Product>
     <AssemblyTitle>Raytopus Studio</AssemblyTitle>
     <Company>Yüksel Özge</Company>
@@ -42,6 +42,7 @@
     <!-- Corsair iCUE SDK v4.0.84, github.com/CorsairOfficial/cue-sdk -->
     <None Include="sdk\iCUESDK.x64_2019.dll" Condition="Exists('sdk\iCUESDK.x64_2019.dll')" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="diller\*.json" LogicalName="diller.%(Filename).json" />
+    <EmbeddedResource Include="modeller\*.json" LogicalName="modeller.%(Filename).json" />
     <None Include="cihazlar\**\*" CopyToOutputDirectory="PreserveNewest" />
     <None Include="urunler\**\*" CopyToOutputDirectory="PreserveNewest" />
     <None Include="lisanslar\**\*" CopyToOutputDirectory="PreserveNewest" />

@@ -62,6 +62,9 @@ public static class InternalParts
         return parts;
     }
 
+    public static List<(string Name, string Id)> Adapters() =>
+        DisplayAdapters().Select(a => (Name: BoardName(a.Name, a.PnpId) ?? a.Name, Id: PciId(a.PnpId))).Where(a => a.Id != null).Select(a => (a.Name, a.Id!)).Distinct().ToList();
+
     // SMBIOS tür 17
     public static List<(string Manufacturer, string Part)> MemoryModules(ReadOnlySpan<byte> table)
     {

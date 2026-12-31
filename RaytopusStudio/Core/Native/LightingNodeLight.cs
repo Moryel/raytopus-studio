@@ -3,7 +3,7 @@ using RaytopusStudio.Core.Hid;
 
 namespace RaytopusStudio.Core.Native;
 
-public sealed record LightingNodeModel(ushort Pid, string Name, int Channels)
+public sealed record LightingNodeModel(ushort Pid, string Name, int Channels, bool Tried = false) : ILightModel
 {
     public const ushort Vid = 0x1B1C;
     // 6 x QL120
@@ -11,11 +11,21 @@ public sealed record LightingNodeModel(ushort Pid, string Name, int Channels)
 
     public static readonly LightingNodeModel[] All =
     {
-        new(0x0C1A, "Corsair Lighting Node Core", 1),
+        new(0x0C1A, "Corsair Lighting Node Core", 1, Tried: true),
         new(0x0C0B, "Corsair Lighting Node Pro", 2),
+        // fanlarına dokunulmaz, yalnızca ışık kanalları
+        new(0x0C10, "Corsair Commander Pro", 2),
+        new(0x0C1E, "Corsair LS100 Lighting Kit", 1),
+        new(0x0C23, "Corsair LT100", 2),
+        new(0x1D00, "Corsair 1000D Obsidian", 2),
+        new(0x1D04, "Corsair SPEC OMEGA RGB", 2),
     };
 
     public static LightingNodeModel? Find(ushort pid) => Array.Find(All, m => m.Pid == pid);
+
+    public string UsbId => $"{Vid:X4}:{Pid:X4}";
+    public string Family => Name;
+    public IEnumerable<string> Detectors => new[] { Name };
 
     public static string Zone(int channel) => $"Corsair RGB Header {channel + 1}";
 

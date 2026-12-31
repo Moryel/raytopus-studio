@@ -41,14 +41,21 @@ During development I went a different way. Instead of building only on OpenRGB, 
 | MSI RTX 4070 Ti Gaming X Trio | Temperature; lighting through OpenRGB | Yes. Fan and power limits not yet |
 | NZXT Kraken 2023 | Pump speed and liquid temperature | Yes. Changing them not yet |
 | NZXT Kraken Z, 2023 Elite, 2024 Plus, 2024 Elite RGB | Same as above | No |
-| Razer Basilisk V3 | Lighting, DPI, polling rate, wheel | Yes. Lighting only with Synapse open |
-| Razer Cynosa Chroma, Firefly V2 | Lighting | Yes, with Synapse open |
+| Razer Basilisk V3 | Lighting, DPI, polling rate, wheel | Yes |
+| Razer Cynosa Chroma, Firefly V2 | Lighting | Yes |
+| 91 more Razer products: BlackWidow, Huntsman, Ornata, DeathAdder, Viper, Naga, Mamba, Goliathus… (full list in Settings) | Lighting | Not yet |
+| 55 SteelSeries products: Apex, Aerox, Rival, Sensei, QCK Prism | Lighting | Not yet |
+| 38 Logitech G products: G502, G203, G403, Pro, G512, G815, G915, G733, G560… | Lighting over the cable | Not yet |
+| 21 HyperX products: Alloy, Pulsefire, QuadCast S, DuoCast | Lighting | Not yet |
+| Corsair MM700, MM800 RGB, ST100, Commander Pro, LS100, LT100, 1000D, SPEC OMEGA RGB | Lighting | Not yet |
+
+The Razer lights were tried with Synapse open and with it closed.
 
 Note: Corsair memory is controlled through iCUE and needs a Corsair file that is not in this download, so it does not work out of the box.
 
 Other Razer and Logitech models, ASUS motherboards and NVIDIA cards are recognized too, with whatever settings they report. If you have [OpenRGB](https://openrgb.org) installed, Raytopus can also use the devices it knows. OpenRGB is a separate program and is not included.
 
-If your device is missing or does something odd, please [report it](https://github.com/Moryel/raytopus-studio/issues/new?template=problem.yml).
+If your device is missing, open Settings › About › Device report and paste the text into [this discussion](https://github.com/Moryel/raytopus-studio/discussions/1). If something does not work right, please [report it](https://github.com/Moryel/raytopus-studio/issues/new?template=problem.yml).
 
 ## Installing
 
@@ -57,7 +64,7 @@ Windows 10 (2004 or later) or Windows 11, 64-bit. Download the setup file from [
 The setup file is not digitally signed yet, so Windows may show "Windows protected your PC". The release page lists the file's SHA-256; you can compare it before you run the file:
 
 ```powershell
-Get-FileHash .\RaytopusStudio-1.0.3-setup.exe
+Get-FileHash .\RaytopusStudio-1.0.4-setup.exe
 ```
 
 If Smart App Control is on, Windows blocks unsigned programs completely. Please don't turn it off for Raytopus; wait for a signed version.

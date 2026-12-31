@@ -2,6 +2,7 @@ using System.IO;
 using RaytopusStudio.Core.Diagnostics;
 using RaytopusStudio.Core.Discovery;
 using RaytopusStudio.Core.Hid;
+using RaytopusStudio.Core.Peripherals;
 
 namespace RaytopusStudio.Core.Native;
 
@@ -21,6 +22,9 @@ public sealed class NativeScanner
     // hiç unutulmaz, sürülen klavyeye yeniden sormak cevapları karıştırabiliyor
     readonly Dictionary<string, bool> _iso = new(StringComparer.OrdinalIgnoreCase);
 
+    readonly Dictionary<string, LogitechLights> _logitech = new(StringComparer.OrdinalIgnoreCase);
+    readonly Dictionary<string, int> _silent = new(StringComparer.OrdinalIgnoreCase);
+
     public void Forget() { lock (_aura) _aura.Clear(); }
 
     public NativeScan Scan()
@@ -28,9 +32,11 @@ public sealed class NativeScanner
         var list = new List<NativeCandidate>();
         var failed = new Dictionary<string, string>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        HashSet<string> plugged = new(StringComparer.OrdinalIgnoreCase), open = new(StringComparer.OrdinalIgnoreCase);
         foreach (var path in HidDevice.AllPaths().OrderBy(p => p, StringComparer.OrdinalIgnoreCase))
         {
             if (UsbScanner.ParseVidPid(path) is not { } id) continue;
+            plugged.Add($"{id.Vid}:{id.Pid}");
             ushort vid = Convert.ToUInt16(id.Vid, 16), pid = Convert.ToUInt16(id.Pid, 16);
             try
             {
@@ -38,25 +44,67 @@ public sealed class NativeScanner
                 {
                     0x1532 => Razer(path, pid),
                     AuraLight.Vid => Aura(path, pid),
-                    LightingNodeModel.Vid => Node(path, pid) ?? Keyboard(path, pid),
+                    LightingNodeModel.Vid => Node(path, pid) ?? Keyboard(path, pid) ?? Mat(path, pid),
+                    SteelSeriesModel.Vid => SteelSeries(path, pid),
+                    LogitechModel.Vid => Logitech(path, pid),
+                    0x0951 or 0x03F0 => HyperX(path, vid, pid),
                     _ => null,
                 };
+                if (c != null) open.Add($"{id.Vid}:{id.Pid}");
                 if (c != null && seen.Add(PhysicalId(path))) list.Add(c);
             }
             catch (Exception ex)
             {
                 failed[$"{id.Vid}:{id.Pid}"] = ex.Message;
+                open.Add($"{id.Vid}:{id.Pid}");
                 Log.State($"Direct USB · {id.Vid}:{id.Pid}", "could not open: " + ex.Message);
             }
         }
+        LightModels.Seen(plugged, open);
         return new NativeScan(list, failed);
     }
 
     static NativeCandidate? Razer(string path, ushort pid)
     {
-        if (RazerModel.Find(pid) is not { } m || InterfaceOf(path) != m.Interface) return null;
-        if (HidDevice.Describe(path)?.Feature != Peripherals.RazerHid.ReportSize + 1) return null;
+        if (RazerModel.Find(pid) is not { } m || LightModels.IsRefused(m.UsbId) || InterfaceOf(path) != m.Interface) return null;
+        if (HidDevice.Describe(path)?.Feature != RazerHid.ReportSize + 1) return null;
         return new NativeCandidate(path, _ => m.Describe(path), _ => RazerLight.Open(path, m));
+    }
+
+    // arayüz numarası, tek arayüzlü üründe yolda yazmıyor
+    static NativeCandidate? SteelSeries(string path, ushort pid)
+    {
+        if (SteelSeriesModel.Find(pid) is not { } m || LightModels.IsRefused(m.UsbId) || Math.Max(0, InterfaceOf(path)) != m.Interface || !m.IsChannel(HidDevice.Describe(path))) return null;
+        return new NativeCandidate(path, _ => m.Describe(path), _ => SteelSeriesLight.Open(path, m));
+    }
+
+    static NativeCandidate? Mat(string path, ushort pid)
+    {
+        if (CorsairMatModel.Find(pid) is not { } m || LightModels.IsRefused(m.UsbId) || !m.IsChannel(HidDevice.Describe(path))) return null;
+        return new NativeCandidate(path, _ => m.Describe(path), _ => CorsairMatLight.Open(path, m));
+    }
+
+    static NativeCandidate? HyperX(string path, ushort vid, ushort pid)
+    {
+        if (HyperXModel.Find(vid, pid) is not { } m || LightModels.IsRefused(m.UsbId) || Math.Max(0, InterfaceOf(path)) != m.Interface || !m.IsChannel(HidDevice.Describe(path))) return null;
+        return new NativeCandidate(path, _ => m.Describe(path), _ => HyperXLight.Open(path, m));
+    }
+
+    NativeCandidate? Logitech(string path, ushort pid)
+    {
+        if (LogitechModel.Find(pid) is not { } m || LightModels.IsRefused(m.UsbId) || !LogitechModel.IsChannel(HidDevice.Describe(path))) return null;
+        if (!_logitech.TryGetValue(path, out var lights))
+        {
+            using var link = LogitechLight.Link(path, m) ?? throw new IOException(T("Could not open the Logitech channel"));
+            // yeni takılan ürün ilk soruda susabiliyor
+            if (link.Ping(LogitechHidpp.WiredDevice) == null && (_silent[path] = _silent.GetValueOrDefault(path) + 1) < 3) throw new IOException(T("The Logitech device is not answering"));
+            _silent.Remove(path);
+            lights = LogitechLights.Read(link, m);
+            if (lights == null) { LightModels.Refuse(m.UsbId); return null; }
+            _logitech[path] = lights;
+            Log.Info("Direct USB", $"{m.Name}: {lights.LedNames.Length} LEDs ({lights.Kind})");
+        }
+        return new NativeCandidate(path, _ => m.Describe(path, lights), _ => LogitechLight.Open(path, m, lights));
     }
 
     NativeCandidate? Aura(string path, ushort pid)

@@ -10,6 +10,10 @@ public static class VendorSoftware
     {
         new("corsair", "iCUE", new[] { "iCUE" }),
         new("razer", "Razer Synapse", new[] { "RazerAppEngine", "Razer Synapse 3", "Razer Synapse Service", "Razer Synapse" }),
+        new("steelseries", "SteelSeries GG", new[] { "SteelSeriesGG", "SteelSeriesEngine", "SteelSeriesEngine3" }),
+        // lghub_updater hizmeti program kapalıyken de çalışıyor
+        new("logitech", "Logitech G HUB", new[] { "lghub", "lghub_agent", "LCore" }),
+        new("hyperx", "HyperX NGENUITY", new[] { "HyperX NGENUITY", "NGENUITY", "NGenuity2" }),
         // ışığa yazan yalnızca LightingService, Armoury Crate açık kalabilir
         new("asus", "Armoury Crate", new[] { "LightingService" }),
         new("nzxt", "NZXT CAM", new[] { "NZXT CAM" }),

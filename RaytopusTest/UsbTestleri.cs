@@ -87,7 +87,79 @@ static class UsbTestleri
         var ms = RazerModel.Find(0x0099)!.Describe(@"\\?\hid#vid_1532&pid_0099&mi_03&col01#9&1a2b&0&0000#{x}");
         Check(ms.Key == "Razer Basilisk V3|USB 1532:0099:MI03" && ms.ColorCount == 11 && ms.LedNames[0] == "Logo" && ms.LedNames[1] == "Scroll Wheel" && ms.LedNames[2] == "LED Strip LED 1",
             "Razer: farenin kimliği ve LED sırası OpenRGB ile aynı");
-        Check(RazerModel.All.All(x => x.Zones.Sum(z => z.Leds) == x.LedCount && x.Cols * 3 + 5 <= 80), "Razer: tüm model satırları tutarlı ve rapora sığıyor");
+        RazerFamily(Check);
+    }
+
+    static void RazerFamily(Action<bool, string> Check)
+    {
+        var all = RazerModel.All;
+        var bad = all.Where(m => m.Cells.Any(c => c >= m.Rows * m.Cols) || m.Zones.Sum(z => z.Leds) > m.Rows * m.Cols || m.Cols * 3 + 5 > 80
+            || m.Ids.Length == 0 || m.Describe("test") is var d && (d.ColorCount != m.LedCount || d.LedNames.Length != m.LedCount || d.Zones.Sum(z => z.LedCount) != m.LedCount)).Select(m => m.Name).ToList();
+        Check(all.Length > 100 && bad.Count == 0 && all.Select(m => m.Pid).Distinct().Count() == all.Length && all.Select(m => m.Name).Distinct().Count() == all.Length,
+            $"Razer: {all.Length} modelin satırları tutarlı ve rapora sığıyor" + (bad.Count > 0 ? " · " + string.Join(", ", bad) : ""));
+
+        // her LED kendi hücresinde, her komutta depo yeri 0
+        var wrong = new List<string>();
+        foreach (var m in all)
+        {
+            var port = new SahteOzellik();
+            using var drv = new RazerLight(port, m);
+            drv.Begin();
+            port.Take();
+            var frame = Enumerable.Range(0, m.LedCount).Select(i => new Rgb((byte)(i % 250 + 1), (byte)(i / 250 + 1), 9)).ToArray();
+            drv.Send(frame, full: true);
+            var sent = port.Take();
+            var (cls, row, show, data) = m.Command switch { RazerCommand.Extended => (0x0F, 0x03, 0x02, 14), RazerCommand.Standard => (0x03, 0x0B, 0x0A, 13), _ => (0x03, 0x0C, 0x0A, 11) };
+            bool ok = sent.Count == m.Rows + 1 && sent.All(b => b[7] == cls && b[89] == RazerHid.Crc(b.AsSpan(1, 90))) && sent[^1][8] == show;
+            ok &= m.Command == RazerCommand.Extended ? sent[^1][9] == 0 : sent[^1][9] == 5 && sent[^1][10] == 0;
+            for (int i = 0; ok && i < m.LedCount; i++)
+            {
+                int r = m.Cells[i] / m.Cols, at = data + m.Cells[i] % m.Cols * 3;
+                ok = sent[r][8] == row && at + 2 < 89 && sent[r][at] == frame[i].R && sent[r][at + 1] == frame[i].G && sent[r][at + 2] == 9;
+            }
+            if (!ok) wrong.Add(m.Name);
+        }
+        Check(wrong.Count == 0, $"Razer: {all.Length} modelde her LED'in rengi kendi hücresine gidiyor, hiçbiri kalıcı hafızaya yazmıyor" + (wrong.Count > 0 ? " · " + string.Join(", ", wrong) : ""));
+
+        var v4 = RazerModel.Find(0x028D)!;
+        var gap = v4.Describe("test");
+        Check(v4.LedCount == 176 && v4.Cells[156] == 161 && gap.LedNames[156] == "Underglow Wrist Rest LED 1" && !gap.LedNames.Any(n => n.StartsWith("Void")), "Razer: matrisin boş bölgesi LED sayılmıyor, ardındaki bölge kaymıyor");
+
+        var two = all.First(m => m.Ids.Length == 2 && m.Command == RazerCommand.Extended && !m.Tried);
+        byte Used(byte? only, byte status = 2)
+        {
+            var port = new SahteOzellik { OnlyId = only, Status = status };
+            using var drv = new RazerLight(port, two);
+            drv.Begin();
+            port.Take();
+            drv.Send(new Rgb[two.LedCount], full: true);
+            return port.Take()[0][2];
+        }
+        Check(Used(two.Ids[0]) == two.Ids[0] && Used(two.Ids[1]) == two.Ids[1], "Razer: ürün hangi işlem kimliğine cevap veriyorsa o kullanılıyor");
+        Check(Used(null, status: 4) == two.Ids[0] && !LightModels.IsRefused(two.UsbId), "Razer: cevap vermeyen (uyuyan) üründe ilki kullanılıyor, ürün bırakılmıyor");
+
+        var other = new SahteOzellik { RefusesFrames = true };
+        using (var drv = new RazerLight(other, two))
+        {
+            drv.Begin();
+            bool threw = false;
+            try { drv.Send(new Rgb[two.LedCount], full: true); } catch (IOException) { threw = true; }
+            Check(threw && LightModels.IsRefused(two.UsbId) && !RaytopusStudio.Core.Discovery.OpenRgbEngine.IsOwnModel(two.UsbId) && !RaytopusStudio.Core.Discovery.OpenRgbEngine.IsOwnName(two.Name),
+                "Razer: komutu tanımayan ürün bırakılıyor, OpenRGB'ye kalıyor");
+        }
+        LightModels.Forgive(two.UsbId);
+        Check(RaytopusStudio.Core.Discovery.OpenRgbEngine.IsOwnModel(two.UsbId) && RaytopusStudio.Core.Discovery.OpenRgbEngine.IsOwnName(two.Name), "Razer: sürülen model OpenRGB'ye sorulmuyor");
+        var tried = new SahteOzellik { RefusesFrames = true };
+        var cynosa = RazerModel.Find(0x022A)!;
+        using (var drv = new RazerLight(tried, cynosa)) { drv.Begin(); drv.Send(new Rgb[132], full: true); }
+        Check(!LightModels.IsRefused(cynosa.UsbId), "Razer: gerçeğinde denenmiş model bir cevap yüzünden bırakılmıyor");
+
+        // Chroma ızgarasında boşluk (5,7), Mini'nin 1'i (1,2)
+        var grid = cynosa.Keys!;
+        var lost = all.Where(m => m.Keys is { } k && m.Type == DeviceType.Keyboard && RaytopusStudio.Core.Razer.ChromaMap.Build(m.Describe("test")) is var map
+            && Enumerable.Range(0, 132).Any(i => grid[i].StartsWith("Key: ") && Array.IndexOf(k, grid[i]) is >= 0 and var led && map?.Src[i] != led)).Select(m => m.Name).ToList();
+        Check(lost.Count == 0 && RaytopusStudio.Core.Razer.ChromaMap.Build(cynosa.Describe("test"))!.Src.Select((s, i) => s == i).All(x => x),
+            "Razer: Synapse açıkken her modelin tuşu ızgaradaki kendi yerinde, Cynosa'nınki değişmedi" + (lost.Count > 0 ? " · " + string.Join(", ", lost) : ""));
     }
 
     // B550-F gibi: 5 kart üstü LED (2'si 12V), 1 ARGB başlığı

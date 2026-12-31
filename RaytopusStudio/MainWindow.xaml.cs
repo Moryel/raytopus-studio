@@ -656,11 +656,14 @@ public partial class MainWindow : Window
     }
     string _appsNote = "";
 
+    List<CoverageEntry> CurrentCoverage() =>
+        Core.Discovery.Coverage.Build(_manager.UsbDevices, IsLive ? _manager.Devices : Array.Empty<RgbDevice>(), _kraken.IsConnected, _manager.DirectErrors, _manager.WhyDark);
+
     void RenderUsbList()
     {
         UsbList.Children.Clear();
         var usb = _manager.UsbDevices;
-        var coverage = Core.Discovery.Coverage.Build(usb, IsLive ? _manager.Devices : Array.Empty<RgbDevice>(), _kraken.IsConnected, _manager.DirectErrors, _manager.WhyDark);
+        var coverage = CurrentCoverage();
         if (IsLive && !_safeStart)
             Core.Diagnostics.Log.State("Coverage", string.Join(" · ", coverage.Select(c =>
                 $"{c.Usb.Id} {c.Usb.Product}: {c.Kind}{(c.Source.Length > 0 ? " " + c.Source : "")}")));

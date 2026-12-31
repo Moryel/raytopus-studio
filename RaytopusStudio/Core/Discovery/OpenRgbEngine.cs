@@ -379,20 +379,17 @@ public sealed class OpenRgbEngine : IDisposable
     static readonly string[] OfficeReceivers = { "046D:C548", "046D:C52B", "046D:C532", "046D:C534", "046D:C52F" };
 
     // OpenRGB'ye hiç sorulmayanlar
-    static readonly HashSet<string> OwnModels = RazerModel.All.Select(m => $"1532:{m.Pid:X4}")
-        .Concat(LightingNodeModel.All.Select(m => $"{LightingNodeModel.Vid:X4}:{m.Pid:X4}"))
-        .Concat(CorsairKeyboardModel.All.SelectMany(m => new[] { m.UsbId, m.ReceiverUsbId }))
+    static readonly HashSet<string> OwnModels = CorsairKeyboardModel.All.SelectMany(m => new[] { m.UsbId, m.ReceiverUsbId })
         .Concat(AuraLight.Pids.Select(p => $"{AuraLight.Vid:X4}:{p:X4}")).Concat(OfficeReceivers).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-    public static bool IsOwnModel(string usbId) => OwnModels.Contains(usbId);
+    public static bool IsOwnModel(string usbId) => OwnModels.Contains(usbId) || LightModels.All.Any(m => m.UsbId.Equals(usbId, StringComparison.OrdinalIgnoreCase) && LightModels.IsOurs(m));
 
-    static readonly HashSet<string> OwnNames = RazerModel.All.Select(m => m.Name).Concat(LightingNodeModel.All.Select(m => m.Name))
-        .Concat(CorsairKeyboardModel.All.Select(m => m.Name)).ToHashSet(StringComparer.Ordinal);
+    static readonly HashSet<string> OwnNames = CorsairKeyboardModel.All.Select(m => m.Name).ToHashSet(StringComparer.Ordinal);
     // OpenRGB'de aile adıyla geçenler
     static readonly string[] AuraNames = { "ASUS Aura Motherboard", "ASUS Aura Addressable" }, SlipstreamNames = { "Corsair Slipstream Wireless Receiver HW", "Corsair Slipstream Wireless Receiver SW" },
         LogitechNames = { "Logitech HID++ 2.0", "Logitech Lightspeed Receiver" };
 
-    public static bool IsOwnName(string detector) => OwnNames.Contains(detector) || AuraNames.Contains(detector);
+    public static bool IsOwnName(string detector) => OwnNames.Contains(detector) || LightModels.All.Any(m => m.Detectors.Contains(detector) && LightModels.IsOurs(m)) || AuraNames.Contains(detector);
 
     // üretici programı açık olan markaya karışılmaz; Razer hariç, renkler Synapse'in kanalından gidiyor
     public static List<EngineTarget> Targets(IEnumerable<UsbDeviceInfo> usb, IReadOnlyList<InternalPart> parts, IReadOnlySet<string> apps)
@@ -409,12 +406,13 @@ public sealed class OpenRgbEngine : IDisposable
     public static EngineOff OffFor(IEnumerable<UsbDeviceInfo> usb, IReadOnlyList<InternalPart> parts, IReadOnlySet<string> apps)
     {
         var plugged = usb.ToList();
-        var names = OwnNames.ToHashSet(StringComparer.Ordinal);
+        var names = OwnNames.Concat(LightModels.All.Where(LightModels.IsOurs).SelectMany(m => m.Detectors)).ToHashSet(StringComparer.Ordinal);
         // aile adı başka modelleri de kapsıyor, yalnızca bizimki takılıysa kapatılır
         if (plugged.Any(u => u.Vid == $"{AuraLight.Vid:X4}" && IsOwnModel(u.Id))) names.UnionWith(AuraNames);
         if (plugged.Any(u => CorsairKeyboardModel.All.Any(m => m.ReceiverUsbId == u.Id))) names.UnionWith(SlipstreamNames);
         var logitech = plugged.Where(u => u.Vid == "046D").ToList();
-        if (logitech.Count > 0 && logitech.All(u => OfficeReceivers.Contains(u.Id))) names.UnionWith(LogitechNames);
+        if (logitech.Count > 0 && logitech.All(u => IsOwnModel(u.Id))) names.UnionWith(LogitechNames);
+        else if (logitech.Any(u => IsOwnModel(u.Id) && !OfficeReceivers.Contains(u.Id))) names.Add(LogitechNames[0]);
         var brands = plugged.Where(u => Blocker(u.Vendor, u.Product, apps) != null).Select(u => u.Vendor)
             .Concat(parts.Where(p => p.Type == DeviceType.Gpu && Blocker("", p.Name, apps) != null).Select(p => p.Name.Split(' ')[0]));
         return new(names, brands.ToHashSet(StringComparer.OrdinalIgnoreCase));

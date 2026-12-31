@@ -18,15 +18,15 @@ public static class SupportedProducts
             list.Add(new(new Product { Key = key, Name = name, Type = type, Id = id, IsKraken = type == DeviceType.Cooler }, manages, Untried: untried));
 
         foreach (var k in CorsairKeyboardModel.All) Add(k.Key, k.Name, DeviceType.Keyboard, k.UsbId, T("Battery · lighting and volume knob over the cable"));
-        foreach (var r in RazerModel.All)
-            Add($"{r.Name}|USB 1532:{r.Pid:X4}", r.Name, r.Type, $"1532:{r.Pid:X4}", r.Type switch
+        foreach (var r in RazerModel.All.Where(r => r.Tried))
+            Add($"{r.Name}|USB {r.UsbId}", r.Name, r.Type, r.UsbId, r.Type switch
             {
                 DeviceType.Mouse => T("Lighting · DPI and stages · polling rate · wheel"),
                 DeviceType.Keyboard => T("Lighting · Windows key lock"),
                 _ => T("Lighting"),
             });
-        foreach (var n in LightingNodeModel.All)
-            Add($"{n.Name}|USB {LightingNodeModel.Vid:X4}:{n.Pid:X4}", n.Name, DeviceType.LedStrip, $"{LightingNodeModel.Vid:X4}:{n.Pid:X4}", n.Channels == 1 ? T("Lighting of connected fans") : T($"Lighting of fans and strips on {n.Channels} channels"), n.Pid == 0x0C1A ? null : never);
+        foreach (var n in LightingNodeModel.All.Where(HasCard))
+            Add($"{n.Name}|USB {n.UsbId}", n.Name, DeviceType.LedStrip, n.UsbId, n.Channels == 1 ? T("Lighting of connected fans") : T($"Lighting of fans and strips on {n.Channels} channels"), n.Tried ? null : never);
         list.Add(new(new Product { Key = "ql120", Name = "Corsair QL120 RGB", Type = DeviceType.LedStrip }, T("Lighting · when connected to a Lighting Node"), Ql120()));
         foreach (var (pid, name) in KrakenDevice.Models)
             Add(Product.KrakenKey + pid, name, DeviceType.Cooler, $"{KrakenDevice.Vid:X4}:{pid:X4}", T("Pump and fan curve · screen · liquid temperature"), pid == 0x300E ? T("Pump, fan and screen control not tried yet") : never);
@@ -55,6 +55,11 @@ public static class SupportedProducts
         }
         return list;
     }
+
+    static bool HasCard(ILightModel m) => m.Tried || DeviceDefinitions.All.Any(d => d.Match.Usb.Contains(m.UsbId, StringComparer.OrdinalIgnoreCase));
+
+    // ışığı sürülür ama gerçeğinde denenmedi, çizimi de yok
+    public static List<string> Untried() => LightModels.All.Where(m => !HasCard(m)).Select(m => m.Family).Distinct().Order(StringComparer.OrdinalIgnoreCase).ToList();
 
     static RgbDevice Ql120()
     {

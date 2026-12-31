@@ -175,6 +175,15 @@ public sealed class RazerHid : IDisposable
 
     public Status SetIdleSeconds(int s) => Send(0x07, 0x03, 0x02, stackalloc byte[] { (byte)(s >> 8), (byte)s }).Status;
 
+    // yüzde; cihaz 255 üzerinden tutar
+    public int? GetLowBattery()
+    {
+        var (a, _) = Send(0x07, 0x81, 0x01, ReadOnlySpan<byte>.Empty);
+        return a == null ? null : (int)Math.Round(a[0] / 255.0 * 100);
+    }
+
+    public Status SetLowBattery(int percent) => Send(0x07, 0x01, 0x01, stackalloc byte[] { (byte)(percent * 255 / 100) }).Status;
+
     const byte GameLed = 0x08;
 
     // açıkken Windows tuşu çalışmaz

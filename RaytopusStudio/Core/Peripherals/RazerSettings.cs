@@ -73,11 +73,18 @@ public sealed class RazerSettings : ISettingsSource
         if (_keyboard && Ask("game", () => _ch.GetGameMode()) is { } game)
             list.Add(Switch("game", T("Game mode"), T("Turn off the Windows key"), game, T("So you don't drop to the desktop by accident while playing. Fn + F10 on the keyboard does the same.")));
 
-        if (Battery().Percent != null && Ask("idle", () => _ch.GetIdleSeconds()) is { } idle and >= 60)
+        bool battery = Battery().Percent != null;
+        if (battery && Ask("idle", () => _ch.GetIdleSeconds()) is { } idle and >= 60)
             list.Add(new DeviceOption
             {
                 Id = "idle", Group = T("Power"), Name = T("Sleep after"), Kind = OptionKind.Number, Value = new[] { idle / 60 }, Min = 1, Max = 15, Unit = T("min"), Stored = true,
                 Help = T("The device sleeps after this long without being touched, to save its battery."),
+            });
+        if (battery && Ask("battery.low", () => _ch.GetLowBattery()) is { } low and >= 5 and <= 25)
+            list.Add(new DeviceOption
+            {
+                Id = "battery.low", Group = T("Power"), Name = T("Low battery warning"), Kind = OptionKind.Number, Value = new[] { low }, Min = 5, Max = 25, Step = 5, Unit = "%", Stored = true,
+                Help = T("The device itself warns you once its battery drops below this."),
             });
         return list;
     }
@@ -133,6 +140,7 @@ public sealed class RazerSettings : ISettingsSource
                     "wheel.accel" => _ch.SetScrollAcceleration(v[0]),
                     "game" => _ch.SetGameMode(v[0]),
                     "idle" => _ch.SetIdleSeconds(v[0] * 60),
+                    "battery.low" => _ch.SetLowBattery(v[0]),
                     _ => RazerHid.Status.NotSupported,
                 });
         }

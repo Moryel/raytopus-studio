@@ -32,8 +32,9 @@ public sealed record ChromaMap(ChromaKind Kind, int[] Src)
         switch (kind)
         {
             case ChromaKind.Keyboard:
-                // OpenRGB'nin klavye matrisi Chroma ızgarasıyla aynı, 6 x 22
-                if (!FromMatrix(d, src, ChromaSdk.KeyboardRows, ChromaSdk.KeyboardCols))
+                // tuş adı biliniyorsa yeri oradan, çünkü her modelin matrisi Chroma ızgarasıyla aynı değil
+                bool matrix = FromMatrix(d, src, ChromaSdk.KeyboardRows, ChromaSdk.KeyboardCols);
+                if (!ByName(d, src) && !matrix)
                 {
                     if (d.ColorCount == src.Length) for (int i = 0; i < src.Length; i++) src[i] = i;
                     else Nearest(d, src, ChromaSdk.KeyboardRows, ChromaSdk.KeyboardCols);
@@ -52,6 +53,20 @@ public sealed record ChromaMap(ChromaKind Kind, int[] Src)
                 break;
         }
         return src.Any(s => s >= 0) ? new ChromaMap(kind, src) : null;
+    }
+
+    // Cynosa Chroma'nın matrisi ızgaranın kendisi
+    static readonly string[] KeyGrid = Native.RazerModel.Find(0x022A)!.Keys!;
+
+    static bool ByName(RgbDevice d, int[] src)
+    {
+        var at = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        for (int i = 0; i < d.LedNames.Length && i < d.ColorCount; i++)
+            if (d.LedNames[i].StartsWith("Key: ", StringComparison.OrdinalIgnoreCase)) at.TryAdd(d.LedNames[i], i);
+        var found = Enumerable.Range(0, src.Length).Where(k => at.ContainsKey(KeyGrid[k])).ToList();
+        if (found.Count < 40) return false;
+        foreach (int k in found) src[k] = at[KeyGrid[k]];
+        return true;
     }
 
     static bool FromMatrix(RgbDevice d, int[] src, int rows, int cols)
