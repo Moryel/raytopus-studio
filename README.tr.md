@@ -6,7 +6,7 @@ Farklı markaların RGB ışığını, fanlarını ve ayarlarını tek yerden y�
 
 [İndir](https://github.com/Moryel/raytopus-studio/releases/latest) · [English](README.md)
 
-💬 [Discord topluluğuna katıl](https://discord.gg/fpPaKMakrS)
+💬 [Discord topluluğuna katıl](https://discord.gg/6EbyyRP4E6)
 
 > [!WARNING]
 > Bu erken bir sürüm, şimdiye kadar tek bir bilgisayarda denendi. **Soğutma denetimini şimdilik açma:** fan, pompa ve ekran kartı sınırlarını değiştirmek gerçek donanımda denenmedi. Başlangıçta kapalı gelir, kapalıyken Raytopus yalnızca izler.
