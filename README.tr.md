@@ -55,7 +55,7 @@ Windows 10 (2004 ve sonrası) ya da Windows 11, 64 bit. Kurulum dosyasını [Rel
 Dosyanın dijital imzası henüz yok, bu yüzden Windows "Bilgisayarınızı korudu" uyarısını gösterebilir. Sürüm sayfasında dosyanın SHA-256 değeri yazar; çalıştırmadan önce karşılaştırabilirsin:
 
 ```powershell
-Get-FileHash .\RaytopusStudio-1.0.2-setup.exe
+Get-FileHash .\RaytopusStudio-1.0.3-setup.exe
 ```
 
 Akıllı Uygulama Denetimi açıksa Windows imzasız programı tamamen engeller. Raytopus için onu kapatma, imzalı sürümü bekle.

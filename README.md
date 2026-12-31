@@ -55,7 +55,7 @@ Windows 10 (2004 or later) or Windows 11, 64-bit. Download the setup file from [
 The setup file is not digitally signed yet, so Windows may show "Windows protected your PC". The release page lists the file's SHA-256; you can compare it before you run the file:
 
 ```powershell
-Get-FileHash .\RaytopusStudio-1.0.2-setup.exe
+Get-FileHash .\RaytopusStudio-1.0.3-setup.exe
 ```
 
 If Smart App Control is on, Windows blocks unsigned programs completely. Please don't turn it off for Raytopus; wait for a signed version.
