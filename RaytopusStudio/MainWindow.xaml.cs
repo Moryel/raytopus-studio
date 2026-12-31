@@ -2,7 +2,6 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
@@ -26,10 +25,13 @@ public partial class MainWindow : Window
         public required RgbDevice Device;
         public required int Ordinal;
         public Grid Container = null!;
-        public ArtGeometry Geometry = null!;
-        public DeviceArt Art = null!;
+        // pencere kapalıyken yok
+        public ProductArt? Picture;
+        public DeviceArt? Art;
+        public ArtGeometry Geometry => Picture!.Geometry;
         public readonly Dictionary<double, Viewbox> Thumbs = new();
-        public SolidColorBrush[] Brushes = Array.Empty<SolidColorBrush>();
+        public int[] Shown = Array.Empty<int>();
+        public readonly SolidColorBrush Dot = new(Colors.Black);
         public Point[] Rel = Array.Empty<Point>();
         public LoopDevice Loop = null!;
         public LedSurface Surface => Loop.Surface;
@@ -201,15 +203,6 @@ public partial class MainWindow : Window
         _loop.Start();
         _secondTimer.Start();
 
-        SourceInitialized += (_, _) =>
-        {
-            var src = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
-            src?.AddHook((IntPtr hwnd, int msg, IntPtr w, IntPtr l, ref bool handled) =>
-            {
-                if (msg == 0x0219) _manager.NotifyHardwareChanged(); // WM_DEVICECHANGE
-                return IntPtr.Zero;
-            });
-        };
         Loaded += (_, _) =>
         {
             StartRuntime();
@@ -253,6 +246,7 @@ public partial class MainWindow : Window
     readonly bool _forceDemo;
     readonly DispatcherTimer _secondTimer;
     TrayIcon? _tray;
+    HardwareEvents? _hardware;
     bool _runtimeStarted, _exiting, _sessionEnding;
 
     readonly Core.Diagnostics.StartGuard _startGuard = new();
@@ -266,7 +260,7 @@ public partial class MainWindow : Window
     {
         if (_runtimeStarted) return;
         _runtimeStarted = true;
-        new WindowInteropHelper(this).EnsureHandle(); // WM_DEVICECHANGE tepsideyken de gelsin
+        _hardware = new HardwareEvents(_manager.NotifyHardwareChanged);
         _manager.Start(autoConnect: !_forceDemo);
         SystemEvents.PowerModeChanged += OnPowerMode;
         SystemEvents.SessionSwitch += OnSessionSwitch;
@@ -280,6 +274,7 @@ public partial class MainWindow : Window
         if (pi > 0) SwitchProfile(Environment.GetCommandLineArgs()[pi + 1]);
 
         if (!_safeStart) StartPeripherals();
+        StartUpdates();
         if (IsRealRun)
         {
             if (Environment.ProcessPath is { } exe) Core.Autostart.Sync(_settings.StartWithWindows, exe);
@@ -323,11 +318,12 @@ public partial class MainWindow : Window
 
     void OnShown()
     {
+        if (IsPreviewVisible) DrawDevices();
         UpdatePreviewState();
         if (!IsPreviewVisible) return;
         _dashDrawn = DateTime.MinValue;
         RefreshInfoPages();
-        if (_page == Page.Settings) RenderAutostart();
+        if (_page == Page.Settings) { RenderAutostart(); RenderSupported(); }
     }
 
     public void ExitApp()
@@ -365,8 +361,11 @@ public partial class MainWindow : Window
         _secondTimer.Stop();
         _loop.Dispose();
         Peripherals?.Dispose();
+        _updateTimer.Stop();
+        _updater?.Dispose();
         _tray?.Dispose();
         _tray = null;
+        _hardware?.DestroyHandle();
         SystemEvents.PowerModeChanged -= OnPowerMode;
         SystemEvents.SessionSwitch -= OnSessionSwitch;
         _settings.Host = HostBox.Text.Trim();
@@ -641,7 +640,7 @@ public partial class MainWindow : Window
             v.Decision = dec;
             v.Surface.InBounds = dec.Sends;
             UpdateChip(v);
-            v.Art.Opacity = dec.Sends ? 1 : 0.45;
+            if (v.Art != null) v.Art.Opacity = dec.Sends ? 1 : .45;
         }
         _loop.Live = IsLive;
         _loop.Paused = _manager.IsSuspended;
@@ -781,7 +780,8 @@ public partial class MainWindow : Window
         }
         _loop.SetDevices(_views.Select(v => v.Loop));
 
-        SetView(StageScale.ScaleX, StagePan.X, StagePan.Y);
+        if (IsPreviewVisible) DrawDevices();
+        else SetView(StageScale.ScaleX, StagePan.X, StagePan.Y);
         DeviceCount.Text = T($"{_views.Count} devices, {_views.Sum(v => v.Device.RealLeds)} LEDs");
         Select(null);
     }
@@ -814,15 +814,13 @@ public partial class MainWindow : Window
     {
         var d = v.Device;
         int n = d.ColorCount;
-        v.Brushes = Enumerable.Range(0, n).Select(_ => new SolidColorBrush(Colors.Black)).ToArray();
+        v.Shown = new int[n];
         v.Rel = new Point[n];
         v.Loop = new LoopDevice
         {
             Device = d,
             Surface = new LedSurface { Key = d.Key, Ordinal = v.Ordinal, Xs = new double[n], Ys = new double[n], Frame = new Rgb[n], KeyMap = Core.Input.KeyNames.BuildMap(d.LedNames) },
         };
-        v.Geometry = new ArtGeometry(d);
-        v.Art = new DeviceArt(v.Geometry, v.Brushes) { Margin = new Thickness(Pad, 0, Pad, Pad), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
 
         var title = new TextBlock
         {
@@ -837,8 +835,6 @@ public partial class MainWindow : Window
         v.Container.RowDefinitions.Add(new RowDefinition { Height = new GridLength(LabelH) });
         v.Container.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         v.Container.Children.Add(new Canvas { Children = { title } }); // dar cihazın adı kırpılmasın
-        Grid.SetRow(v.Art, 1);
-        v.Container.Children.Add(v.Art);
         v.Container.MouseLeftButtonDown += Card_MouseDown;
         v.Container.MouseMove += Card_MouseMove;
         v.Container.MouseLeftButtonUp += Card_MouseUp;
@@ -848,10 +844,52 @@ public partial class MainWindow : Window
         ApplyLayout(v);
     }
 
+    void DrawDevices()
+    {
+        if (_views.All(v => v.Art != null)) return;
+        foreach (var v in _views.Where(v => v.Art == null))
+        {
+            v.Picture = new ProductArt(new ArtGeometry(v.Device));
+            v.Art = new DeviceArt(v.Picture)
+            {
+                Margin = new Thickness(Pad, 0, Pad, Pad), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
+                LayoutTransform = new RotateTransform(v.Rotation), Opacity = v.Decision.Sends ? 1 : .45, Framed = v == _selected,
+            };
+            Grid.SetRow(v.Art, 1);
+            v.Container.Children.Add(v.Art);
+            v.Drawn = null;
+        }
+        SetView(StageScale.ScaleX, StagePan.X, StagePan.Y);
+        RefreshLedMarks();
+    }
+
+    const int RestAfterSeconds = 30;
+    int _hiddenSeconds;
+
+    // resimler ve çizimler tepsideyken bellekte durmaz, pencere açılınca yeniden kurulur
+    void RestInTray()
+    {
+        foreach (var v in _views)
+        {
+            if (v.Art != null) v.Container.Children.Remove(v.Art);
+            (v.Art, v.Picture, v.Drawn) = (null, null, null);
+            v.Thumbs.Clear();
+        }
+        _pictures.Clear();
+        DashboardBody.Children.Clear();
+        SupportedList.Children.Clear();
+        if (_options?.Editing != true)
+        {
+            DeviceBody.Children.Clear();
+            (_options, _pageShape) = (null, "");
+        }
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+    }
+
     void ApplyLayout(DeviceView v)
     {
         var d = v.Device;
-        v.Art.LayoutTransform = new RotateTransform(v.Rotation);
+        if (v.Art != null) v.Art.LayoutTransform = new RotateTransform(v.Rotation);
         (v.Container.Width, v.Container.Height) = CardSize(d, v.Rotation);
         for (int i = 0; i < d.ColorCount; i++) v.Rel[i] = RelativeTo(v, i);
         MoveCard(v);
@@ -888,7 +926,7 @@ public partial class MainWindow : Window
         };
         v.RowInfo = new TextBlock { FontSize = 12, Foreground = Res("Muted"), Margin = new Thickness(0, 2, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
 
-        var dot = new Ellipse { Width = 10, Height = 10, Fill = v.Brushes.Length > 0 ? v.Brushes[Math.Max(0, Array.FindIndex(d.LedShapes, s => s.Form != LedForm.None))] : Res("Line"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
+        var dot = new Ellipse { Width = 10, Height = 10, Fill = v.Shown.Length > 0 ? v.Dot : Res("Line"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
         var text = new StackPanel();
         text.Children.Add(new TextBlock { Text = d.Name, FontSize = 13, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
         text.Children.Add(v.RowInfo);
@@ -935,7 +973,7 @@ public partial class MainWindow : Window
             bool sel = ReferenceEquals(x, v);
             x.Row.Background = sel ? Res("Raised") : Brushes.Transparent;
             x.Row.BorderBrush = sel ? Res("Line") : Brushes.Transparent;
-            x.Art.Framed = sel;
+            if (x.Art != null) x.Art.Framed = sel;
         }
         RenderSelection();
     }
@@ -1188,10 +1226,7 @@ public partial class MainWindow : Window
     void SetView(double scale, double x, double y)
     {
         foreach (var v in _views)
-        {
-            v.Art.ShowCaps = scale >= 1.15;
-            v.Art.Zoom = scale;
-        }
+            if (v.Art != null) (v.Art.ShowCaps, v.Art.Zoom) = (scale >= 1.15, scale);
         double label = 1 / Math.Max(scale, .8);
         _labelView.Matrix = new Matrix(label, 0, 0, label, 0, LabelGap * (1 - label));
         StageScale.ScaleX = StageScale.ScaleY = scale;
@@ -1248,13 +1283,14 @@ public partial class MainWindow : Window
         foreach (var v in _views)
         {
             var frame = v.Loop.Frame;
-            if (ReferenceEquals(frame, v.Drawn) || frame.Length != v.Brushes.Length) continue;
+            if (v.Picture == null || ReferenceEquals(frame, v.Drawn) || frame.Length != v.Shown.Length) continue;
             v.Drawn = frame;
-            for (int i = 0; i < frame.Length; i++)
-            {
-                var col = Color.FromRgb(PreviewTone[frame[i].R], PreviewTone[frame[i].G], PreviewTone[frame[i].B]);
-                if (v.Brushes[i].Color != col) v.Brushes[i].Color = col;
-            }
+            for (int i = 0; i < frame.Length; i++) v.Shown[i] = ProductArt.Argb(Color.FromRgb(PreviewTone[frame[i].R], PreviewTone[frame[i].G], PreviewTone[frame[i].B]));
+            v.Picture.Show(v.Shown);
+            foreach (var p in _pictures.Values) if (p.From == v) p.Show();
+            if (frame.Length == 0) continue;
+            var dot = frame[Math.Max(0, Array.FindIndex(v.Device.LedShapes, s => s.Form != LedForm.None))];
+            v.Dot.Color = Color.FromRgb(PreviewTone[dot.R], PreviewTone[dot.G], PreviewTone[dot.B]);
         }
     }
 
@@ -1274,6 +1310,8 @@ public partial class MainWindow : Window
     {
         _startGuard.Tick(_manager.HasScanned);
         WatchCoolingDebts();
+        if (IsPreviewVisible) _hiddenSeconds = 0;
+        else if (++_hiddenSeconds == RestAfterSeconds) RestInTray();
         string mode = !IsLive ? T("preview only") : _manager.Held ? T("safe start") : _manager.IsSuspended ? T("paused (sleep / lock)") : T("sending to devices");
         double fps = _loop.MeasuredFps;
         bool resting = _loop.Resting;

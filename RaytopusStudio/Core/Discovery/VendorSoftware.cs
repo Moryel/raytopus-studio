@@ -1,4 +1,5 @@
-using System.Diagnostics;
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
 
 namespace RaytopusStudio.Core.Discovery;
 
@@ -23,17 +24,32 @@ public static class VendorSoftware
     public static HashSet<string> Processes()
     {
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        try
-        {
-            foreach (var p in Process.GetProcesses())
-            {
-                names.Add(p.ProcessName);
-                p.Dispose();
-            }
-        }
-        catch { }
+        using var list = CreateToolhelp32Snapshot(SnapProcess, 0);
+        if (list.IsInvalid) return names;
+        var e = new ProcessEntry { Size = Marshal.SizeOf<ProcessEntry>() };
+        for (bool more = Process32FirstW(list, ref e); more; more = Process32NextW(list, ref e))
+            names.Add(e.File.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? e.File[..^4] : e.File);
         return names;
     }
+
+    const uint SnapProcess = 2;
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    struct ProcessEntry
+    {
+        public int Size;
+        public uint Usage, Id;
+        public IntPtr Heap;
+        public uint Module, Threads, Parent;
+        public int Priority;
+        public uint Flags;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string File;
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true)] static extern SafeFileHandle CreateToolhelp32Snapshot(uint flags, uint process);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool Process32FirstW(SafeFileHandle list, ref ProcessEntry entry);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool Process32NextW(SafeFileHandle list, ref ProcessEntry entry);
+
 
     public static HashSet<string> Running() => Running(Processes());
 

@@ -37,7 +37,7 @@ public partial class MainWindow
     FrameworkElement Thumbnail(DeviceView v, double maxHeight)
     {
         if (!v.Thumbs.TryGetValue(maxHeight, out var box))
-            v.Thumbs[maxHeight] = box = new Viewbox { Child = new DeviceArt(v.Geometry, v.Brushes), Stretch = Stretch.Uniform, MaxHeight = maxHeight };
+            v.Thumbs[maxHeight] = box = new Viewbox { Child = new DeviceArt(v.Picture!), Stretch = Stretch.Uniform, MaxHeight = maxHeight };
         if (box.Parent is Border old) old.Child = null;
         return box;
     }
@@ -96,7 +96,7 @@ public partial class MainWindow
 
     void RenderDashboard()
     {
-        if (_manager == null || DashboardBody == null) return;
+        if (_manager == null || DashboardBody == null || !IsPreviewVisible) return;
         _dashDrawn = DateTime.Now;
         var products = AllProducts();
         if (DateTime.Now > _noteUntil) (FooterNote.Text, FooterNote.Foreground) = (Overview(products), Res("Hint"));

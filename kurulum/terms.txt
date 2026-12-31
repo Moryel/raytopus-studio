@@ -17,4 +17,4 @@ The program is installed together with Microsoft's .NET runtime. The license tex
 ASUS, Corsair, Logitech, MSI, NVIDIA, NZXT, Razer and the other names that appear in the program are trademarks of their owners; they are used only to identify compatible products. Raytopus Studio is not a product of these companies, is not affiliated with them and is not endorsed by them.
 
 6. Data
-Settings and logs stay on this computer, in the ".raytopus" folder in your user folder. Raytopus Studio does not send them anywhere.
+Settings and logs stay on this computer, in the ".raytopus" folder in your user folder. Raytopus Studio does not send them anywhere. While the update check is on, GitHub is asked once a day for the latest version number; the request has no information about you or your devices, but GitHub sees your IP address. It can be turned off in the settings.

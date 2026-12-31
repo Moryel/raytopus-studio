@@ -341,6 +341,22 @@ if (args.Length > 0 && args[0] == "cooling")
     return 0;
 }
 
+if (args is ["guncelleme"])
+{
+    // gerçek GitHub: son sürümü indirip denetler, çalıştırmadan siler
+    using var u = new RaytopusStudio.Core.Updates.Updater(new(1, 0, 3))
+    {
+        Launch = p => { Console.WriteLine($"denetlendi: {Path.GetFileName(p.FileName)} · {new FileInfo(p.FileName).Length} bayt · {p.Arguments}"); return null; },
+    };
+    await u.CheckAsync();
+    Console.WriteLine($"{u.State} · {u.Newer} · {u.Error}");
+    foreach (var n in u.Found?.Notes ?? []) Console.WriteLine("  • " + n);
+    var took = System.Diagnostics.Stopwatch.StartNew();
+    await u.InstallAsync();
+    Console.WriteLine($"{took.Elapsed.TotalSeconds:0.0} sn · klasör silindi: {!Directory.Exists(u.Folder)}");
+    return 0;
+}
+
 if (args.Length > 0 && args[0] == "lamps")
 {
     var infos = await Windows.Devices.Enumeration.DeviceInformation.FindAllAsync(Windows.Devices.Lights.LampArray.GetDeviceSelector());

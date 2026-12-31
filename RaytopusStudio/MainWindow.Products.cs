@@ -81,31 +81,39 @@ public partial class MainWindow
         return string.Join(", ", list);
     }
 
-    readonly Dictionary<(string Key, double Height), (string Shape, Viewbox Box, DeviceArt Art)> _pictures = new();
-    static readonly SolidColorBrush Unlit = ImzaColors.Brush(Color.FromRgb(0x3A, 0x3D, 0x45));
+    // Leds: resimdeki LED'in cihazdaki sırası, -1: ışığı yok
+    sealed record Kept(string Shape, Viewbox Box, DeviceArt Art, ProductArt Picture, DeviceView? From, int[] Leds)
+    {
+        public void Show() => Picture.Show(Array.ConvertAll(Leds, i => i < 0 ? ProductArt.Argb(Unlit) : From!.Shown[i]));
+    }
+
+    readonly Dictionary<(string Key, double Height), Kept> _pictures = new();
+    static readonly Color Unlit = Color.FromRgb(0x3A, 0x3D, 0x45);
 
     FrameworkElement Picture(Product p, double maxHeight, bool update = false)
     {
         var lit = ViewOf(p) is { } v && v.Device.ColorCount > 0 ? v : null;
         // bellek stüdyoda üstten, ürün resminde önden görünür
         if (lit != null && p.Type != DeviceType.Dram && DeviceDefinitions.Find(p.Name, p.Id)?.Repeat == null) return Thumbnail(lit, maxHeight);
-        string shape = $"{p.Name}|{p.Id}|{p.Count}|{(p.IsKraken ? Radiator : 0)}|{(lit == null ? 0 : lit.Brushes.GetHashCode())}";
+        string shape = $"{p.Name}|{p.Id}|{p.Count}|{(p.IsKraken ? Radiator : 0)}|{(lit == null ? 0 : lit.Picture!.GetHashCode())}";
         if (!_pictures.TryGetValue((p.Key, maxHeight), out var kept) || kept.Shape != shape)
         {
             var d = DeviceShapes.Picture(p, p.IsKraken ? Radiator : 0);
-            var art = new DeviceArt(new ArtGeometry(d), lit == null ? Enumerable.Repeat(Unlit, d.ColorCount).ToArray() : ModuleBrushes(lit, d.ColorCount), maxHeight);
-            _pictures[(p.Key, maxHeight)] = kept = (shape, new Viewbox { Child = art, Stretch = Stretch.Uniform, MaxHeight = maxHeight }, art);
+            var picture = new ProductArt(new ArtGeometry(d), lit == null ? Unlit : null);
+            var art = new DeviceArt(picture, maxHeight);
+            _pictures[(p.Key, maxHeight)] = kept = new(shape, new Viewbox { Child = art, Stretch = Stretch.Uniform, MaxHeight = maxHeight }, art, picture, lit, lit == null ? Array.Empty<int>() : ModuleLeds(lit, d.ColorCount));
+            if (lit != null) kept.Show();
         }
         kept.Art.ScreenText = p.IsKraken && p.Cooling?.Temperature is { } t ? $"{t.Value:0}°" : "";
         if (!update && kept.Box.Parent is Border old) old.Child = null;
         return kept.Box;
     }
 
-    static SolidColorBrush[] ModuleBrushes(DeviceView v, int leds)
+    static int[] ModuleLeds(DeviceView v, int leds)
     {
-        var modules = v.Device.Groups.Count > 0 ? v.Device.Groups.Select(g => g.Leds).ToList() : new() { Enumerable.Range(0, v.Brushes.Length).ToArray() };
+        var modules = v.Device.Groups.Count > 0 ? v.Device.Groups.Select(g => g.Leds).ToList() : new() { Enumerable.Range(0, v.Shown.Length).ToArray() };
         int per = Math.Max(1, leds / modules.Count);
-        return Enumerable.Range(0, leds).Select(i => modules[i / per % modules.Count] is var m && m.Length > 0 ? v.Brushes[m[i % per * m.Length / per]] : Unlit).ToArray();
+        return Enumerable.Range(0, leds).Select(i => modules[i / per % modules.Count] is var m && m.Length > 0 ? m[i % per * m.Length / per] : -1).ToArray();
     }
 
     void RenderSupported()
@@ -117,7 +125,7 @@ public partial class MainWindow
         foreach (var s in SupportedProducts.All())
         {
             var d = s.Picture();
-            var art = new DeviceArt(new ArtGeometry(d), Enumerable.Repeat(Unlit, d.ColorCount).ToArray(), fit: 84);
+            var art = new DeviceArt(new ProductArt(new ArtGeometry(d), Unlit), fit: 84);
             var text = new StackPanel { Margin = new Thickness(2, 8, 2, 0) };
             text.Children.Add(new TextBlock { Text = s.Product.Name, FontSize = 12, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
             text.Children.Add(new TextBlock { Text = s.Manages, FontSize = 11, Foreground = Res("Muted"), TextWrapping = TextWrapping.Wrap, LineHeight = 15, Margin = new Thickness(0, 2, 0, 0) });

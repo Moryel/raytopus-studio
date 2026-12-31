@@ -51,7 +51,10 @@ public static class CoolingHandBack
         Language.Set(Language.Saved(AppPaths.Settings));
         try
         {
-            left = !SingleInstance.QuitRunning() ? T("The running Raytopus could not be closed. Close it from its tray icon and try again.")
+            // kapat isteğine cevap vermeyen kopya burada sonlandırılır
+            bool closed = SingleInstance.QuitRunning();
+            closed = SingleInstance.EndCopies(Environment.ProcessPath!) && (closed || SingleInstance.QuitRunning(waitMs: 1000));
+            left = !closed ? T("The running Raytopus could not be closed. Close it from its tray icon and try again.")
                 : string.Join(Environment.NewLine, Ledgers(args).SelectMany(f => Leave(Open(f), Parts)).Distinct());
         }
         catch (Exception ex)

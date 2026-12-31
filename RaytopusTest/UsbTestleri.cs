@@ -297,6 +297,17 @@ static class UsbTestleri
         }
 
         {
+            var c = new SahteCihaz("yavas", 4) { MaxFps = 10 };
+            var w = new NativeWorker("yavas", c.Open, _ => { });
+            w.Drive(30);
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            for (int i = 0; sw.ElapsedMilliseconds < 1000; i++) { w.Submit(Bekle.Solid(4, (byte)i, 0, 1)); Thread.Sleep(5); }
+            Check(c.SendCount is >= 8 and <= 12, $"Gönderici: cihazın kendi hız sınırı aşılmıyor (1 sn'de {c.SendCount} kare, sınır 10)");
+            w.Stop(ExitBehavior.Keep);
+            w.Join(1000);
+        }
+
+        {
             var c = new SahteCihaz("uyanik", 4) { KeepAliveSeconds = .1 };
             var w = new NativeWorker("uyanik", c.Open, _ => { });
             w.Drive(30);

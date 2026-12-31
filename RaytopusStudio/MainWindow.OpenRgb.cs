@@ -58,7 +58,6 @@ public partial class MainWindow
     void OpenRgbSite_Click(object sender, RoutedEventArgs e) => OpenOutside(OpenRgbInstall.Site);
 
     void Licenses_Click(object sender, RoutedEventArgs e) => OpenOutside(Core.About.Licenses);
-    void Releases_Click(object sender, RoutedEventArgs e) => OpenOutside(Core.About.Releases);
     void Report_Click(object sender, RoutedEventArgs e) => OpenOutside(Core.About.Report);
     void Logs_Click(object sender, RoutedEventArgs e) => OpenOutside(Log.Folder);
 

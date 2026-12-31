@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
@@ -19,16 +20,13 @@ public sealed class ProductImages
     const int Edge = 40;
     // null: dosya yok; resim yalnızca onu gösteren bir ürün ekrandayken bellekte kalır
     static readonly Dictionary<string, WeakReference<BitmapSource>?> _files = new();
-    static readonly Dictionary<(LedShape, double), Geometry> _grown = new();
     static readonly Geometry Module = Frozen(Geometry.Parse("M0,9.4 L9.4,0 H128.9 L138.3,9.4 V36 H0 Z"));
-
-    static readonly Brush Dark = Imza.ImzaColors.Brush(Color.FromRgb(0x24, 0x26, 0x2A));
 
     readonly ArtGeometry _geo;
     readonly List<ImagePart> _images = new();
-    readonly Dictionary<int, (Geometry Wide, Geometry Near)> _pads = new();
     readonly HashSet<int> _lit = new();
 
+    public IReadOnlyList<ImagePart> Parts => _images;
     // tuş yazıları resimde yoktur, Windows'un düzeninden gelir
     public IReadOnlyList<KeyCap>? Caps { get; private set; }
     // resmi olmayan parçalar düz çizilir
@@ -63,6 +61,9 @@ public sealed class ProductImages
 
     static T Frozen<T>(T x) where T : Freezable { x.Freeze(); return x; }
 
+    // birleştirilmiş şekil her ölçülüşünde yeniden yazılıyor, bu hâli yazılmış durur
+    static Geometry Baked(Geometry g) => Frozen(g is RectangleGeometry ? g : Geometry.Parse(PathGeometry.CreateFromGeometry(g).ToString(CultureInfo.InvariantCulture)));
+
     static BitmapSource? Load(string file)
     {
         if (_files.TryGetValue(file, out var kept))
@@ -91,7 +92,7 @@ public sealed class ProductImages
 
     void Add(BitmapSource image, double x, double y, Geometry clip, int[] leds, bool fan = false)
     {
-        _images.Add(new(image, new Rect((x - Margin) * Mm, (y - Margin) * Mm, image.PixelWidth / PerMm * Mm, image.PixelHeight / PerMm * Mm), Frozen(clip), leds, fan));
+        _images.Add(new(image, new Rect((x - Margin) * Mm, (y - Margin) * Mm, image.PixelWidth / PerMm * Mm, image.PixelHeight / PerMm * Mm), Baked(clip), leds, fan));
         _lit.UnionWith(leds);
     }
 
@@ -171,9 +172,8 @@ public sealed class ProductImages
         int[] leds = which.Where(i => _geo.Leds[i] != null && body.Contains(_geo.Bounds[i])).GroupBy(i => _geo.Device.LedShapes[i] is var s && s.Form == LedForm.Path ? (s.Form, 0) : (s.Form, s.W))
             .Where(line => line.Any(i => Through(lit, area, i))).SelectMany(line => line).Order().ToArray();
         if (leds.Length == 0) return;
-        var near = new GeometryGroup { FillRule = FillRule.Nonzero };
-        foreach (int i in leds) near.Children.Add(Grow(i, 1.6));
-        _images.Add(new(lit, area, Frozen(Geometry.Combine(near, clip, GeometryCombineMode.Intersect, null, .02, ToleranceType.Absolute)), leds, Back: true, Cut: true));
+        var near = ArtGeometry.Outline(leds.Select(i => _geo.Grow(i, 1.6)));
+        _images.Add(new(lit, area, Baked(Geometry.Combine(near, clip, GeometryCombineMode.Intersect, null, .02, ToleranceType.Absolute)), leds, Back: true, Cut: true));
         _lit.UnionWith(leds);
     }
 
@@ -261,57 +261,13 @@ public sealed class ProductImages
 
     static Geometry Join(Geometry a, Geometry b) => Geometry.Combine(a, b, GeometryCombineMode.Union, null, .05, ToleranceType.Absolute);
 
-    Geometry Grow(int i, double mm)
-    {
-        var g = _geo.Leds[i]!;
-        if (_geo.Device.LedShapes[i] is { IsKey: true, Form: LedForm.Rect })
-        {
-            var b = g.Bounds;
-            b.Inflate(mm * Mm, mm * Mm);
-            return Frozen(new RectangleGeometry(b));
-        }
-        // hesap pahalı, LED'lerin çoğu aynı şekilde: bir kez hesaplanır, yerine kaydırılır
-        var at = _geo.Device.LocalPoints[i];
-        var (x, y) = (at.X * ArtGeometry.Cell, at.Y * ArtGeometry.Cell);
-        if (!_grown.TryGetValue((_geo.Device.LedShapes[i], mm), out var grown))
-        {
-            grown = Join(g, g.GetWidenedPathGeometry(new Pen(Brushes.Black, mm * 2 * Mm) { LineJoin = PenLineJoin.Round }, .05, ToleranceType.Absolute));
-            grown.Transform = new TranslateTransform(-x, -y);
-            grown = Frozen(grown.GetFlattenedPathGeometry(.01, ToleranceType.Absolute));
-            if (_grown.Count >= 2048) _grown.Clear();
-            _grown[(_geo.Device.LedShapes[i], mm)] = grown;
-        }
-        var placed = grown.Clone();
-        placed.Transform = new TranslateTransform(x, y);
-        return Frozen(placed);
-    }
-
-    public void Moved(int i) => _pads.Remove(i);
-
     // önce geniş pay, sonra LED'in kendisi: komşu renkler ortada buluşur
-    public void Draw(DrawingContext dc, SolidColorBrush[] brushes)
-    {
-        foreach (var p in _images)
-        {
-            if (p.Back || p.Fan && p.Leds.Length == 0) dc.DrawGeometry(Dark, null, p.Clip);
-            dc.PushClip(p.Clip);
-            foreach (int i in p.Leds) if (Wide(p, i)) dc.DrawGeometry(brushes[i], null, Pads(p, i).Wide);
-            foreach (int i in p.Leds) if (!Behind(p, i)) dc.DrawGeometry(brushes[i], null, Pads(p, i).Near);
-            if (!p.Cut) dc.Pop();
-            dc.DrawImage(p.Image, p.Area);
-            if (p.Cut) dc.Pop();
-        }
-    }
+    public IEnumerable<Glow> Glows(ImagePart p) =>
+        p.Leds.Where(i => Wide(p, i)).Select(i => _geo.Grow(i, p.Fan ? 9 : 3))
+            .Concat(p.Leds.Where(i => !Behind(p, i)).Select(i => _geo.Grow(i, p.Fan ? 1.3 : _geo.Device.LedShapes[i].IsKey ? .75 : 1.2)));
 
     // QL120'nin arka yüzündeki halkalar kanatların arasından görünür
     static bool Behind(ImagePart p, int i) => p.Fan && p.Leds.Length == DeviceDrawing.QlLeds && i - p.Leds[0] is (>= 4 and < 10) or >= 22;
     // klavyede ışık tuşların arasına ve kenarına da yayılır
     bool Wide(ImagePart p, int i) => p.Fan ? Behind(p, i) || p.Leds.Length != DeviceDrawing.QlLeds : _geo.Device.LedShapes[i].IsKey || p.Back && !p.Cut;
-
-    (Geometry Wide, Geometry Near) Pads(ImagePart p, int i)
-    {
-        if (_pads.TryGetValue(i, out var kept)) return kept;
-        bool key = _geo.Device.LedShapes[i].IsKey;
-        return _pads[i] = (Wide(p, i) ? Grow(i, p.Fan ? 9 : 3) : Geometry.Empty, Behind(p, i) ? Geometry.Empty : Grow(i, p.Fan ? 1.3 : key ? .75 : 1.2));
-    }
 }

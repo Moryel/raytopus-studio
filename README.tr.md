@@ -6,6 +6,8 @@ Farklı markaların RGB ışığını, fanlarını ve ayarlarını tek yerden y�
 
 [İndir](https://github.com/Moryel/raytopus-studio/releases/latest) · [English](README.md)
 
+💬 [Discord topluluğuna katıl](https://discord.gg/fpPaKMakrS)
+
 > [!WARNING]
 > Bu erken bir sürüm, şimdiye kadar tek bir bilgisayarda denendi. **Soğutma denetimini şimdilik açma:** fan, pompa ve ekran kartı sınırlarını değiştirmek gerçek donanımda denenmedi. Başlangıçta kapalı gelir, kapalıyken Raytopus yalnızca izler.
 
@@ -20,7 +22,13 @@ Farklı markaların RGB ışığını, fanlarını ve ayarlarını tek yerden y�
 - **İzleme:** ekran kartı ve sıvı sıcaklığı, pompa ve fan hızı.
 - **Soğutma denetimi:** başlangıçta kapalı, aşağıya bak.
 
-Ücretsiz ve açık kaynak. Hesap istemez, reklam göstermez, hiçbir yere bir şey göndermez. Çekirdek sürücüsü kurmaz, yani hile korumalarının takılacağı türden bir sürücüsü yok.
+Ücretsiz ve açık kaynak. Hesap istemez, reklam göstermez, senin ya da cihazların hakkında veri göndermez. Çekirdek sürücüsü kurmaz, yani hile korumalarının takılacağı türden bir sürücüsü yok.
+
+## Güncellemeler
+
+Raytopus günde bir kez GitHub'a daha yeni bir sürüm olup olmadığını sorar, varsa haber verir. İstekte yalnızca programın adı vardır; her site gibi GitHub da IP adresini görür. Denetlemeyi Ayarlar'dan kapatabilirsin.
+
+Güncelle'ye basmadan hiçbir şey kurulmaz. Basınca Raytopus kurulumu indirir, GitHub'da yazan boyut ve SHA-256 ile karşılaştırır, güncellenir ve yeniden açılır. Bu, bozuk ya da değişmiş dosyayı yakalar ama dijital imzanın yerini tutmaz; kurulumun imzası henüz yok. 1.0.4 ve öncesinde bu özellik yoktur, elle güncellenir.
 
 ## MoodSync'ten Raytopus'a
 
@@ -53,7 +61,7 @@ Not: Corsair bellekler iCUE üzerinden sürülür ve bu pakette olmayan bir Cors
 
 Razer ve Logitech'in öteki modelleri, ASUS anakartlar ve NVIDIA kartlar da bildirdikleri ayarlarla tanınır. Bilgisayarında [OpenRGB](https://openrgb.org) kuruluysa Raytopus onun tanıdığı cihazları da kullanabilir. OpenRGB ayrı bir programdır, pakette yoktur.
 
-Cihazın listede yoksa Ayarlar › Hakkında › Cihaz raporu'nu aç, metni [bu tartışmaya](https://github.com/Moryel/raytopus-studio/discussions/1) yapıştır. Bir şey doğru çalışmıyorsa lütfen [bildir](https://github.com/Moryel/raytopus-studio/issues/new?template=problem.yml).
+Cihazın listede yoksa Ayarlar › Hakkında › Cihaz raporu'nu aç, kısa soruları cevapla, metni [bu tartışmaya](https://github.com/Moryel/raytopus-studio/discussions/1) yapıştır. Bir şey doğru çalışmıyorsa lütfen [bildir](https://github.com/Moryel/raytopus-studio/issues/new?template=problem.yml).
 
 ## Kurulum
 
@@ -62,7 +70,7 @@ Windows 10 (2004 ve sonrası) ya da Windows 11, 64 bit. Kurulum dosyasını [Rel
 Dosyanın dijital imzası henüz yok, bu yüzden Windows "Bilgisayarınızı korudu" uyarısını gösterebilir. Sürüm sayfasında dosyanın SHA-256 değeri yazar; çalıştırmadan önce karşılaştırabilirsin:
 
 ```powershell
-Get-FileHash .\RaytopusStudio-1.0.4-setup.exe
+Get-FileHash .\RaytopusStudio-1.0.5-setup.exe
 ```
 
 Akıllı Uygulama Denetimi açıksa Windows imzasız programı tamamen engeller. Raytopus için onu kapatma, imzalı sürümü bekle.

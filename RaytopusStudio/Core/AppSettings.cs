@@ -69,6 +69,11 @@ public sealed class AppSettings
     public bool StartWithWindows { get; set; } = true;
     public bool CloseToTray { get; set; } = true;
     public bool TrayHintShown { get; set; }
+    public bool CheckUpdates { get; set; } = true;
+    // UTC
+    public DateTime? UpdateChecked { get; set; }
+    public string? UpdateVersion { get; set; }
+    public string? UpdateNotified { get; set; }
     public EngineMode OpenRgb { get; set; }
     public string? OpenRgbPath { get; set; }
     // ürün, kaç kez soruldu

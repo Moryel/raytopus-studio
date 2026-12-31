@@ -12,13 +12,19 @@ public sealed record ReportedDevice(string Name, string Id, DeviceType? Kind = n
     public bool Controlled => Control != null;
 }
 
+// null: sorulmadı ya da cevaplanmadı; cevaplar İngilizce saklanır
+public sealed record ReportAnswers(string? Light = null, string? Control = null, string? Build = null, string? Test = null)
+{
+    public static readonly string[] Lights = ["Yes", "No", "Not sure"], YesNo = ["Yes", "No"], Controls = ["Its maker's software", "OpenRGB", "Another program", "Nothing"];
+}
+
 // kullanıcının GitHub'a yapıştırdığı metin, arayüzün dili ne olursa olsun İngilizce
 public static class DeviceReport
 {
     const int MaxName = 80, MaxChannels = 40;
 
     // yalnızca okur, seri numarası alınmaz
-    public static List<ReportedDevice> Scan(IReadOnlyList<CoverageEntry> coverage)
+    public static List<ReportedDevice> Scan(IReadOnlyList<CoverageEntry> coverage, IReadOnlyList<RgbDevice>? lights = null)
     {
         var paths = HidDevice.AllPaths().Where(p => UsbScanner.ParseVidPid(p) != null).ToLookup(p => { var (v, i) = UsbScanner.ParseVidPid(p)!.Value; return $"{v}:{i}"; });
         var list = UsbScanner.Scan(everything: true).Select(u => new ReportedDevice(Clean(u.Vendor, u.Product), u.Id, u.Kind, u.Revision, ControlOf(coverage.FirstOrDefault(c => c.Usb.Id == u.Id)), u.HasLampArray)
@@ -26,12 +32,16 @@ public static class DeviceReport
             Channels = paths[u.Id].Select(p => HidDevice.Describe(p) is { } c ? new ReportChannel(InterfaceOf(p), c.UsagePage, c.Usage, c.Input, c.Output, c.Feature) : null)
                 .OfType<ReportChannel>().Distinct().OrderBy(c => c.Interface, StringComparer.Ordinal).Take(MaxChannels).ToList(),
         }).ToList();
-        list.AddRange(InternalParts.Adapters().Select(a => new ReportedDevice(Clean("", a.Name), a.Id, DeviceType.Gpu)));
+        list.AddRange(InternalParts.Adapters().Select(a => new ReportedDevice(Clean("", a.Name), a.Id, DeviceType.Gpu, Control: CardControl(a.Name, lights ?? []))));
         return list.OrderBy(d => d.Controlled).ThenBy(d => d.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 
     static string? ControlOf(CoverageEntry? c) => c is not { Kind: CoverageKind.Controlled or CoverageKind.Managed } ? null
         : c.Source == T("Dynamic Lighting") ? "Windows Dynamic Lighting" : c.Source;
+
+    static string? CardControl(string name, IReadOnlyList<RgbDevice> lights) =>
+        lights.FirstOrDefault(l => l.Type == DeviceType.Gpu && Products.SameGpu(l.Name, name)) is not { } light ? null
+        : light.Backend == DeviceBackend.Icue ? "iCUE" : "OpenRGB";
 
     // ad cihazdan gelir, metnin biçimini bozamamalı
     public static string Clean(string vendor, string product)
@@ -48,7 +58,7 @@ public static class DeviceReport
         return $"{mi} {col}".Trim() is { Length: > 0 } s ? s : "-";
     }
 
-    public static string Text(ReportedDevice d, string version, Version windows)
+    public static string Text(ReportedDevice d, string version, Version windows, ReportAnswers? answers = null)
     {
         var s = new StringBuilder();
         void Line(FormattableString text) => s.Append(FormattableString.Invariant(text)).Append('\n');
@@ -59,9 +69,9 @@ public static class DeviceReport
         bool usb = d.Kind != DeviceType.Gpu;
         Line($"{(usb ? "USB" : "PCI")} {d.Id}{(d.Revision == null ? "" : ", revision " + d.Revision)}");
         if (d.Kind != null) Line($"Type: {d.Kind}");
+        Line($"Controlled by Raytopus: {(d.Control == null ? "no" : "yes, " + d.Control)}");
         if (usb)
         {
-            Line($"Controlled by Raytopus: {(d.Control == null ? "no" : "yes, " + d.Control)}");
             Line($"Windows Dynamic Lighting: {(d.Lamp ? "yes" : "no")}");
             Line($"");
             if (d.Channels.Count == 0) Line($"No HID interfaces");
@@ -71,9 +81,12 @@ public static class DeviceReport
         Line($"```");
         Line($"");
         Line($"- Exact model: ");
-        Line($"- Its lights are controlled today by: ");
-        Line($"- Number of LEDs or zones: ");
-        Line($"- Can you test a build: ");
+        var a = answers ?? new();
+        if (a.Test != null) Line($"- Light test: {a.Test}");
+        if (a.Light != null) Line($"- Has lights: {a.Light}");
+        if (!d.Controlled || a.Control != null) Line($"- Its lights are controlled today by: {a.Control}");
+        if (!d.Controlled) Line($"- Number of LEDs or zones: ");
+        Line($"- Can you test a build: {a.Build}");
         return s.ToString();
     }
 }

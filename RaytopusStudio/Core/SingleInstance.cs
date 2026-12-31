@@ -1,3 +1,6 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.IO;
 using System.Runtime.InteropServices;
 
 namespace RaytopusStudio.Core;
@@ -72,6 +75,38 @@ public sealed class SingleInstance : IDisposable
             catch (AbandonedMutexException) { running.ReleaseMutex(); }
             return true;
         }
+    }
+
+    // kilidini bırakan süreç bir süre daha yaşayabiliyor, donmuş olan hiç kapanmıyor; ikisi de dosyaları kilitli tutar
+    // önce en eskisi: fan bekçisi onun kapandığını görünce fanı karta bırakıp kendisi çıkar
+    public static bool EndCopies(string exe, int waitMs = 10_000)
+    {
+        var copies = Process.GetProcessesByName(Path.GetFileNameWithoutExtension(exe)).Where(p => p.Id != Environment.ProcessId && Runs(p, exe)).OrderBy(Started).ToList();
+        try
+        {
+            foreach (var p in copies)
+            {
+                if (p.WaitForExit(waitMs)) continue;
+                Diagnostics.Log.Warn("App", $"Copy {p.Id} did not close, ending it");
+                try { p.Kill(); } catch (Exception ex) when (ex is InvalidOperationException or Win32Exception) { }
+                if (!p.WaitForExit(5000)) return false;
+            }
+            return true;
+        }
+        catch (Win32Exception) { return false; }
+        finally { foreach (var p in copies) p.Dispose(); }
+    }
+
+    static bool Runs(Process p, string exe)
+    {
+        try { return string.Equals(p.MainModule?.FileName, Path.GetFullPath(exe), StringComparison.OrdinalIgnoreCase); }
+        catch (Exception ex) when (ex is InvalidOperationException or Win32Exception) { return false; }
+    }
+
+    static DateTime Started(Process p)
+    {
+        try { return p.StartTime; }
+        catch (Exception ex) when (ex is InvalidOperationException or Win32Exception) { return DateTime.MaxValue; }
     }
 
     static bool InsideExists(string name)

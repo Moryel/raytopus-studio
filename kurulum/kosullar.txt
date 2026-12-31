@@ -17,4 +17,4 @@ Program, Microsoft'un .NET çalışma ortamıyla birlikte kurulur. Lisans metinl
 ASUS, Corsair, Logitech, MSI, NVIDIA, NZXT, Razer ve programda geçen öteki adlar sahiplerinin markalarıdır; yalnızca uyumlu ürünleri belirtmek için kullanılır. Raytopus Studio bu firmaların ürünü değildir; onlarla bağlantısı ve onlardan alınmış bir onayı yoktur.
 
 6. Veriler
-Ayarlar ve günlük yalnızca bu bilgisayarda, kullanıcı klasöründeki ".raytopus" klasöründe durur. Raytopus Studio bunları hiçbir yere göndermez.
+Ayarlar ve günlük yalnızca bu bilgisayarda, kullanıcı klasöründeki ".raytopus" klasöründe durur. Raytopus Studio bunları hiçbir yere göndermez. Güncelleme denetimi açıksa günde bir kez GitHub'a son sürümün numarası sorulur; bu istekte sizin ya da cihazlarınız hakkında bilgi yoktur, ancak GitHub IP adresinizi görür. Ayarlardan kapatılabilir.

@@ -118,6 +118,43 @@ public sealed class ArtGeometry
                 yield return i;
     }
 
+    static readonly Dictionary<(LedShape, double), Point[][]> _grown = new();
+
+    // mm kadar büyütülmüş LED. Hesap pahalı, LED'lerin çoğu aynı şekilde: bir kez yapılır
+    public Glow Grow(int i, double mm)
+    {
+        var at = Device.LocalPoints[i];
+        var shape = Device.LedShapes[i];
+        if (!_grown.TryGetValue((shape, mm), out var lines))
+        {
+            var g = _shapes[i]!.Clone();
+            g.Transform = new ScaleTransform(Cell, Cell);
+            double by = mm * Cell / DeviceShapes.CellMm;
+            if (shape is { IsKey: true, Form: LedForm.Rect } && mm > 0) g = new RectangleGeometry(Rect.Inflate(g.Bounds, by, by));
+            else if (mm > 0) g = Geometry.Combine(g, g.GetWidenedPathGeometry(new Pen(Brushes.Black, 2 * by) { LineJoin = PenLineJoin.Round }, .03, ToleranceType.Absolute), GeometryCombineMode.Union, null, .03, ToleranceType.Absolute);
+            else g = g.GetOutlinedPathGeometry(.01, ToleranceType.Absolute);
+            lines = g.GetFlattenedPathGeometry(mm > 0 ? .03 : .01, ToleranceType.Absolute).Figures
+                .Select(f => f.Segments.SelectMany(s => s is PolyLineSegment p ? p.Points : Enumerable.Repeat(((LineSegment)s).Point, 1)).Prepend(f.StartPoint).ToArray()).ToArray();
+            if (_grown.Count >= 2048) _grown.Clear();
+            _grown[(shape, mm)] = lines;
+        }
+        return new(i, lines, new Vector(at.X * Cell, at.Y * Cell));
+    }
+
+    public static Geometry Outline(IEnumerable<Glow> glows)
+    {
+        var g = new StreamGeometry { FillRule = FillRule.Nonzero };
+        using (var dc = g.Open())
+            foreach (var x in glows)
+                foreach (var line in x.Lines)
+                {
+                    dc.BeginFigure(line[0] + x.At, true, true);
+                    dc.PolyLineTo(line.Skip(1).Select(p => p + x.At).ToList(), false, false);
+                }
+        g.Freeze();
+        return g;
+    }
+
     public bool HitBody(Point p) => Parts.Any(x => x.Style != PartStyle.Detail && x.Shape.FillContains(p));
 }
 
@@ -126,7 +163,7 @@ public enum LedMark : byte { None, Target, Selected }
 public sealed class DeviceArt : FrameworkElement
 {
     readonly ArtGeometry _geo;
-    readonly SolidColorBrush[] _brushes;
+    readonly ProductArt _art;
     readonly VisualCollection _layers;
     readonly DrawingVisual _body = new(), _light = new(), _caps = new(), _marks = new(), _hoverMark = new();
     DrawingVisual? _screen;
@@ -137,15 +174,14 @@ public sealed class DeviceArt : FrameworkElement
     int _hover = -1;
     readonly ProductImages? _images;
 
-    public DeviceArt(ArtGeometry geometry, SolidColorBrush[] brushes, double fit = 0)
+    public DeviceArt(ProductArt art, double fit = 0)
     {
-        _geo = geometry;
-        _line = fit > geometry.Height ? geometry.Height / fit : 1;
-        _brushes = brushes;
-        _marked = new LedMark[brushes.Length];
+        _art = art;
+        _geo = art.Geometry;
+        _line = fit > _geo.Height ? _geo.Height / fit : 1;
+        _marked = new LedMark[_geo.Leds.Length];
         _layers = new VisualCollection(this) { _body, _light, _marks, _hoverMark };
-        _images = ProductImages.For(geometry);
-        if (_images != null) RenderOptions.SetBitmapScalingMode(_light, BitmapScalingMode.HighQuality);
+        _images = art.Images;
         Zoom = 1;
         DrawBody();
         DrawLight();
@@ -214,12 +250,12 @@ public sealed class DeviceArt : FrameworkElement
         }
     }
 
-    static readonly Brush CapFill = ImzaColors.Brush(Color.FromArgb(0x80, 0x22, 0x24, 0x29));
+    internal static readonly Brush CapFill = ImzaColors.Brush(Color.FromArgb(0x80, 0x22, 0x24, 0x29));
     static readonly Brush CapText = ImzaColors.Brush(Color.FromArgb(0xE6, 0xF2, 0xF3, 0xF5));
     static readonly Brush CapPrint = ImzaColors.Brush(Color.FromArgb(0xD9, 0xC4, 0xC7, 0xCC));
     static readonly Brush CapDark = ImzaColors.Brush(Color.FromRgb(0x26, 0x28, 0x2B));
-    static readonly Pen Bezel = Line(0x0C, 0x0D, 0x0F, 1.6);
-    static readonly Brush Lens = Glass();
+    internal static readonly Pen Bezel = Line(0x0C, 0x0D, 0x0F, 1.6);
+    internal static readonly Brush Lens = Glass();
     static readonly Typeface CapFace = new(new FontFamily("Segoe UI Variable Text, Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
 
     static readonly Dictionary<string, Geometry> Signs = new()
@@ -251,17 +287,12 @@ public sealed class DeviceArt : FrameworkElement
 
     void DrawLight()
     {
-        using (var dc = _light.RenderOpen())
+        _light.Children.Clear();
+        foreach (var layer in _art.Layers)
         {
-            _images?.Draw(dc, _brushes);
-            foreach (int i in _images?.DrawnLeds ?? Enumerable.Range(0, _brushes.Length))
-            {
-                if (_geo.Leds[i] is not { } g) continue;
-                if (_images != null) dc.DrawGeometry(Bezel.Brush, Bezel, g);
-                dc.DrawGeometry(_brushes[i], null, g);
-                if (_images != null) dc.DrawGeometry(Lens, null, g);
-                if (_geo.Caps[i] is { } cap) dc.DrawGeometry(CapFill, null, cap);
-            }
+            var v = new DrawingVisual();
+            using (var dc = v.RenderOpen()) dc.DrawDrawing(layer);
+            _light.Children.Add(v);
         }
         if (_images == null || _images.Caps != null) DrawCaps();
     }
@@ -271,7 +302,7 @@ public sealed class DeviceArt : FrameworkElement
         using var dc = _caps.RenderOpen();
         if (_images?.Caps is { } caps) { foreach (var c in caps) DrawCap(dc, c); return; }
         var d = _geo.Device;
-        for (int i = 0; i < _brushes.Length && i < d.LedNames.Length; i++)
+        for (int i = 0; i < _geo.Leds.Length && i < d.LedNames.Length; i++)
             if (_geo.Leds[i] != null && d.LedShapes[i].IsKey) DrawCap(dc, new(d.LedNames[i], d.LocalPoints[i].X, d.LocalPoints[i].Y, d.LedShapes[i].W, d.LedShapes[i].Form == LedForm.Path, false));
     }
 
@@ -307,7 +338,7 @@ public sealed class DeviceArt : FrameworkElement
     public void LedMoved(int i)
     {
         _geo.Move(i);
-        _images?.Moved(i);
+        _art.Build();
         DrawLight();
         DrawMarks();
     }

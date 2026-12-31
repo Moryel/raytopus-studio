@@ -128,9 +128,15 @@ public partial class MainWindow
     string? CheckReport()
     {
         string text = "";
-        ReportBody(new Core.Discovery.ReportedDevice[] { new("Sample mouse", "1532:0099", DeviceType.Mouse), new("Sample card", "10DE:2782:1462:5132", DeviceType.Gpu) }, t => text = t);
-        return text.Contains("1532:0099") ? null : "The device report did not open with the first device selected";
+        var body = ReportBody(new Core.Discovery.ReportedDevice[] { new("Sample mouse", "1532:0099", DeviceType.Mouse), new("Sample card", "10DE:2782:1462:5132", DeviceType.Gpu) }, t => text = t, d => d.Kind == DeviceType.Mouse ? _views.FirstOrDefault(v => v.Device.RealLeds > 1)?.Loop : null);
+        if (!text.Contains("1532:0099")) return "The device report did not open with the first device selected";
+        void Press(string label) => Buttons(body).First(b => Equals(b.Content, label)).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        foreach (var label in new[] { T("Test its lights"), T("Red"), T("Blue"), T("Blue"), T("All of them"), T("In order"), T("Yes") }) Press(label);
+        return text.Contains("red ok, green looked blue, blue ok · lit together: all · one by one: in order\n") && text.Contains("- Can you test a build: Yes\n") ? null : "The light test did not reach the device report";
     }
+
+    static IEnumerable<Button> Buttons(DependencyObject root) =>
+        LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>().SelectMany(c => c is Button b ? [b] : Buttons(c));
 
     IEnumerable<string> CheckOpenRgb()
     {

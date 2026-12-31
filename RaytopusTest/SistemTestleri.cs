@@ -18,6 +18,22 @@ using RaytopusStudio.Core.Razer;
 using static Yardimci;
 static class SistemTestleri
 {
+    static void DonanKopya(Action<bool, string> Check)
+    {
+        string folder = Directory.CreateTempSubdirectory("raytopus-kopya").FullName, exe = Path.Combine(folder, "RaytopusDeneme.exe"), other = Path.Combine(folder, "baska", "RaytopusDeneme.exe");
+        Directory.CreateDirectory(Path.GetDirectoryName(other)!);
+        foreach (var to in new[] { exe, other }) File.Copy(Path.Combine(Environment.SystemDirectory, "ping.exe"), to);
+        System.Diagnostics.Process Start(string file) => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(file, "-n 60 127.0.0.1") { CreateNoWindow = true })!;
+        using var stuck = Start(exe);
+        using var apart = Start(other);
+        bool ended = SingleInstance.EndCopies(exe, waitMs: 200);
+        Check(ended && stuck.HasExited && !apart.HasExited, "Kaldırma: kapanmayan kopya sonlandırılıyor, başka klasördekine dokunulmuyor");
+        apart.Kill();
+        apart.WaitForExit();
+        Directory.Delete(folder, recursive: true);
+        Check(SingleInstance.EndCopies(exe), "Kaldırma: açık kopya yoksa beklenmiyor");
+    }
+
     static void TekKopya(Action<bool, string> Check)
     {
         string name = @"Local\RaytopusTest." + Guid.NewGuid().ToString("N");
@@ -124,10 +140,13 @@ static class SistemTestleri
         await Task.CompletedTask;
         Console.WriteLine("== USB taraması ==");
         foreach (var u in UsbScanner.Scan()) Console.WriteLine($"  {u.Vendor,-12} {u.Id}  {u.Product}");
+        using (var me = System.Diagnostics.Process.GetCurrentProcess())
+            Check(VendorSoftware.Processes().Contains(me.ProcessName) && VendorSoftware.Processes().Contains("explorer"), "Üretici programları: açık programların listesi okunuyor");
         Console.WriteLine("== Açık üretici programları: " + string.Join(", ", VendorSoftware.Running()));
         Console.WriteLine();
 
         TekKopya(Check);
+        DonanKopya(Check);
         Hakkinda(Check);
 
         // ayrı bir kayıt anahtarı, gerçek Run anahtarına dokunulmaz

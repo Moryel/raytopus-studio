@@ -38,6 +38,8 @@ public sealed class LightingLoop : IDisposable
     // durağan görüntüde; Wake beklemeyi keser
     const double StillMs = 400;
     const int StaticChangeThreshold = 12;
+    // sn; görüntü durulunca seçilen renk uzun beklemez
+    const double SettledInterval = 2;
     public const double IdentifyStep = 0.35;
     // sn; renk seçerken ara tonlar kalıcı hafızaya yazılmasın
     public const double PermanentSettle = 3;
@@ -54,6 +56,7 @@ public sealed class LightingLoop : IDisposable
     volatile LedSurface[] _surfaces = Array.Empty<LedSurface>();
     volatile IReadOnlyDictionary<string, int[]>? _highlight;
     volatile Tuple<LoopDevice, double>? _identify;
+    volatile Tuple<string, Rgb?, double>? _held;
     double _fps, _lastTick;
     long _errors;
 
@@ -109,6 +112,13 @@ public sealed class LightingLoop : IDisposable
     {
         if (d.Decision.Permanent) return;
         _identify = Tuple.Create(d, Now);
+        Wake();
+    }
+
+    // ışık denemesi: cihaz bu renkte kalır, renk yoksa LED'ler sırayla yanar; anahtar null: biter
+    public void Hold(string? device, Rgb? color = null)
+    {
+        _held = device == null ? null : Tuple.Create(device, color, Now);
         Wake();
     }
 
@@ -179,14 +189,14 @@ public sealed class LightingLoop : IDisposable
             var dec = d.Decision;
             bool permanent = dec.Permanent && frame.Length > 0;
             if (permanent) HoldPermanent(d, frame, settled, t);
-            bool identifying = !permanent && IdentifyFrame(d, frame, t);
+            bool identifying = !permanent && (HeldFrame(d, frame, t) || IdentifyFrame(d, frame, t));
             if (!identifying && highlight != null && highlight.TryGetValue(d.Device.Key, out var leds)) Blink(frame, leds, t);
             // önizleme de cihazın gerçekte göstereceğini göstersin
             if (dec.Kind == ControlKind.Static && frame.Length > 0 && !identifying && !permanent)
             {
                 var c = frame[frame.Length / 2];
                 // görüntü durulduysa küçük fark da yazılır
-                if (d.StaticReset || (t - d.StaticTime >= dec.MinIntervalSeconds && MaxDiff(c, d.StaticColor) >= (settled ? 1 : StaticChangeThreshold)))
+                if (d.StaticReset || (t - d.StaticTime >= (settled ? Math.Min(dec.MinIntervalSeconds, SettledInterval) : dec.MinIntervalSeconds) && MaxDiff(c, d.StaticColor) >= (settled ? 1 : StaticChangeThreshold)))
                 {
                     d.StaticReset = false;
                     d.StaticColor = c;
@@ -204,7 +214,7 @@ public sealed class LightingLoop : IDisposable
             else if (d.Kept is { } kept) _send(d.Device, kept); // seçili LED'lerin yanıp sönmesi yalnızca ekranda
         }
         if (changed) FrameChanged?.Invoke();
-        return !changed && highlight == null && _identify == null && settled;
+        return !changed && highlight == null && _identify == null && _held is not { Item2: null } && settled;
     }
 
     // duran renk PermanentSettle sonra cihazın olur; kareye cihazda gerçekte duran renk konur
@@ -222,6 +232,16 @@ public sealed class LightingLoop : IDisposable
     // cihazın Raytopus'tan önce bildirdiği renk
     static Rgb Reported(RgbDevice d) =>
         d.ActiveMode >= 0 && d.ActiveMode < d.Modes.Count && d.Modes[d.ActiveMode] is { HasModeColor: true, Colors: { Length: > 0 } c } ? c[0] : Rgb.Black;
+
+    bool HeldFrame(LoopDevice d, Rgb[] frame, double t)
+    {
+        if (_held is not { } held || held.Item1 != d.Device.Key) return false;
+        Array.Fill(frame, held.Item2 ?? Rgb.Black);
+        if (held.Item2 != null) return true;
+        var order = Enumerable.Range(0, frame.Length).Where(d.Device.HasLed).ToArray();
+        if (order.Length > 0) frame[order[(int)((t - held.Item3) / Math.Min(IdentifyStep, 15.0 / order.Length)) % order.Length]] = new Rgb(255, 255, 255);
+        return true;
+    }
 
     bool IdentifyFrame(LoopDevice d, Rgb[] frame, double t)
     {

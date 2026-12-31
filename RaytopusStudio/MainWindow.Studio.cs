@@ -449,7 +449,7 @@ public partial class MainWindow
                 var key = LightLayer.LedKey(v.Device.Key, i);
                 marks[i] = _sel.Contains(key) ? LedMark.Selected : targets.Contains(key) ? LedMark.Target : LedMark.None;
             }
-            v.Art.Mark(marks, whole: targets.Contains(v.Device.Key));
+            v.Art?.Mark(marks, whole: targets.Contains(v.Device.Key));
         }
         UpdateHighlight();
     }
@@ -488,10 +488,10 @@ public partial class MainWindow
     void ShowHover(Point? stage, Point at)
     {
         var hit = stage is { } p && _drag == null ? Hit(p) : null;
-        if (_hoverView != null && _hoverView != hit?.View) _hoverView.Art.Hover = -1;
+        if (_hoverView != null && _hoverView != hit?.View && _hoverView.Art is { } left) left.Hover = -1;
         _hoverView = hit?.View;
         if (hit is not { } h) { HoverTag.Visibility = Visibility.Collapsed; return; }
-        h.View.Art.Hover = h.Led;
+        h.View.Art!.Hover = h.Led;
         HoverText.Text = h.Led >= 0 ? LedLabel(h.View.Device, h.Led) : h.View.Device.Name;
         HoverTag.Visibility = Visibility.Visible;
         HoverTag.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
@@ -653,7 +653,7 @@ public partial class MainWindow
 
     void PositionLed(DeviceView v, int i)
     {
-        v.Art.LedMoved(i);
+        v.Art!.LedMoved(i);
         v.Thumbs.Clear();
         v.Rel[i] = RelativeTo(v, i);
         v.Surface.Xs[i] = v.X + v.Rel[i].X;

@@ -357,6 +357,7 @@ static class CizimTestleri
         check(missing.Count == 0, "genel biçim: hepsinin resmi ve ışık katmanı pakette" + (missing.Count > 0 ? " · eksik: " + string.Join(", ", missing) : ""));
 
         var bad = new List<string>();
+        var dark = new List<string>();
         int drawn = 0;
         foreach (var (type, name, file) in Known.Where(k => k.Type is not (DeviceType.Dram or DeviceType.Accessory)))
             foreach (int n in new[] { 1, 2, 3, 5, 8, 13, 24, 40 })
@@ -368,7 +369,11 @@ static class CizimTestleri
                 if (one.ShapeName != Form(type, name).Title || one.RealLeds != n || !Inside(one) || Distinct(one) != n) bad.Add($"{name}, {n} LED: {one.ShapeName ?? "gövdesiz"}");
                 else if (!one.LocalPoints.SequenceEqual(two.LocalPoints) || !one.LedShapes.SequenceEqual(two.LedShapes)) bad.Add($"{name}, {n} LED: iki açılışta farklı");
                 else if (ProductImages.For(new ArtGeometry(one)) is not { } image || Form(type, name).Lights.Length > 0 && image.DrawnLeds.Count > 0) bad.Add($"{name}, {n} LED: ışık resimdeki açıklığa denk gelmiyor");
+                var art = new ProductArt(new ArtGeometry(one));
+                var lost = Enumerable.Range(0, n).Where(i => !art.Lights.Any(l => l.Has(i))).ToList();
+                if (lost.Count > 0) dark.Add($"{name}, {n} LED: {string.Join(" ", lost)}");
             }
+        check(dark.Count == 0, $"genel biçim: {drawn} cihazda her LED ekranda kendi rengini gösteriyor" + (dark.Count > 0 ? " · " + string.Join(", ", dark) : ""));
         check(bad.Count == 0, $"genel biçim: {drawn} cihazda LED'ler gövdenin içinde, resmin ışık geçiren yerinde ve her açılışta aynı" + (bad.Count > 0 ? " · " + string.Join(", ", bad) : ""));
 
         RgbDevice Sticks(string name, int count, int leds) => Shaped(new RgbDevice

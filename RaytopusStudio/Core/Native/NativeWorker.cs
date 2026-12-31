@@ -41,7 +41,7 @@ public sealed class NativeWorker
         _batteryRead = batteryRead;
         _noticed = noticed;
         _previous = previous;
-        _thread = new Thread(Loop) { IsBackground = true, Name = "USB · " + name };
+        _thread = new Thread(Loop) { IsBackground = true, Name = "Light · " + name };
         _thread.Start();
     }
 
@@ -182,7 +182,7 @@ public sealed class NativeWorker
                 {
                     same = ReferenceEquals(last, frame) || frame.AsSpan().SequenceEqual(last);
                     if (same) _sent = frame; // aynı renkler zaten cihazda, karartmayı bekleyen boşuna beklemesin
-                    double due = same ? drv.KeepAliveSeconds * 1000 : interval;
+                    double due = same ? drv.KeepAliveSeconds * 1000 : Math.Max(interval, 1000.0 / drv.MaxFps);
                     double left = due - Stopwatch.GetElapsedTime(sentAt).TotalMilliseconds;
                     if (left > 0.5) { wait = left; continue; }
                 }

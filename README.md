@@ -22,7 +22,13 @@ One Windows app for the RGB lighting, fans and settings of parts from different 
 - **Monitoring:** graphics card and liquid temperature, pump and fan speed.
 - **Cooling control:** off by default, see below.
 
-It is free and open source, needs no account, shows no ads and sends nothing anywhere. It installs no kernel driver, so there is nothing of that kind for anti-cheat software to object to.
+It is free and open source, needs no account, shows no ads and sends no data about you or your devices. It installs no kernel driver, so there is nothing of that kind for anti-cheat software to object to.
+
+## Updates
+
+Once a day Raytopus asks GitHub whether there is a newer version and tells you if there is. The request only carries the name of the program; like any site, GitHub sees your IP address. You can turn the check off in Settings.
+
+Nothing is installed until you click Update. Raytopus then downloads the setup, compares it with the size and SHA-256 that GitHub lists, updates and opens again. This catches a broken or changed download, but it is not a replacement for a digital signature, which the setup does not have yet. Versions up to 1.0.4 do not have this and are updated by hand.
 
 ## From MoodSync to Raytopus
 
@@ -57,7 +63,7 @@ Note: Corsair memory is controlled through iCUE and needs a Corsair file that is
 
 Other Razer and Logitech models, ASUS motherboards and NVIDIA cards are recognized too, with whatever settings they report. If you have [OpenRGB](https://openrgb.org) installed, Raytopus can also use the devices it knows. OpenRGB is a separate program and is not included.
 
-If your device is missing, open Settings › About › Device report and paste the text into [this discussion](https://github.com/Moryel/raytopus-studio/discussions/1). If something does not work right, please [report it](https://github.com/Moryel/raytopus-studio/issues/new?template=problem.yml).
+If your device is missing, open Settings › About › Device report, answer the short questions and paste the text into [this discussion](https://github.com/Moryel/raytopus-studio/discussions/1). If something does not work right, please [report it](https://github.com/Moryel/raytopus-studio/issues/new?template=problem.yml).
 
 ## Installing
 
@@ -66,7 +72,7 @@ Windows 10 (2004 or later) or Windows 11, 64-bit. Download the setup file from [
 The setup file is not digitally signed yet, so Windows may show "Windows protected your PC". The release page lists the file's SHA-256; you can compare it before you run the file:
 
 ```powershell
-Get-FileHash .\RaytopusStudio-1.0.4-setup.exe
+Get-FileHash .\RaytopusStudio-1.0.5-setup.exe
 ```
 
 If Smart App Control is on, Windows blocks unsigned programs completely. Please don't turn it off for Raytopus; wait for a signed version.

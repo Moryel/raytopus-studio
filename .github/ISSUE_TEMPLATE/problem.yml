@@ -23,7 +23,7 @@ body:
     attributes:
       label: Raytopus version
       description: Settings › About
-      placeholder: 1.0.4
+      placeholder: 1.0.5
     validations:
       required: true
   - type: input

@@ -50,6 +50,7 @@
             </StackPanel>
 
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
+                <Button x:Name="NewVersionButton" Visibility="Collapsed" Margin="0,0,10,0" Padding="10,0" MinHeight="26" Height="26" FontSize="12" Click="NewVersionButton_Click" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="{l:T 'See what is new'}"/>
                 <Border x:Name="StatusPill" Style="{StaticResource Pill}" WindowChrome.IsHitTestVisibleInChrome="True">
                     <StackPanel Orientation="Horizontal">
                         <Ellipse x:Name="StatusDot" Width="7" Height="7" Fill="{StaticResource Warn}" VerticalAlignment="Center"/>
@@ -127,6 +128,38 @@
                             <StackPanel>
                                 <TextBlock Text="{l:T 'Keep running in the tray when closed'}"/>
                                 <TextBlock Text="{l:T 'Effects keep running after the window closes. To exit completely: tray icon → Exit.'}" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock x:Name="UpdatesLabel" Text="{l:T 'Updates'}" Style="{StaticResource SectionLabel}"/>
+                <Border Background="{StaticResource Panel}" CornerRadius="6" Padding="16,4" Margin="0,0,0,20">
+                    <StackPanel>
+                        <DockPanel Margin="0,10">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="24,0,0,0">
+                                <Button x:Name="CheckButton" Content="{l:T 'Check now'}" Click="CheckUpdates_Click"/>
+                                <Button x:Name="UpdateNews" Content="{l:T 'On GitHub'}" Click="UpdateNews_Click"/>
+                                <Button x:Name="UpdateButton" Style="{StaticResource AccentButton}" Content="{l:T 'Update'}" Margin="8,0,0,0" Click="Update_Click"/>
+                            </StackPanel>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="UpdateTitle" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="UpdateDetail" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap" LineHeight="17"/>
+                                <ItemsControl x:Name="UpdateNotes" Margin="0,4,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Mode=OneTime, StringFormat='• {0}'}" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,4,0,0" TextWrapping="Wrap" LineHeight="17" MaxHeight="34" TextTrimming="CharacterEllipsis"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DockPanel>
+                        <Border Height="1" Background="{StaticResource Line}"/>
+                        <DockPanel Margin="0,10">
+                            <CheckBox x:Name="UpdatesBox" DockPanel.Dock="Right" VerticalAlignment="Center" Click="Updates_Click"/>
+                            <StackPanel>
+                                <TextBlock Text="{l:T 'Check for updates automatically'}"/>
+                                <TextBlock Text="{l:T 'Once a day, Raytopus asks GitHub for the latest version number. Nothing about you or your devices is sent, but like any site GitHub sees your IP address. Nothing is installed until you click Update.'}" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,2,24,0" TextWrapping="Wrap" LineHeight="17"/>
                             </StackPanel>
                         </DockPanel>
                     </StackPanel>
@@ -242,14 +275,6 @@
                             <StackPanel>
                                 <TextBlock Text="{l:T 'Is your device missing?'}"/>
                                 <TextBlock Text="{l:T 'Copies the technical details of a device you choose, so support for it can be added. You see the text first and share it on GitHub yourself.'}" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
-                            </StackPanel>
-                        </DockPanel>
-                        <Border Height="1" Background="{StaticResource Line}"/>
-                        <DockPanel Margin="0,10">
-                            <Button DockPanel.Dock="Right" Content="{l:T 'New versions'}" VerticalAlignment="Center" Margin="24,0,0,0" Click="Releases_Click"/>
-                            <StackPanel>
-                                <TextBlock Text="{l:T 'Updates'}"/>
-                                <TextBlock Text="{l:T 'Raytopus never goes online by itself. New versions are published on GitHub; install them over this one, your settings stay.'}" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,2,0,0" TextWrapping="Wrap" LineHeight="17"/>
                             </StackPanel>
                         </DockPanel>
                         <Border Height="1" Background="{StaticResource Line}"/>

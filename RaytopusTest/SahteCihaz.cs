@@ -86,6 +86,7 @@ sealed class SahteCihaz
     public volatile string? Notice;
     public bool KeepOnlyLast;
     public double KeepAliveSeconds = 60;
+    public int MaxFps = 30;
 
     public SahteCihaz(string path, int leds) { Path = path; Leds = leds; }
 
@@ -132,6 +133,7 @@ sealed class SahteCihaz
         bool _closed;
         public Driver(SahteCihaz c) => _c = c;
         public override double KeepAliveSeconds => _c.KeepAliveSeconds;
+        public override int MaxFps => _c.MaxFps;
         public override string? Notice => _c.Notice;
 
         void Check()

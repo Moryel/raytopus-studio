@@ -8,6 +8,7 @@ public sealed class TrayIcon : IDisposable
     readonly WinForms.NotifyIcon _icon;
     readonly WinForms.ToolStripMenuItem _autostart;
     readonly Icon _image;
+    Action? _hintClick;
 
     public TrayIcon(Action open, Action rescan, Func<bool> autostartOn, Action<bool> setAutostart, Action exit)
     {
@@ -26,6 +27,7 @@ public sealed class TrayIcon : IDisposable
 
         _icon = new WinForms.NotifyIcon { Icon = _image, Text = "Raytopus Studio", ContextMenuStrip = menu, Visible = true };
         _icon.MouseClick += (_, e) => { if (e.Button == WinForms.MouseButtons.Left) open(); };
+        _icon.BalloonTipClicked += (_, _) => _hintClick?.Invoke();
     }
 
     // Windows en fazla 127 karakter alıyor
@@ -35,7 +37,11 @@ public sealed class TrayIcon : IDisposable
         _icon.Text = t.Length > 127 ? t[..126] + "…" : t;
     }
 
-    public void ShowHint(string title, string text) => _icon.ShowBalloonTip(4000, title, text, WinForms.ToolTipIcon.None);
+    public void ShowHint(string title, string text, Action? click = null)
+    {
+        _hintClick = click;
+        _icon.ShowBalloonTip(4000, title, text, WinForms.ToolTipIcon.None);
+    }
 
     public void Dispose()
     {

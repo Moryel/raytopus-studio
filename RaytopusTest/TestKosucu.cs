@@ -23,6 +23,7 @@ static class TestKosucu
         ("denetim", DenetimTestleri.Run),
         ("hafiza", HafizaTestleri.Run),
         ("guvenlik", GuvenlikTestleri.Run),
+        ("guncelleme", GuncellemeTestleri.Run),
         ("cizim", c => { CizimTestleri.Run(c); return Task.CompletedTask; }),
         ("cevre", CevreTestleri.Run),
         ("openrgb", OpenRgbTestleri.Run),
