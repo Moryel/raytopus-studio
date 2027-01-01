@@ -799,7 +799,8 @@ public sealed class DeviceManager : IDisposable
             if (direct.Zones is [{ IsResizable: true }] && twin.ColorCount > 0 && _paired.Add($"{direct.Key}|{twin.ColorCount}"))
                 ZoneSizeLearned?.Invoke(direct.Key, direct.Zones[0].Name, twin.ColorCount);
 
-        list.AddRange(_openRgbDevices.Where(d => d.UsbId is not { } id || !usb.Contains(id)));
+        var cards = list.Where(d => d.Type == DeviceType.Gpu).ToList();
+        list.AddRange(_openRgbDevices.Where(d => (d.UsbId is not { } id || !usb.Contains(id)) && !(d.Type == DeviceType.Gpu && cards.Any(c => c.Key == d.Key || Products.SameGpu(c.Name, d.Name)))));
         foreach (var d in _openRgbDevices) if (d.UsbId is { } id) usb.Add(id);
         list.AddRange(icue);
         _lampDevices = _lamps.Devices.Where(l =>
@@ -853,7 +854,7 @@ public sealed class DeviceManager : IDisposable
         bool icueOpen = RunningApps.Contains("iCUE");
         var sources = new List<SourceStatus>
         {
-            new(T("Direct USB"), direct > 0 ? T($"{direct} devices") : DirectErrors.Count > 0 ? T($"{DirectErrors.Count} devices could not be opened, will try again") : T("no devices"),
+            new(T("Direct"), direct > 0 ? T($"{direct} devices") : DirectErrors.Count > 0 ? T($"{DirectErrors.Count} devices could not be opened, will try again") : T("no devices"),
                 DirectErrors.Count > 0 ? StatusLevel.Warn : direct > 0 ? StatusLevel.Ok : StatusLevel.Idle),
             new("Razer Chroma", _chroma.Status.Replace("Razer Chroma · ", "").Replace("Razer Chroma ", ""),
                 _chroma.IsInitialized ? StatusLevel.Ok : _chroma is { SynapseRunning: true, InitError: not null } ? StatusLevel.Warn : StatusLevel.Idle),

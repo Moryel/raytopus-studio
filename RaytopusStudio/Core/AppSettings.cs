@@ -30,7 +30,7 @@ public enum ExitBehavior
 public sealed class AppSettings
 {
     public int Version { get; set; }
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
 
     // null: İngilizce
     public string? Language { get; set; }
@@ -362,6 +362,14 @@ public sealed class AppSettings
                 foreach (var z in zones.Where(z => z.Value <= 0).Select(z => z.Key).ToList()) zones.Remove(z);
             foreach (var k in ZoneSizes.Where(z => z.Value.Count == 0).Select(z => z.Key).ToList()) ZoneSizes.Remove(k);
             if (CustomLayouts.Count > 0) (OldLayouts, CustomLayouts) = (CustomLayouts, new());
+        }
+        if (Version < 3)
+        {
+            // bu kartlar tek LED'di
+            var cards = Native.CardModel.All.Where(m => m.Ways[0].Family == Native.CardFamily.MsiLed).ToList();
+            foreach (var targets in Profiles.SelectMany(p => p.Layers).Select(l => l.Targets))
+                foreach (var t in targets.Where(t => t.EndsWith("::0") && cards.Any(m => t.StartsWith(m.Name + "|"))).ToList())
+                    targets.AddRange(Enumerable.Range(1, Native.CardLight.MsiLeds - 1).Select(i => t[..^1] + i).Except(targets).ToList());
         }
         Version = Math.Max(Version, CurrentVersion);
     }

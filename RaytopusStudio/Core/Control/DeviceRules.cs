@@ -118,13 +118,20 @@ public static class DeviceRules
         int staticMode = FindStaticMode(d);
         bool directOk = direct >= 0 && !d.Modes[direct].AutoSaves;
 
+        if (d.HoldSeconds > 0 && directOk && ov != ControlOverride.Live)
+            return new(ControlKind.Static, T("Static color"),
+                T($"This card restarts its lighting on every color change, so moving effects stutter on it. It shows a single color instead: a still color is applied right away, and during moving effects it changes at most once every {d.HoldSeconds:0} s. To see every change anyway, choose live mode. Nothing is written to the card's permanent memory."),
+                0, direct, d.HoldSeconds);
+
         if (ov != ControlOverride.Static && directOk)
         {
-            int fps = d.IsSlowBus ? SlowBusFps : UsbFps;
-            string reason = native
+            int fps = d.MaxFps > 0 ? Math.Min(UsbFps, d.MaxFps) : d.IsSlowBus ? SlowBusFps : UsbFps;
+            string reason = native && d.Type == DeviceType.Gpu
+                ? T("Raytopus controls the card's lighting itself, through the NVIDIA driver, with no other program in between. Only colors that change are sent, and nothing is written to the card's permanent memory.")
+                : native
                 ? T("Raytopus controls this device with its own driver, straight over USB with no other program in between. Only frames that change are sent, and nothing is written to the device's permanent memory.")
                 : T("The device supports \"Direct\" mode, so the effect is sent frame by frame. Only frames that change are sent.");
-            if (d.IsSlowBus) reason += T($" The SMBus/I²C bus is slow, so the speed is limited to {fps} FPS.");
+            if (d.IsSlowBus && fps < UsbFps) reason += T($" The SMBus/I²C bus is slow, so the speed is limited to {fps} FPS.");
             if (d.Note != null) reason += " " + d.Note;
             if (d.Notice != null) reason = d.Notice + " " + reason;
             return new(ControlKind.Live, T($"Live · {fps} FPS"), reason, fps, direct);

@@ -33,6 +33,7 @@ public sealed class EffectSettings
     // 1: en yakın ekran kenarı
     public int EdgeMode;
     public double Saturation;
+    public Lighting.LightClip? Clip;
 
     public void Set(string key, double v)
     {
@@ -126,7 +127,9 @@ public abstract class Effect
         new RainbowWaveEffect(), new ColorWaveEffect(), new WheelEffect(), new RippleEffect(),
         new ReactiveEffect(), new KeyRippleEffect(), new ScannerEffect(), new StarlightEffect(),
         new RainEffect(), new FireEffect(), new PlasmaEffect(), new AuroraEffect(),
-        new AudioMeterEffect(), new AmbientEffect(), new ScreenMirrorEffect(), new PaintEffect(),
+        new AudioMeterEffect(), new AmbientEffect(), new ScreenMirrorEffect(), new VideoEffect(), new PaintEffect(),
+        new LightningEffect(), new OceanEffect(), new LavaEffect(), new FirefliesEffect(), new MeteorEffect(), new FireworksEffect(),
+        new SpiralEffect(), new MosaicEffect(), new HeartbeatEffect(), new ChaseEffect(), new RadarEffect(), new KeyCrossEffect(), new AudioPulseEffect(),
     };
 
     public static Effect ById(string? id) => All.FirstOrDefault(e => e.Id == id) ?? All[0];
@@ -146,6 +149,12 @@ public abstract class Effect
 
     protected static Rgb Ramp(EffectSettings s, double k) =>
         s.Lut != null ? s.Lut[(int)(Math.Clamp(k, 0, 1) * 255)] : Rgb.Lerp(s.Color1, s.Color2, k);
+
+    Rgb[]? _own;
+
+    // renk seçilmediyse efektin kendi renkleri
+    protected Rgb Tone(EffectSettings s, double k) => (s.Lut ?? (_own ??= Lighting.LightingEngine.BuildLut(
+        DefaultStops.Select((c, i) => new Lighting.ColorStop { Pos = i / (double)(DefaultStops.Count - 1), Color = c }).ToList(), cyclic: false)))[(int)(Math.Clamp(k, 0, 1) * 255)];
 
     protected static Rgb Cycle(EffectSettings s, double k)
     {
@@ -566,6 +575,27 @@ public sealed class ScreenMirrorEffect : Effect
         double gray = (r + g + b) / 3, f = 1 + Math.Clamp(k, 0, 1);
         static byte B(double v) => (byte)Math.Clamp(Math.Round(v), 0, 255);
         return new Rgb(B(gray + (r - gray) * f), B(gray + (g - gray) * f), B(gray + (b - gray) * f));
+    }
+}
+
+public sealed class VideoEffect : Effect
+{
+    public const string EffectId = "video";
+    public override string Id => EffectId;
+    public override string Name => T("Video");
+    public override string Description => T("Your own video, GIF or picture, spread across the desk");
+    public override string Glyph => "▶";
+    public override bool SupportsPlayback => true;
+    public override IReadOnlyList<ParamDef> Params { get; } = new[]
+    {
+        SpeedP, new ParamDef("sat", T("Vibrance"), 0, 1, .3, T("Natural"), T("Vivid")),
+    };
+    public override double CycleSeconds(EffectSettings s) => (s.Clip?.Seconds ?? 1) / Math.Max(.1, s.Speed);
+    public override Rgb Compute(FxContext c, EffectSettings s)
+    {
+        if (s.Clip == null) { c.Alpha = 0; return Rgb.Black; }
+        var (r, g, b) = s.Clip.At(c.Nx, c.Ny, c.T * s.Speed);
+        return ScreenMirrorEffect.Saturate(r, g, b, s.Saturation);
     }
 }
 

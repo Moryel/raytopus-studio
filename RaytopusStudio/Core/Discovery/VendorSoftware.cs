@@ -22,6 +22,11 @@ public static class VendorSoftware
         new("turtle", "Roccat Swarm", new[] { "ROCCAT_Swarm", "ROCCAT_Swarm_Monitor", "Turtle Beach Swarm II" }),
         new("cooler master", "Cooler Master MasterPlus", new[] { "MasterPlus", "MasterPlusApp", "CoolerMaster.MasterPlus" }),
         new("msi", "MSI Center", new[] { "MSI.CentralServer", "MSI Center", "MysticLight" }),
+        new("gigabyte", "Gigabyte Control Center", new[] { "GCC", "RGBFusion" }),
+        new("evga", "EVGA Precision X1", new[] { "PrecisionX_x64" }),
+        new("palit", "ThunderMaster", new[] { "ThunderMaster" }),
+        new("pny", "PNY VelocityX", new[] { "VelocityX" }),
+        new("colorful", "iGame Center", new[] { "iGame Center" }),
     };
 
     public static HashSet<string> Processes()

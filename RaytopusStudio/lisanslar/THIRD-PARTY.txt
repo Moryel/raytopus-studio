@@ -84,9 +84,9 @@ Solaar                GPL 2    https://github.com/pwr-Solaar/Solaar
 liquidctl             GPL 3    https://github.com/liquidctl/liquidctl
 OpenLinkHub           GPL 3    https://github.com/jurkovic-nikola/OpenLinkHub
 LibreHardwareMonitor  MPL 2.0  https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
+nvapi-rs              MIT      https://github.com/arcnmx/nvapi-rs
 rivalcfg              WTFPL    https://github.com/flozz/rivalcfg
 G-Helper              GPL 3    https://github.com/seerge/g-helper
-nvapi-rs              MIT      https://github.com/arcnmx/nvapi-rs
 
 
 Product and brand names belong to their owners and are used only to identify compatible products. Raytopus Studio is not affiliated with these companies or projects.

@@ -17,7 +17,7 @@ One Windows app for the RGB lighting, fans and settings of parts from different 
 
 ## What it does
 
-- **Lighting:** layers, 20 effects, screen mirroring, audio and key reactions, per-key painting.
+- **Lighting:** layers, 34 effects, your own video or GIF, screen mirroring, audio and key reactions, per-key painting.
 - **Mouse and keyboard settings:** DPI and stages, polling rate, wheel, battery, depending on the model.
 - **Monitoring:** graphics card and liquid temperature, pump and fan speed.
 - **Cooling control:** off by default, see below.
@@ -48,7 +48,7 @@ Every model by name is in the [full device list](DEVICES.md).
 | Corsair Lighting Node Pro | Lighting | No |
 | Corsair Vengeance RGB RT | Lighting while iCUE is open | See the note |
 | Logitech MX Master 4 | DPI, wheel, haptics, battery | No |
-| MSI RTX 4070 Ti Gaming X Trio | Temperature; lighting through OpenRGB | Yes. Fan and power limits not yet |
+| MSI RTX 4070 Ti Gaming X Trio | Lighting through the NVIDIA driver, temperature | Yes. Fan and power limits not yet |
 | NZXT Kraken 2023 | Pump speed and liquid temperature | Yes. Changing them not yet |
 | NZXT Kraken Z, 2023 Elite, 2024 Plus, 2024 Elite RGB | Same as above | No |
 | Razer Basilisk V3 | Lighting, DPI, polling rate, wheel | Yes |
@@ -63,13 +63,14 @@ Every model by name is in the [full device list](DEVICES.md).
 | NZXT Hue 2, Hue 2 Ambient, Smart Device V2, RGB & Fan Controller, RGB & Fan Controller 2024, RGB Controller | Lighting of the connected fans and strips | Not yet |
 | Roccat and Turtle Beach: Vulcan 100, 120, TKL, Pro, TKL Pro, II, II TKL, Pyro, Magma, Magma Mini, Kone Pro, Kone XP, Kone Aimo, Kone Aimo 16K, Burst Core, Burst Pro, Sense Aimo | Lighting | Not yet |
 | Cooler Master MM530, MM711, MM712, MM720, MM730 | Lighting | Not yet |
+| 633 more NVIDIA graphics cards from ASUS, Colorful, EVGA, Gainward, Galax, Gigabyte, MSI, Palit, PNY and NVIDIA | Lighting through the NVIDIA driver | Not yet |
 | Corsair MM700, MM800 RGB, ST100, Commander Pro, LS100, LT100, 1000D, SPEC OMEGA RGB | Lighting | Not yet |
 
 The Razer lights were tried with Synapse open and with it closed.
 
 Note: Corsair memory is controlled through iCUE and needs a Corsair file that is not in this download, so it does not work out of the box.
 
-Other Razer and Logitech models, ASUS motherboards and NVIDIA cards are recognized too, with whatever settings they report. If you have [OpenRGB](https://openrgb.org) installed, Raytopus can also use the devices it knows. OpenRGB is a separate program and is not included.
+Other Razer and Logitech models, ASUS motherboards and other NVIDIA cards are recognized too, with whatever settings they report. Zotac cards are left out on purpose: they save every color to permanent memory. If you have [OpenRGB](https://openrgb.org) installed, Raytopus can also use the devices it knows. OpenRGB is a separate program and is not included.
 
 If your device is missing or is listed but stays dark, open Settings › About › Test and report. It tests the device, writes a report you can read first and opens the GitHub form for you. If something does not work right, please [report it](https://github.com/Moryel/raytopus-studio/issues/new?template=problem.yml).
 
@@ -80,7 +81,7 @@ Windows 10 (2004 or later) or Windows 11, 64-bit. Download the setup file from [
 The setup file is not digitally signed yet, so Windows may show "Windows protected your PC". The release page lists the file's SHA-256; you can compare it before you run the file:
 
 ```powershell
-Get-FileHash .\RaytopusStudio-1.0.5-setup.exe
+Get-FileHash .\RaytopusStudio-1.0.6-setup.exe
 ```
 
 If Smart App Control is on, Windows blocks unsigned programs completely. Please don't turn it off for Raytopus; wait for a signed version.

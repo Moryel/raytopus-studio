@@ -389,7 +389,7 @@ public sealed class OpenRgbEngine : IDisposable
     static readonly string[] AuraNames = { "ASUS Aura Motherboard", "ASUS Aura Addressable" }, SlipstreamNames = { "Corsair Slipstream Wireless Receiver HW", "Corsair Slipstream Wireless Receiver SW" },
         LogitechNames = { "Logitech HID++ 2.0", "Logitech Lightspeed Receiver" };
 
-    public static bool IsOwnName(string detector) => OwnNames.Contains(detector) || LightModels.All.Any(m => m.Detectors.Contains(detector) && LightModels.IsOurs(m)) || AuraNames.Contains(detector);
+    public static bool IsOwnName(string detector) => OwnNames.Contains(detector) || LightModels.OwnDetectors().Contains(detector) || AuraNames.Contains(detector);
 
     // üretici programı açık olan markaya karışılmaz; Razer hariç, renkler Synapse'in kanalından gidiyor
     public static List<EngineTarget> Targets(IEnumerable<UsbDeviceInfo> usb, IReadOnlyList<InternalPart> parts, IReadOnlySet<string> apps)
@@ -398,7 +398,7 @@ public sealed class OpenRgbEngine : IDisposable
         foreach (var u in usb)
             if (!IsOwnModel(u.Id) && Blocker(u.Vendor, u.Product, apps) == null) list.Add(new(u.Id, u.Product, u.Kind ?? DeviceType.Unknown));
         foreach (var p in parts)
-            if (p is { Type: DeviceType.Gpu, Id: { } id } && Blocker("", p.Name, apps) == null) list.Add(new(id, p.Name, p.Type));
+            if (p is { Type: DeviceType.Gpu, Id: { } id } && !IsOwnModel(id) && Blocker("", p.Name, apps) == null) list.Add(new(id, p.Name, p.Type));
         list.Add(EngineTarget.Computer);
         return list;
     }
@@ -406,7 +406,7 @@ public sealed class OpenRgbEngine : IDisposable
     public static EngineOff OffFor(IEnumerable<UsbDeviceInfo> usb, IReadOnlyList<InternalPart> parts, IReadOnlySet<string> apps)
     {
         var plugged = usb.ToList();
-        var names = OwnNames.Concat(LightModels.All.Where(LightModels.IsOurs).SelectMany(m => m.Detectors)).ToHashSet(StringComparer.Ordinal);
+        var names = OwnNames.Concat(LightModels.OwnDetectors()).ToHashSet(StringComparer.Ordinal);
         // aile adı başka modelleri de kapsıyor, yalnızca bizimki takılıysa kapatılır
         if (plugged.Any(u => AuraLight.Pids.Any(p => u.Id == $"{AuraLight.Vid:X4}:{p:X4}"))) names.UnionWith(AuraNames);
         if (plugged.Any(u => CorsairKeyboardModel.All.Any(m => m.ReceiverUsbId == u.Id))) names.UnionWith(SlipstreamNames);

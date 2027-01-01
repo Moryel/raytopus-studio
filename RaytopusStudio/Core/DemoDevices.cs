@@ -18,7 +18,7 @@ public static class DemoDevices
             Razer(0x0099, 566, 92),
             Copy(board, 24, 384, "0B05:1939"),
             Device("Corsair VENGEANCE RGB RT", "Corsair", DeviceType.Dram, 272, 384, null, (T("Module 1"), 10), (T("Module 2"), 10), (T("Module 3"), 10), (T("Module 4"), 10)),
-            Device("MSI GeForce RTX 4070 Ti Gaming X Trio", "MSI", DeviceType.Gpu, 408, 384, null, ("GPU", 1)),
+            Device("MSI GeForce RTX 4070 Ti Gaming X Trio", "MSI", DeviceType.Gpu, 408, 384, null, ("GPU", 34)),
             Copy(LightingNodeModel.Find(0x0C1A)!.Describe("demo", null), 408, 552, "1B1C:0C1A"),
         };
     }

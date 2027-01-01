@@ -40,7 +40,7 @@ public static class SupportedProducts
             Add("model|" + def.Name, def.Name, type, id, type switch
             {
                 DeviceType.Motherboard => T("Lighting · fan curves with administrator rights"),
-                DeviceType.Gpu => T("Temperature · fan, power and temperature limit with administrator rights"),
+                DeviceType.Gpu => id != null && CardModel.Find(id) != null ? T("Lighting · temperature · fan, power and temperature limit with administrator rights") : T("Temperature · fan, power and temperature limit with administrator rights"),
                 DeviceType.Mouse => T("DPI · wheel · haptics · battery"),
                 DeviceType.Dram => T("Lighting while iCUE is open"),
                 DeviceType.Headset => T("Recognized; battery and settings can't be read yet"),
@@ -56,7 +56,7 @@ public static class SupportedProducts
         return list;
     }
 
-    static bool HasCard(ILightModel m) => m.Tried || DeviceDefinitions.All.Any(d => d.Match.Usb.Contains(m.UsbId, StringComparer.OrdinalIgnoreCase));
+    static bool HasCard(ILightModel m) => m.Tried || DeviceDefinitions.All.Any(d => d.Match.Usb.Contains(m.UsbId, StringComparer.OrdinalIgnoreCase) || d.Match.Pci?.Contains(m.UsbId, StringComparer.OrdinalIgnoreCase) == true);
 
     // ışığı sürülür ama gerçeğinde denenmedi, çizimi de yok
     public static List<string> Untried() => LightModels.All.Where(m => !HasCard(m)).Select(m => m.Family).Distinct().Order(StringComparer.OrdinalIgnoreCase).ToList();

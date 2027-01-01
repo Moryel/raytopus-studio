@@ -35,6 +35,9 @@ public sealed class LightLayer
     public double Speed { get; set; } = 1;
     // yoksa efektin varsayılanı
     public Dictionary<string, double> Params { get; set; } = new();
+    // LightClip kimliği
+    public string? Clip { get; set; }
+    public string? ClipName { get; set; }
     // 0-1
     public double Opacity { get; set; } = 1;
     public BlendMode Blend { get; set; } = BlendMode.Normal;
@@ -84,6 +87,8 @@ public sealed class LightLayer
         Targets ??= new();
         Targets.RemoveAll(t => t == null);
         Paint ??= new();
+        if (!LightClip.IsId(Clip)) Clip = null;
+        if (ClipName?.Length > 80) ClipName = ClipName[..80];
         Speed = Num(Speed, .1, 3, 1);
         Opacity = Num(Opacity, 0, 1, 1);
         Count = Math.Clamp(Count, 1, 1000);

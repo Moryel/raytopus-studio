@@ -207,7 +207,12 @@ public sealed class EffectIcon : FrameworkElement
         "scanner" => _s.Color1.Scale(Math.Clamp(1.25 - Math.Abs(nx - .5 - .5 * Swing(t)) / .11, 0, 1)),
         "plasma" => One(t * 1.5 + 1.7, nx, ny),
         "aurora" => Vivid(One(t * 3 + 33.4, nx, ny)),
+        "lightning" => One(t * 1.5, nx, ny),
+        "heartbeat" => One(t, .5 + (nx - .5) * .5, .5 + (ny - .5) * .5),
+        "key-cross" => _s.Color1.Scale(Math.Clamp(1.2 - Math.Abs(Math.Max(Math.Abs(nx - .5), Math.Abs(ny - .5)) - t * .7 % .8) / .2, 0, 1)),
+        "audio-pulse" => Pulse(nx, ny, .55 + .3 * Math.Sin(t * 5.1) + .15 * Math.Sin(t * 2.3)),
         "ambient" => Rgb.FromHsv(t * 70 % 360, .75, 1),
+        VideoEffect.EffectId => Rgb.FromHsv((nx * 160 + ny * 120 + t * 60) % 360, .8, 1),
         ScreenMirrorEffect.EffectId => Rgb.FromHsv((nx * 300 + t * 90) % 360, .8, 1),
         _ => One(t, nx, ny),
     };
@@ -216,9 +221,11 @@ public sealed class EffectIcon : FrameworkElement
     {
         switch (_fx.Id)
         {
-            case "static" or "breathing" or "scanner" or "rain" or "starlight" or PaintEffect.EffectId: return _s.Color1;
+            case "static" or "breathing" or "scanner" or "rain" or "starlight" or "lightning" or "fireflies" or "meteor" or "heartbeat" or "radar" or "key-cross" or PaintEffect.EffectId: return _s.Color1;
             case "reactive": return LitAtRest(u, v) ? _s.Color1 : Rgb.Black;
             case "audio-meter": return LitAtRest(u, v) ? Meter(1 - (Cell(u, v).Row + .5) / 5, 1) : Rgb.Black;
+            case "fireworks": return Rgb.FromHsv(u * 300, .8, 1);
+            case "audio-pulse": return Pulse(u, v, 1);
             case "ambient": return Rest;
             case "spectrum": return One(9 * Math.Clamp(.72 * (1 - Math.Sqrt((u - .5) * (u - .5) + (v - .742) * (v - .742)) / .4), 0, 1) / _s.Speed, u, v);
             case "fire": return One(53.6, u, .5 + .5 * v);
@@ -236,6 +243,8 @@ public sealed class EffectIcon : FrameworkElement
 
     static (int Col, int Row) Cell(double u, double v) => (Math.Clamp((int)((u * N - 2.4) / 4.8), 0, 3), Math.Clamp((int)((20.9 - v * N) / 3.5), 0, 4));
     static int StarAt(double u, double v) => u > .68 && v < .3 ? 25 : u > .75 && v > .7 ? 3 : 43;
+
+    Rgb Pulse(double x, double y, double level) { _s.Level = level; return One(0, x, y); }
 
     Rgb Meter(double y, double level) { _s.Level = level; return One(0, 0, y); }
 

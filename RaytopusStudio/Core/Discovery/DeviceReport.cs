@@ -32,16 +32,16 @@ public static class DeviceReport
             Channels = paths[u.Id].Select(p => HidDevice.Describe(p) is { } c ? new ReportChannel(InterfaceOf(p), c.UsagePage, c.Usage, c.Input, c.Output, c.Feature) : null)
                 .OfType<ReportChannel>().Distinct().OrderBy(c => c.Interface, StringComparer.Ordinal).Take(MaxChannels).ToList(),
         }).ToList();
-        list.AddRange(InternalParts.Adapters().Select(a => new ReportedDevice(Clean("", a.Name), a.Id, DeviceType.Gpu, Control: CardControl(a.Name, lights ?? []))));
+        list.AddRange(InternalParts.Adapters().Select(a => new ReportedDevice(Clean("", a.Name), a.Id, DeviceType.Gpu, Control: CardControl(a.Name, a.Id, lights ?? []))));
         return list.OrderBy(d => d.Controlled).ThenBy(d => d.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 
     static string? ControlOf(CoverageEntry? c) => c is not { Kind: CoverageKind.Controlled or CoverageKind.Managed } ? null
         : c.Source == T("Dynamic Lighting") ? "Windows Dynamic Lighting" : c.Source;
 
-    static string? CardControl(string name, IReadOnlyList<RgbDevice> lights) =>
-        lights.FirstOrDefault(l => l.Type == DeviceType.Gpu && Products.SameGpu(l.Name, name)) is not { } light ? null
-        : light.Backend == DeviceBackend.Icue ? "iCUE" : "OpenRGB";
+    static string? CardControl(string name, string id, IReadOnlyList<RgbDevice> lights) =>
+        lights.FirstOrDefault(l => l.Type == DeviceType.Gpu && (l.Backend == DeviceBackend.Native ? l.BackendId.EndsWith("#" + id, StringComparison.OrdinalIgnoreCase) : Products.SameGpu(l.Name, name))) is not { } light ? null
+        : light.Backend == DeviceBackend.Native ? "NVIDIA driver" : light.Backend == DeviceBackend.Icue ? "iCUE" : "OpenRGB";
 
     // ad cihazdan gelir, metnin biçimini bozamamalı
     public static string Clean(string vendor, string product)

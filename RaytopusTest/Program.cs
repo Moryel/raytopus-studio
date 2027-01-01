@@ -40,6 +40,8 @@ if (args is ["bekci-raytopus", var victimFolder]) return BekciTestleri.Victim(vi
 
 // ekran kartına geçici renk yazar
 if (args is ["openrgb", ..]) return await OpenRgbDenemesi.Run(args[1..]);
+if (args is ["kart", "renk"]) return KartDenemesi.Run(0);
+if (args is ["kart", "akis", .. var wave]) return KartDenemesi.Run(wave.Length > 0 ? int.Parse(wave[0]) : 20);
 
 if (args.Length > 0 && args[0] == "kraken-raw")
 {

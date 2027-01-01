@@ -17,7 +17,7 @@ Farklı markaların RGB ışığını, fanlarını ve ayarlarını tek yerden y�
 
 ## Neler yapıyor
 
-- **Işık:** katmanlar, 20 efekt, ekran yansıtma, sese ve tuşa tepki, tuş tuş boyama.
+- **Işık:** katmanlar, 34 efekt, kendi videon ya da GIF'in, ekran yansıtma, sese ve tuşa tepki, tuş tuş boyama.
 - **Fare ve klavye ayarları:** modele göre DPI ve kademeleri, yoklama hızı, tekerlek, pil.
 - **İzleme:** ekran kartı ve sıvı sıcaklığı, pompa ve fan hızı.
 - **Soğutma denetimi:** başlangıçta kapalı, aşağıya bak.
@@ -48,7 +48,7 @@ Bütün modellerin adı [tam cihaz listesinde](DEVICES.md) (İngilizce).
 | Corsair Lighting Node Pro | Işık | Hayır |
 | Corsair Vengeance RGB RT | iCUE açıkken ışık | Nota bak |
 | Logitech MX Master 4 | DPI, tekerlek, titreşim, pil | Hayır |
-| MSI RTX 4070 Ti Gaming X Trio | Sıcaklık; OpenRGB üzerinden ışık | Evet. Fan ve güç sınırı henüz değil |
+| MSI RTX 4070 Ti Gaming X Trio | NVIDIA sürücüsü üzerinden ışık, sıcaklık | Evet. Fan ve güç sınırı henüz değil |
 | NZXT Kraken 2023 | Pompa hızı ve sıvı sıcaklığı | Evet. Değiştirmek henüz değil |
 | NZXT Kraken Z, 2023 Elite, 2024 Plus, 2024 Elite RGB | Yukarıdakiyle aynı | Hayır |
 | Razer Basilisk V3 | Işık, DPI, yoklama hızı, tekerlek | Evet |
@@ -63,11 +63,12 @@ Bütün modellerin adı [tam cihaz listesinde](DEVICES.md) (İngilizce).
 | NZXT Hue 2, Hue 2 Ambient, Smart Device V2, RGB & Fan Controller, RGB & Fan Controller 2024, RGB Controller | Takılı fan ve şeritlerin ışığı | Henüz değil |
 | Roccat ve Turtle Beach: Vulcan 100, 120, TKL, Pro, TKL Pro, II, II TKL, Pyro, Magma, Magma Mini, Kone Pro, Kone XP, Kone Aimo, Kone Aimo 16K, Burst Core, Burst Pro, Sense Aimo | Işık | Henüz değil |
 | Cooler Master MM530, MM711, MM712, MM720, MM730 | Işık | Henüz değil |
+| ASUS, Colorful, EVGA, Gainward, Galax, Gigabyte, MSI, Palit, PNY ve NVIDIA'dan 633 NVIDIA ekran kartı daha | NVIDIA sürücüsü üzerinden ışık | Henüz değil |
 | Corsair MM700, MM800 RGB, ST100, Commander Pro, LS100, LT100, 1000D, SPEC OMEGA RGB | Işık | Henüz değil |
 
 Not: Corsair bellekler iCUE üzerinden sürülür ve bu pakette olmayan bir Corsair dosyası ister; bu yüzden kurar kurmaz çalışmaz.
 
-Razer ve Logitech'in öteki modelleri, ASUS anakartlar ve NVIDIA kartlar da bildirdikleri ayarlarla tanınır. Bilgisayarında [OpenRGB](https://openrgb.org) kuruluysa Raytopus onun tanıdığı cihazları da kullanabilir. OpenRGB ayrı bir programdır, pakette yoktur.
+Razer ve Logitech'in öteki modelleri, ASUS anakartlar ve öteki NVIDIA kartlar da bildirdikleri ayarlarla tanınır. Zotac kartlar bilerek dışarıda: her rengi kalıcı hafızalarına kaydediyorlar. Bilgisayarında [OpenRGB](https://openrgb.org) kuruluysa Raytopus onun tanıdığı cihazları da kullanabilir. OpenRGB ayrı bir programdır, pakette yoktur.
 
 Cihazın listede yoksa ya da listede olduğu hâlde yanmıyorsa Ayarlar › Hakkında › Test et ve raporla'yı aç. Cihazı test eder, önce senin okuyacağın bir rapor yazar ve GitHub formunu açar. Bir şey doğru çalışmıyorsa lütfen [bildir](https://github.com/Moryel/raytopus-studio/issues/new?template=problem.yml).
 
@@ -78,7 +79,7 @@ Windows 10 (2004 ve sonrası) ya da Windows 11, 64 bit. Kurulum dosyasını [Rel
 Dosyanın dijital imzası henüz yok, bu yüzden Windows "Bilgisayarınızı korudu" uyarısını gösterebilir. Sürüm sayfasında dosyanın SHA-256 değeri yazar; çalıştırmadan önce karşılaştırabilirsin:
 
 ```powershell
-Get-FileHash .\RaytopusStudio-1.0.5-setup.exe
+Get-FileHash .\RaytopusStudio-1.0.6-setup.exe
 ```
 
 Akıllı Uygulama Denetimi açıksa Windows imzasız programı tamamen engeller. Raytopus için onu kapatma, imzalı sürümü bekle.

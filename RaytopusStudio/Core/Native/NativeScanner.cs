@@ -16,8 +16,10 @@ public sealed record NativeScan(IReadOnlyList<NativeCandidate> Found, IReadOnlyD
 }
 
 // cihazlara soru sorar, arka planda çağrılmalı
-public sealed class NativeScanner
+public sealed class NativeScanner(Func<IReadOnlyList<CardSlot>>? cards = null)
 {
+    readonly Func<IReadOnlyList<CardSlot>> _cards = cards ?? NvidiaCards.Scan;
+    readonly Dictionary<string, CardLayout> _cardLayouts = new(StringComparer.OrdinalIgnoreCase);
     readonly Dictionary<string, AuraConfig> _aura = new(StringComparer.OrdinalIgnoreCase);
     // hiç unutulmaz, sürülen klavyeye yeniden sormak cevapları karıştırabiliyor
     readonly Dictionary<string, bool> _iso = new(StringComparer.OrdinalIgnoreCase);
@@ -31,6 +33,7 @@ public sealed class NativeScanner
     {
         lock (_aura) _aura.Clear();
         LightModels.Forgive(SinowealthModel.Id);
+        foreach (var m in CardModel.All) LightModels.Forgive(m.UsbId);
     }
 
     public NativeScan Scan()
@@ -70,8 +73,35 @@ public sealed class NativeScanner
                 Log.State($"Direct USB · {id.Vid}:{id.Pid}", "could not open: " + ex.Message);
             }
         }
+        Cards(list, plugged, open);
         LightModels.Seen(plugged, open);
         return new NativeScan(list, failed);
+    }
+
+    void Cards(List<NativeCandidate> list, HashSet<string> plugged, HashSet<string> open)
+    {
+        foreach (var slot in _cards())
+        {
+            plugged.Add(slot.Id);
+            if (CardModel.Find(slot.Id) is not { } m || LightModels.IsRefused(m.UsbId)) continue;
+            string path = $"nvapi#{slot.Index}#{slot.Id}";
+            if (!_cardLayouts.TryGetValue(path, out var layout))
+            {
+                string why = "no answer";
+                try { layout = CardLight.Probe(slot.Open(), m); }
+                catch (IOException ex) { why = ex.Message; }
+                if (layout == null)
+                {
+                    LightModels.Refuse(m.UsbId);
+                    Log.Info("Graphics card", $"{m.Name}: lighting controller not recognized, left to OpenRGB · {why}");
+                    continue;
+                }
+                _cardLayouts[path] = layout;
+                Log.Info("Graphics card", $"{m.Name}: {layout.LedCount} LED ({layout.Way.Family})");
+            }
+            open.Add(slot.Id);
+            list.Add(new NativeCandidate(path, _ => m.Describe(path, slot.Index, layout), _ => CardLight.Open(slot.Open(), m, layout)));
+        }
     }
 
     static NativeCandidate? Razer(string path, ushort pid)

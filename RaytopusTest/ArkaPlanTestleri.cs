@@ -221,14 +221,14 @@ static class ArkaPlanTestleri
         var mine = new[] { U("1532:022A", "Razer", "Razer Cynosa Chroma"), U("1B1C:0C1A", "Corsair", "Lighting Node CORE"), U("0B05:1939", "ASUS", "AURA LED Controller"), U("1B1C:2B07", "Corsair", "K65 PLUS Wireless Receiver") };
         var elite = U("1532:0211", "Razer", "Razer BlackWidow Chroma Overwatch");
         var m65 = U("1B1C:1B2E", "Corsair", "Corsair M65");
-        var gpu = new InternalPart(DeviceType.Gpu, "MSI GeForce RTX 4070 Ti", "ekran kartı", "OpenRGB", Id: "10DE:2782:1462:5132");
+        var gpu = new InternalPart(DeviceType.Gpu, "Zotac GeForce RTX 4060 Ti", "ekran kartı", "OpenRGB", Id: "10DE:2803:19DA:2717");
         var ram = new InternalPart(DeviceType.Dram, "G.Skill Trident Z RGB", "2 modül", "OpenRGB", 2);
         var none = new HashSet<string>();
 
         string Ids(IEnumerable<UsbDeviceInfo> usb, IReadOnlySet<string> apps, params InternalPart[] parts) =>
             string.Join(" ", OpenRgbEngine.Targets(usb, parts, apps).Where(t => t != EngineTarget.Computer).Select(t => t.Id));
         Check(Ids(mine, none, ram) == "", "Arka plan: Raytopus'un kendi sürdüğü modeller ve bellek için OpenRGB'ye sorulmuyor");
-        Check(Ids(mine.Append(elite).Append(m65), none, gpu) == "1532:0211 1B1C:1B2E 10DE:2782:1462:5132", "Arka plan: sürücüsü olmayan USB ürünleri ve ekran kartı soruluyor");
+        Check(Ids(mine.Append(elite).Append(m65), none, gpu) == "1532:0211 1B1C:1B2E 10DE:2803:19DA:2717", "Arka plan: sürücüsü olmayan USB ürünleri ve ekran kartı soruluyor");
         Check(Ids(new[] { elite, m65 }, new HashSet<string> { "iCUE", "Razer Synapse" }) == "1532:0211",
             "Arka plan: iCUE açıkken Corsair sorulmuyor; Synapse açıkken Razer sorulur (renkler Chroma'dan gider)");
 
@@ -236,8 +236,8 @@ static class ArkaPlanTestleri
         var off = OpenRgbEngine.OffFor(mine.Append(m65), new[] { gpu }, none);
         Check(off.Covers("Razer Cynosa Chroma") && off.Covers("Corsair Lighting Node Core") && off.Covers("ASUS Aura Motherboard") && off.Covers("Corsair Slipstream Wireless Receiver SW")
               && !off.Covers("Razer Blackwidow Chroma Overwatch") && !off.Covers("Corsair M65") && off.Covers("ASUS ROG Gladius II") && !off.Covers("ASUS ROG Gladius III Wireless 2.4Ghz"), "Arka plan: OpenRGB, Raytopus'un sürdüğü cihazlara dokunmuyor");
-        Check(off.Covers("ENE SMBus DRAM") && off.Covers("Corsair Vengeance RGB DRAM") && off.Covers("MSI-RGB") && !off.Covers("MSI GeForce RTX 4070 Ti Gaming X Trio"),
-            "Arka plan: çekirdek sürücüsü isteyen algılayıcılar kapalı, ekran kartınınki açık");
+        Check(off.Covers("ENE SMBus DRAM") && off.Covers("Corsair Vengeance RGB DRAM") && off.Covers("MSI-RGB") && off.Covers("MSI GeForce RTX 4070 Ti Gaming X Trio") && !off.Covers("ZOTAC GAMING GeForce RTX 4070 Trinity"),
+            "Arka plan: çekirdek sürücüsü isteyen ve sürdüğümüz kartın algılayıcıları kapalı, öteki kartlarınki açık");
         UsbDeviceInfo bolt = U("046D:C548", "Logitech", "USB Receiver"), lightspeed = U("046D:C547", "Logitech", "USB Receiver");
         Check(Ids(new[] { bolt }, none) == "" && Ids(new[] { bolt, lightspeed }, none) == "046D:C547"
               && OpenRgbEngine.OffFor(new[] { bolt }, Array.Empty<InternalPart>(), none) is var office && office.Covers("Logitech Lightspeed Receiver") && office.Covers("Logitech HID++ 2.0")
@@ -255,7 +255,7 @@ static class ArkaPlanTestleri
             "Arka plan: ürün, kurulu OpenRGB'nin listesinde farklı yazılışıyla bulunuyor");
         Check(Match("Razer Cynosa Chroma") == null && Match("Lenovo USB Receiver") == null && Match("USB Receiver") == null && Match("") == null, "Arka plan: benzemeyen ad listede varmış gibi gösterilmiyor");
         Check(OpenRgbEngine.Finds(new[] { Bulunan(Klavye) }, Klavye) && !OpenRgbEngine.Finds(new[] { Bulunan(Klavye) }, Fare)
-              && OpenRgbEngine.Finds(new[] { new RgbDevice { Type = DeviceType.Gpu, Name = "MSI GeForce RTX 4070 Ti Gaming X Trio", Location = "I2C: NVAPI" } }, new("10DE:2782:1462:5132", gpu.Name, DeviceType.Gpu))
+              && OpenRgbEngine.Finds(new[] { new RgbDevice { Type = DeviceType.Gpu, Name = "ZOTAC GAMING GeForce RTX 4060 Ti Twin Edge", Location = "I2C: NVAPI" } }, new("10DE:2782:1462:5132", gpu.Name, DeviceType.Gpu))
               && !OpenRgbEngine.Finds(new[] { Bulunan(Klavye) }, EngineTarget.Computer), "Arka plan: sorulan ürün OpenRGB'nin listesinde kimliğiyle, ekran kartı yongasıyla aranıyor");
 
         string Why(Duzen d, EngineTarget t) { d.Turn(t); return d.E.Explain(t.Id, t.Name); }

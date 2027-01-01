@@ -27,7 +27,7 @@ public partial class MainWindow
     static string SourceLabel(DeviceView v) =>
         v.Decision.Via == ControlDecision.ViaChroma ? "Razer Chroma" : v.Device.Backend switch
         {
-            DeviceBackend.Native => T("direct USB"),
+            DeviceBackend.Native => v.Device.Type == DeviceType.Gpu ? T("NVIDIA driver") : T("direct USB"),
             DeviceBackend.Icue => "iCUE",
             DeviceBackend.Lamp => T("Dynamic Lighting"),
             DeviceBackend.Demo => T("sample device"),

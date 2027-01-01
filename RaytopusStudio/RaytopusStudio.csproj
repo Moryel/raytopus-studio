@@ -18,7 +18,7 @@
     <StartupHookSupport>false</StartupHookSupport>
     <GenerateRuntimeConfigDevFile>false</GenerateRuntimeConfigDevFile>
     <ApplicationIcon>raytopus.ico</ApplicationIcon>
-    <Version>1.0.5</Version>
+    <Version>1.0.6</Version>
     <Product>Raytopus Studio</Product>
     <AssemblyTitle>Raytopus Studio</AssemblyTitle>
     <Company>Yüksel Özge</Company>

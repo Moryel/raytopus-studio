@@ -57,7 +57,9 @@ static class MotorTestleri
         Check(sa.Frame[0] == new Rgb(128, 128, 128), "genel parlaklık %50");
 
         // seste ve tuşta efekt ancak girdi varken görünür
-        LightLayer Fresh(string id) => id == "starlight" ? new() { EffectId = id, Color1 = "#FFFFFF", Color2 = "#000000", Blend = BlendMode.Add } : id == "reactive" ? new() { EffectId = id, Color1 = "#FFFFFF" } : id == "breathing" ? new() { EffectId = id, Color1 = "#FF3000" } : new() { EffectId = id };
+        byte[] Solid(params Rgb[] shots) => shots.SelectMany(c => Enumerable.Range(0, LightClip.W * LightClip.H).SelectMany(_ => new[] { c.R, c.G, c.B })).ToArray();
+        string clip = new LightClip(Solid(new(250, 20, 20), new(20, 250, 20), new(20, 20, 250))).Save();
+        LightLayer Fresh(string id) => id == VideoEffect.EffectId ? new() { EffectId = id, Clip = clip } : id == "starlight" ? new() { EffectId = id, Color1 = "#FFFFFF", Color2 = "#000000", Blend = BlendMode.Add } : id is "reactive" or "key-cross" ? new() { EffectId = id, Color1 = "#FFFFFF" } : id is "breathing" or "heartbeat" or "fireflies" or "radar" ? new() { EffectId = id, Color1 = "#FF3000" } : new() { EffectId = id };
         var wide = Surf("k", 0, Enumerable.Range(0, 60).Select(i => i * 16.0).ToArray());
         for (int i = 0; i < 60; i++) wide.Ys[i] = i * 37 % 100;
         wide = new LedSurface { Key = "k", Ordinal = 0, Xs = wide.Xs, Ys = wide.Ys, Frame = new Rgb[60], KeyMap = Enumerable.Range(0, 60).ToDictionary(i => i + 1, i => i) };
@@ -99,7 +101,25 @@ static class MotorTestleri
             double w = wide.Xs.Max(), h = wide.Ys.Max();
             return e.Id == "starlight" || x.c == e.Compute(f * .1 + .05, wide.Xs[led] / w, wide.Ys[led] / h, led, LightingEngine.BuildSettings(Fresh(e.Id), e));
         }));
-        Check(plain.Count == 6 && same, "üst üste: tek başına duran efektin görünümü değişmedi");
+        var back = LightClip.Read(Path.Combine(LightClip.Folder, clip + ".klip"))!;
+        Check(back.Count == 3 && back.At(.3, .9, 0) is (250, 20, 20) && back.At(1, 1, 1.0 / LightClip.Fps).G > 249 && back.At(0, 0, 3.0 / LightClip.Fps).R > 249 && back.At(0, 0, .5 / LightClip.Fps).R is > 130 and < 140,
+            "video: saklanan renkler aynen okunuyor, kareler arası yumuşak, sonunda başa dönüyor");
+
+        // dört köşesi ayrı renkte GIF: ikinci kare yalnızca sağ alt köşeyi değiştiriyor
+        string gif = Path.Combine(AppPaths.Data, "deneme.gif");
+        File.WriteAllBytes(gif, Convert.FromHexString("47494638396102000200910000FF000000FF000000FFFFFFFF21F90404140000002C0000000002000200000203443405" + "0021F90404140000002C0100010001000100000202440100" + "3B"));
+        var fromGif = RaytopusStudio.Core.Input.ClipReader.Read(gif);
+        Check(fromGif.Count == 6 && fromGif.At(0, 0, 0) is (255, 0, 0) && fromGif.At(1, 0, 0) is (0, 255, 0) && fromGif.At(0, 1, 0) is (0, 0, 255), $"video: GIF'in kareleri ve süresi doğru ({fromGif.Count} kare)");
+        string bad = Path.Combine(AppPaths.Data, "bozuk.mp4");
+        File.WriteAllText(bad, "video değil");
+        bool refusedClip = false;
+        try { RaytopusStudio.Core.Input.ClipReader.Read(bad); } catch (InvalidDataException) { refusedClip = true; }
+        File.WriteAllBytes(Path.Combine(LightClip.Folder, "00000000000000ab.klip"), [.. "RCL1"u8, 0xFF, 0xFF, 0xFF, 0x7F, 1, 2, 3]);
+        var foreign = new LightLayer { EffectId = VideoEffect.EffectId, Clip = @"\\baska\pay\a" };
+        foreign.Normalize();
+        Check(refusedClip && LightClip.Find("00000000000000ab") == null && foreign.Clip == null && LightClip.Find(@"..\..\ayarlar") == null, "video: bozuk dosya ve profilden gelen yol kabul edilmiyor");
+
+        Check(plain.Count == 12 && same, "üst üste: tek başına duran efektin görünümü değişmedi");
         eng.Load(new LightingProfile { Layers = { new LightLayer { EffectId = "static", Color1 = "#FF0000" }, new LightLayer { EffectId = "static", Color1 = "#000000" } } }, 0, false);
         eng.Render(1, surfs);
         Check(sa.Frame.All(c => c == Rgb.Black), "üst üste: siyah düz renk altını hâlâ kapatıyor");

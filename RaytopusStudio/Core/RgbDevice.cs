@@ -95,6 +95,10 @@ public sealed class RgbDevice
     public int ActiveMode { get; init; }
     public List<RgbZone> Zones { get; init; } = new();
     public int ColorCount { get; init; }
+    // yavaş kartlar; 0: kaynağın hızı
+    public int MaxFps { get; init; }
+    // sn; her renkte ışığı yeniden başlayan cihaz, hareketli efektte rengi bundan sık değişmez; 0: akıcı
+    public double HoldSeconds { get; init; }
     public string[] LedNames { get; init; } = Array.Empty<string>();
 
     public double? DefaultX { get; init; }

@@ -4,7 +4,9 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using Microsoft.Win32;
 using RaytopusStudio.Core;
+using RaytopusStudio.Core.Diagnostics;
 using RaytopusStudio.Core.Input;
 using RaytopusStudio.Core.Lighting;
 using RaytopusStudio.Imza;
@@ -476,10 +478,10 @@ public partial class MainWindow
     static readonly (string Title, string[] Ids)[] EffectGroups =
     {
         (T("Basic"), new[] { "static", "gradient", "breathing", "spectrum" }),
-        (T("Motion"), new[] { "rainbow-wave", "color-wave", "wheel", "ripple", "scanner", "plasma" }),
-        (T("Nature"), new[] { "rain", "fire", "starlight", "aurora" }),
-        (T("Reactive"), new[] { "reactive", "key-ripple", "audio-meter", "ambient", RaytopusStudio.Core.ScreenMirrorEffect.EffectId }),
-        (T("Manual"), new[] { "paint" }),
+        (T("Motion"), new[] { "rainbow-wave", "color-wave", "wheel", "ripple", "spiral", "scanner", "chase", "radar", "heartbeat", "mosaic", "plasma" }),
+        (T("Nature"), new[] { "rain", "lightning", "ocean", "aurora", "fire", "lava", "starlight", "fireflies", "meteor", "fireworks" }),
+        (T("Reactive"), new[] { "reactive", "key-ripple", "key-cross", "audio-meter", "audio-pulse", "ambient", RaytopusStudio.Core.ScreenMirrorEffect.EffectId }),
+        (T("Your own"), new[] { RaytopusStudio.Core.VideoEffect.EffectId, "paint" }),
     };
 
     void ShowEffectMenu(UIElement at, bool replace)
@@ -514,7 +516,12 @@ public partial class MainWindow
     {
         var l = new LightLayer { EffectId = fx.Id };
         if (fx.Id == "starlight") (l.Color1, l.Color2, l.Blend) = ("#FFFFFF", "#000000", BlendMode.Add);
-        if (fx.Id == "reactive") l.Color1 = "#FFFFFF";
+        if (fx.Id is "reactive" or "key-cross") l.Color1 = "#FFFFFF";
+        if (fx.Id == "lightning") (l.Color1, l.Color2) = ("#E6F0FF", "#3040A0");
+        if (fx.Id == "meteor") (l.Color1, l.Color2) = ("#FFFFFF", "#3060FF");
+        if (fx.Id == "fireflies") l.Color1 = "#D2FF3C";
+        if (fx.Id == "heartbeat") l.Color1 = "#FF1428";
+        if (fx.Id == "radar") l.Color1 = "#00FF50";
         return l;
     }
 
@@ -529,11 +536,13 @@ public partial class MainWindow
     {
         if (replace && Layer != null)
         {
-            // yıldız ışığının siyahı ve karışımı öteki efektleri karartır
-            if (fx.Id == "starlight" || Layer.EffectId == "starlight")
+            // kullanıcı rengi değiştirmediyse yeni efekt kendi renkleriyle gelir; yıldız ışığının siyahı ve karışımı öteki efektleri karartır
+            var old = NewLayer(LightEffect.ById(Layer.EffectId));
+            if (fx.Id == "starlight" || Layer.EffectId == "starlight" || (Layer.Color1, Layer.Color2) == (old.Color1, old.Color2))
             {
                 var fresh = NewLayer(fx);
-                (Layer.Color1, Layer.Color2, Layer.Blend) = (fresh.Color1, fresh.Color2, fresh.Blend);
+                (Layer.Color1, Layer.Color2) = (fresh.Color1, fresh.Color2);
+                if (fx.Id == "starlight" || Layer.EffectId == "starlight") Layer.Blend = fresh.Blend;
             }
             Layer.EffectId = fx.Id;
             Layer.Params.Clear();
@@ -549,6 +558,47 @@ public partial class MainWindow
         _stopIdx = 0;
         _colorSlot = 1;
         ProfileEdited(true);
+        if (IsRealRun && fx.Id == RaytopusStudio.Core.VideoEffect.EffectId && Layer is { Clip: null } added) PickClip(added);
+    }
+
+    async void PickClip(LightLayer l)
+    {
+        var d = new OpenFileDialog
+        {
+            Title = T("Choose a video, GIF or picture"),
+            Filter = T("Video and pictures") + "|*.mp4;*.m4v;*.mov;*.mkv;*.webm;*.avi;*.wmv;*.gif;*.png;*.jpg;*.jpeg;*.bmp|" + T("All files") + "|*.*",
+        };
+        if (d.ShowDialog(this) != true) return;
+        string name = System.IO.Path.GetFileName(d.FileName);
+        Note(T($"Reading the colors of {name}…"));
+        try
+        {
+            string id = await Task.Run(() => ClipReader.Read(d.FileName).Save());
+            if (!Profile.Layers.Contains(l)) return;
+            (l.Clip, l.ClipName) = (id, name);
+            ProfileEdited(true);
+            Note(T($"{name} is ready. Raytopus keeps only its colors; you can move or delete the file."));
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("Studio", "Could not read the video: " + ex.Message);
+            Note(T($"Could not read {name}: {ex.Message}"));
+        }
+    }
+
+    FrameworkElement ClipPicker(LightLayer l)
+    {
+        bool lost = l.Clip != null && LightClip.Find(l.Clip) == null;
+        var box = new StackPanel { Margin = new Thickness(0, 8, 0, 4) };
+        box.Children.Add(new TextBlock
+        {
+            Text = lost ? T("This video is not on this PC. Choose it again.") : l.Clip == null ? T("No video chosen yet") : l.ClipName ?? T("Video"),
+            FontSize = 12, Foreground = Res(lost ? "Warn" : "Muted"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8),
+        });
+        var pick = new Button { Content = T("Choose video…"), HorizontalAlignment = HorizontalAlignment.Left, ToolTip = T("The first 60 seconds are used, without sound") };
+        pick.Click += (_, _) => PickClip(l);
+        box.Children.Add(pick);
+        return box;
     }
 
     void BuildSwatches()
@@ -833,6 +883,7 @@ public partial class MainWindow
     {
         ParamList.Children.Clear();
         ParamPanel.Visibility = fx.Params.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (fx.Id == RaytopusStudio.Core.VideoEffect.EffectId) ParamList.Children.Add(ClipPicker(l));
         foreach (var p in fx.Params)
         {
             if (fx.Id == "ambient" && p.Key is "rx" or "ry" or "rw" or "rh" && ParamValue(l, fx.Params[0]) < 5.5) continue;

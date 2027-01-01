@@ -146,6 +146,7 @@ public sealed class LightingEngine
             Color2 = Rgb.TryParseHex(l.Color2, out var c2) ? c2 : Rgb.Black,
             Speed = Math.Clamp(l.Speed, .1, 3),
             Random = l.RandomColors,
+            Clip = fx.Id == VideoEffect.EffectId ? LightClip.Find(l.Clip) : null,
         };
         foreach (var p in fx.Params)
         {

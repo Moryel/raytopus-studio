@@ -100,7 +100,7 @@ static class CizimTestleri
             "Basilisk V3: 75×130 mm, tekerlek önde, logo avuçta, alt şerit sol önden arkaya ve sağ öne");
 
         var gpu = demo.Single(d => d.Type == DeviceType.Gpu);
-        check(gpu.ColorCount == 1 && VectorPath.Parse(gpu.LedShapes[0].Path!).Flatten().Count == 6, "RTX 4070 Ti Gaming X Trio: tek LED altı çubuğun hepsini birden yakıyor");
+        check(gpu.ColorCount == 34 && gpu.LocalPoints.Zip(gpu.LocalPoints.Skip(1)).All(x => x.Second.X > x.First.X), "RTX 4070 Ti Gaming X Trio: 34 LED soldan sağa sıralı");
         check(gpu.Outline.Count(o => o.Style == PartStyle.Recess && o.Kind == OutlineKind.Circle && Math.Abs(Mm(o.W) - 94) < .5) == 3, "RTX 4070 Ti Gaming X Trio: 94 mm üç fan");
 
         var custom = DeviceShapes.Flatten(basilisk.LocalPoints);

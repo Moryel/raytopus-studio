@@ -16,6 +16,7 @@ static class TestKosucu
         ("yonetici", YoneticiTestleri.Run),
         ("usb", UsbTestleri.Run),
         ("marka", c => { MarkaTestleri.Run(c); return Task.CompletedTask; }),
+        ("kart", c => { KartTestleri.Run(c); return Task.CompletedTask; }),
         ("arka", ArkaPlanTestleri.Run),
         ("bekci", BekciTestleri.Run),
         ("dongu", DonguTestleri.Run),
