@@ -38,6 +38,8 @@ Geliştirme aşamasında farklı bir yoldan gittim. Yalnızca OpenRGB'nin üstü
 
 ## Cihazlar
 
+Bütün modellerin adı [tam cihaz listesinde](DEVICES.md) (İngilizce).
+
 | Cihaz | Çalışan | Gerçeğinde denendi mi |
 |---|---|---|
 | ASUS ROG Strix B550-F Gaming | Işık ve ARGB girişi | Evet. Fan denetimi henüz değil |
@@ -51,15 +53,15 @@ Geliştirme aşamasında farklı bir yoldan gittim. Yalnızca OpenRGB'nin üstü
 | NZXT Kraken Z, 2023 Elite, 2024 Plus, 2024 Elite RGB | Yukarıdakiyle aynı | Hayır |
 | Razer Basilisk V3 | Işık, DPI, yoklama hızı, tekerlek | Evet |
 | Razer Cynosa Chroma, Firefly V2 | Işık | Evet |
-| 91 Razer ürünü daha: BlackWidow, Huntsman, Ornata, DeathAdder, Viper, Naga, Mamba, Goliathus… (tam liste Ayarlar'da) | Işık | Henüz değil |
+| 91 Razer ürünü daha: BlackWidow, Huntsman, Ornata, DeathAdder, Viper, Naga, Mamba, Goliathus… ([tam liste](DEVICES.md#razer)) | Işık | Henüz değil |
 | 55 SteelSeries ürünü: Apex, Aerox, Rival, Sensei, QCK Prism | Işık. 31 farede kabloyla, 6 kablosuz Aerox'ta alıcıyla DPI ve yoklama hızı; Aerox'larda pil de | Henüz değil |
 | 38 Logitech G ürünü: G502, G203, G403, Pro, G512, G815, G915, G733, G560… | Kabloyla ışık | Henüz değil |
 | 21 HyperX ürünü: Alloy, Pulsefire, QuadCast S, DuoCast | Işık | Henüz değil |
 | 6 SinoWealth klavye: AULA F75, F87 Pro ve F99, Kreo Swarm, LEOBOG Hi75C Pro, Redragon K686 Eisa Pro | Kabloda ışık | Henüz değil |
 | 26 ASUS ROG ve TUF fare: Gladius, Chakram, Pugio, Strix Impact, Keris, Spatha X, TUF M3 ve M5 | Kabloda ışık. 18'inde DPI ve yoklama hızı | Henüz değil |
 | 23 ASUS ROG ve TUF klavye: Strix Scope, Scope II, Flare, Flare II, Azoth, Falchion, TUF K3 ve K7 | Kabloda ışık | Henüz değil |
-| NZXT Hue 2, Hue 2 Ambient, Smart Device V2, RGB & Fan Controller, RGB Controller | Takılı fan ve şeritlerin ışığı | Henüz değil |
-| Roccat ve Turtle Beach: Vulcan 100, 120, TKL, Pro, TKL Pro, II, Pyro, Magma, Magma Mini, Kone Pro, Kone XP, Kone Aimo, Burst Core, Burst Pro, Sense Aimo | Işık | Henüz değil |
+| NZXT Hue 2, Hue 2 Ambient, Smart Device V2, RGB & Fan Controller, RGB & Fan Controller 2024, RGB Controller | Takılı fan ve şeritlerin ışığı | Henüz değil |
+| Roccat ve Turtle Beach: Vulcan 100, 120, TKL, Pro, TKL Pro, II, II TKL, Pyro, Magma, Magma Mini, Kone Pro, Kone XP, Kone Aimo, Kone Aimo 16K, Burst Core, Burst Pro, Sense Aimo | Işık | Henüz değil |
 | Cooler Master MM530, MM711, MM712, MM720, MM730 | Işık | Henüz değil |
 | Corsair MM700, MM800 RGB, ST100, Commander Pro, LS100, LT100, 1000D, SPEC OMEGA RGB | Işık | Henüz değil |
 

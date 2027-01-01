@@ -75,6 +75,7 @@ static class MarkaTestleri
         RogKlavyeTestleri.Run(Check);
         NzxtTestleri.Run(Check);
         RoccatTestleri.Run(Check);
+        CihazListesi.Run(Check);
         CoolerMasterTestleri.Run(Check);
 
         // SinoWealth'te kimlik ortak, modeli klavye söylüyor

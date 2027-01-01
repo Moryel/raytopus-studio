@@ -354,6 +354,13 @@ if (args.Length > 0 && args[0] == "cooling")
     return 0;
 }
 
+if (args is ["liste"])
+{
+    File.WriteAllText(CihazListesi.Dosya(), CihazListesi.Yaz());
+    Console.WriteLine(CihazListesi.Dosya());
+    return 0;
+}
+
 if (args is ["guncelleme"])
 {
     // gerçek GitHub: son sürümü indirip denetler, çalıştırmadan siler
